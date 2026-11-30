@@ -13,7 +13,7 @@ window.DOMAINS = [
     topics: ["CloudFormation Core", "CloudFormation Change Control", "Nested and Cross-Stack", "Helper Scripts and Policies", "Extending CloudFormation", "Rollback and Troubleshooting","StackSets","AWS CDK","AWS SAM","Systems Manager","AppConfig","AWS Organizations","Control Tower","Service Catalog","AWS Config","Tagging and Resource Groups","AWS RAM","Domain 2 Extras"] },
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
-  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: [] },
+  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge"] },
   { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: [] }
 ];
 
@@ -19052,8 +19052,368 @@ window.QUESTIONS = [
     ],
     answer: [0],
     tip: "Process existing S3 objects = S3 Batch Operations."
+  },
+  // ───────────────────────────── Domain 5: EventBridge ─────────────────────────────
+  {
+    id: "evb-01", domain: "d5", topic: "EventBridge",
+    q: "A DevOps engineer creates an EventBridge rule on a custom event bus to catch EC2 instance state-change notifications, but it never matches. What is the problem?",
+    options: [
+      { t: "AWS service events are delivered to the default event bus; the rule must be created on the default bus.",
+        why: "Correct. Custom buses receive events sent with PutEvents (or forwarded)." },
+      { t: "EC2 doesn't emit state-change events.",
+        why: "It does." },
+      { t: "The rule needs a schedule expression.",
+        why: "Event pattern rules don't need schedules." },
+      { t: "CloudTrail must be disabled.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "AWS service events = default bus."
+  },
+  {
+    id: "evb-02", domain: "d5", topic: "EventBridge",
+    q: "Which event pattern matches EC2 instances that enter either the stopped or terminated state?",
+    options: [
+      { t: "{\"source\":[\"aws.ec2\"],\"detail-type\":[\"EC2 Instance State-change Notification\"],\"detail\":{\"state\":[\"stopped\",\"terminated\"]}}",
+        why: "Correct. Values in one array are OR'ed; fields are AND'ed." },
+      { t: "{\"source\":\"aws.ec2\",\"detail\":{\"state\":\"stopped,terminated\"}}",
+        why: "Values must be arrays; a comma string doesn't mean OR." },
+      { t: "{\"source\":[\"aws.ec2\"],\"detail\":{\"state\":[\"stopped\"]},\"detail\":{\"state\":[\"terminated\"]}}",
+        why: "Duplicate keys aren't OR logic." },
+      { t: "{\"detail-type\":[\"AWS API Call via CloudTrail\"],\"detail\":{\"eventName\":[\"StopInstances\"]}}",
+        why: "Matches the API call, not terminations or all state changes." }
+    ],
+    answer: [0],
+    tip: "Pattern arrays = OR; fields = AND."
+  },
+  {
+    id: "evb-03", domain: "d5", topic: "EventBridge",
+    q: "Security policy requires that whenever anyone adds an inbound rule to any security group, a Lambda function evaluates and reverts it if it allows 0.0.0.0/0. Which EventBridge configuration is correct?",
+    options: [
+      { t: "A rule on the default bus matching source aws.ec2, detail-type 'AWS API Call via CloudTrail', and eventName AuthorizeSecurityGroupIngress, targeting the Lambda function.",
+        why: "Correct. API calls arrive via CloudTrail events." },
+      { t: "A scheduled rule every hour that scans all security groups.",
+        why: "Not near real time." },
+      { t: "An S3 event notification.",
+        why: "Unrelated." },
+      { t: "A rule matching 'EC2 Instance State-change Notification'.",
+        why: "Doesn't cover security group changes." }
+    ],
+    answer: [0],
+    tip: "React to API calls = 'AWS API Call via CloudTrail' pattern."
+  },
+  {
+    id: "evb-04", domain: "d5", topic: "EventBridge",
+    q: "An EventBridge rule in eu-west-1 should detect IAM CreateUser API calls via CloudTrail, but it never triggers although users are being created. Why?",
+    options: [
+      { t: "IAM is a global service whose CloudTrail events are delivered in us-east-1; the rule must be created there.",
+        why: "Correct." },
+      { t: "IAM events aren't supported by EventBridge.",
+        why: "They are, in us-east-1." },
+      { t: "The rule needs five targets.",
+        why: "Unrelated." },
+      { t: "CloudTrail Insights must be enabled.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Global service events = us-east-1."
+  },
+  {
+    id: "evb-05", domain: "d5", topic: "EventBridge",
+    q: "An EventBridge rule's metrics show MatchedEvents and FailedInvocations increasing, but the Lambda target is never invoked. What is the MOST likely cause?",
+    options: [
+      { t: "The Lambda function's resource-based policy doesn't allow events.amazonaws.com to invoke it (for that rule).",
+        why: "Correct. Lambda, SNS and SQS targets need resource policies." },
+      { t: "The event pattern is wrong.",
+        why: "MatchedEvents shows the pattern matches." },
+      { t: "The rule is on the wrong bus.",
+        why: "It matches events, so it's on the right bus." },
+      { t: "CloudTrail is disabled.",
+        why: "Events are matching already." }
+    ],
+    answer: [0],
+    tip: "Matched but FailedInvocations = target permissions."
+  },
+  {
+    id: "evb-06", domain: "d5", topic: "EventBridge",
+    q: "An EventBridge rule targets an SNS topic encrypted with a customer managed KMS key. Notifications never arrive. What should be fixed?",
+    options: [
+      { t: "Update the KMS key policy to allow events.amazonaws.com to use the key (kms:GenerateDataKey and kms:Decrypt).",
+        why: "Correct. EventBridge must be able to publish to the encrypted topic." },
+      { t: "Remove the event pattern.",
+        why: "Unrelated." },
+      { t: "Add a schedule to the rule.",
+        why: "Unrelated." },
+      { t: "Use an AWS managed key aws/sns instead.",
+        why: "The AWS managed SNS key policy doesn't allow EventBridge." }
+    ],
+    answer: [0],
+    tip: "Encrypted SNS / SQS target = KMS key policy for EventBridge."
+  },
+  {
+    id: "evb-07", domain: "d5", topic: "EventBridge",
+    q: "An EventBridge rule delivers order events to a downstream API destination that can be unavailable for several hours. Events must not be lost. What should be configured? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "A retry policy on the target with an appropriate maximum event age and retry attempts.",
+        why: "Correct. Retries with backoff for up to 24 hours by default." },
+      { t: "An SQS dead-letter queue on the target for events that still can't be delivered.",
+        why: "Correct." },
+      { t: "Increase the rule's number of targets to 10.",
+        why: "Max is 5 and doesn't help reliability." },
+      { t: "Disable the rule during outages.",
+        why: "Events would be missed." },
+      { t: "Use a scheduled rule instead.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "Don't lose events = retry policy + DLQ."
+  },
+  {
+    id: "evb-08", domain: "d5", topic: "EventBridge",
+    q: "A bug in an order-processing Lambda function silently dropped orders for two hours yesterday. The function is fixed. How can the team reprocess the events published to the custom event bus during that window?",
+    options: [
+      { t: "Use an EventBridge archive on the bus (created beforehand) and start a replay for the two-hour window.",
+        why: "Correct. Replay sends archived events back to the bus." },
+      { t: "Increase the retry attempts on the target.",
+        why: "Doesn't recover past events." },
+      { t: "Read the events from CloudTrail Event history.",
+        why: "Custom events aren't there." },
+      { t: "Use a DLQ redrive.",
+        why: "Events were delivered (and dropped by code), not sent to a DLQ." }
+    ],
+    answer: [0],
+    tip: "Reprocess past events = archive + replay."
+  },
+  {
+    id: "evb-09", domain: "d5", topic: "EventBridge",
+    q: "A rule must send a human-readable message such as 'Instance i-123 is now stopped' to an SNS email subscription instead of the raw JSON event. What should be configured?",
+    options: [
+      { t: "An input transformer on the target with input paths for the instance ID and state and an input template.",
+        why: "Correct." },
+      { t: "A Lambda function to reformat every event.",
+        why: "Works but more effort than a transformer." },
+      { t: "A metric filter.",
+        why: "Unrelated." },
+      { t: "An archive.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Reformat events = input transformer."
+  },
+  {
+    id: "evb-10", domain: "d5", topic: "EventBridge",
+    q: "The security team needs Amazon GuardDuty findings from all 150 accounts in the organization delivered to a central security account for notification and automated response. New accounts must be included automatically. What is the BEST design?",
+    options: [
+      { t: "Create a custom event bus in the security account whose resource policy allows events:PutEvents for aws:PrincipalOrgID; deploy rules in every account (via service-managed StackSets) that forward GuardDuty findings to that bus.",
+        why: "Correct. Cross-account bus targets with an org-wide policy." },
+      { t: "Poll GuardDuty APIs in each account every hour.",
+        why: "Not event-driven." },
+      { t: "Give the security team IAM users in all accounts.",
+        why: "No central automation." },
+      { t: "Copy findings with S3 replication.",
+        why: "Not real time." }
+    ],
+    answer: [0],
+    tip: "Central event bus = bus policy aws:PrincipalOrgID + forwarding rules via StackSets."
+  },
+  {
+    id: "evb-11", domain: "d5", topic: "EventBridge",
+    q: "A source account's rule targets an event bus in a central account, but events never arrive. The source rule has an IAM role with events:PutEvents. What is MOST likely missing?",
+    options: [
+      { t: "A resource-based policy on the destination event bus allowing PutEvents from the source account (or organization).",
+        why: "Correct." },
+      { t: "A VPC endpoint in the source account.",
+        why: "Not required." },
+      { t: "CloudTrail in the destination account.",
+        why: "Unrelated." },
+      { t: "An archive on the source bus.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Cross-account bus = destination bus policy."
+  },
+  {
+    id: "evb-12", domain: "d5", topic: "EventBridge",
+    q: "A company publishes critical custom events from producers and needs event ingestion to continue automatically if the primary Region's EventBridge becomes unavailable. What should be used?",
+    options: [
+      { t: "EventBridge global endpoints with a Route 53 health check, a secondary Region event bus and event replication.",
+        why: "Correct. Active / passive failover for event ingestion." },
+      { t: "An archive in the primary Region.",
+        why: "Doesn't fail over ingestion." },
+      { t: "More targets per rule.",
+        why: "Unrelated." },
+      { t: "Scheduled rules in two Regions.",
+        why: "Unrelated to producer ingestion." }
+    ],
+    answer: [0],
+    tip: "Regional failover for ingestion = global endpoints."
+  },
+  {
+    id: "evb-13", domain: "d5", topic: "EventBridge",
+    q: "A report job must run at 08:00 local time in Tokyo every weekday, automatically handling time zone rules, and another job must run at 09:00 New York time (with daylight saving time). What should be used?",
+    options: [
+      { t: "EventBridge Scheduler schedules with cron expressions and the Asia/Tokyo and America/New_York time zones.",
+        why: "Correct. Scheduler supports time zones and DST." },
+      { t: "EventBridge scheduled rules with cron expressions.",
+        why: "Scheduled rules run in UTC only." },
+      { t: "CloudWatch alarms.",
+        why: "Not schedulers." },
+      { t: "A cron job on an EC2 instance per time zone.",
+        why: "Operational overhead." }
+    ],
+    answer: [0],
+    tip: "Time zones / DST = EventBridge Scheduler."
+  },
+  {
+    id: "evb-14", domain: "d5", topic: "EventBridge",
+    q: "A company wants development EC2 instances with tag env=dev stopped every evening at 19:00 without writing or maintaining any Lambda code. What is the MOST operationally efficient solution?",
+    options: [
+      { t: "An EventBridge Scheduler schedule using a universal target for ec2:StopInstances (or an SSM Automation document targeting the tag).",
+        why: "Correct. Universal targets call AWS APIs directly." },
+      { t: "A Lambda function triggered by a scheduled rule.",
+        why: "Requires code." },
+      { t: "A CloudWatch alarm on CPU.",
+        why: "Not time-based." },
+      { t: "An ASG scheduled action.",
+        why: "Instances aren't in an ASG." }
+    ],
+    answer: [0],
+    tip: "Call an AWS API on a schedule, no Lambda = Scheduler universal target."
+  },
+  {
+    id: "evb-15", domain: "d5", topic: "EventBridge",
+    q: "An application needs to create millions of one-time reminders (each firing once at a specific future time) that invoke an SQS queue. Which service fits BEST?",
+    options: [
+      { t: "EventBridge Scheduler with one-time at() schedules.",
+        why: "Correct. Scales to millions of schedules." },
+      { t: "EventBridge rules with cron expressions.",
+        why: "Rule quotas and no one-time schedules." },
+      { t: "SQS delay queues.",
+        why: "Max 15 minutes delay." },
+      { t: "Step Functions Wait states per reminder.",
+        why: "Possible but costly / complex at this scale." }
+    ],
+    answer: [0],
+    tip: "Millions of one-time schedules = Scheduler."
+  },
+  {
+    id: "evb-16", domain: "d5", topic: "EventBridge",
+    q: "A team runs custom Lambda code that polls a DynamoDB stream, keeps only INSERT records, calls an API to add customer details, and then starts a Step Functions workflow. They want to remove this glue code. What should they use?",
+    options: [
+      { t: "EventBridge Pipes with the DynamoDB stream as source, a filter for INSERT, an enrichment step, and Step Functions as the target.",
+        why: "Correct. Point-to-point source -> filter -> enrich -> target." },
+      { t: "An EventBridge rule on the default bus.",
+        why: "DynamoDB Streams aren't delivered to the bus directly." },
+      { t: "DynamoDB TTL.",
+        why: "Unrelated." },
+      { t: "An SNS topic.",
+        why: "Doesn't poll streams or enrich." }
+    ],
+    answer: [0],
+    tip: "Stream -> filter -> enrich -> target = EventBridge Pipes."
+  },
+  {
+    id: "evb-17", domain: "d5", topic: "EventBridge",
+    q: "What is a key difference between EventBridge rules and EventBridge Pipes?",
+    options: [
+      { t: "Rules route events on a bus to up to five targets per rule (many-to-many); Pipes connect one polling source (SQS, Kinesis, DynamoDB Streams, MSK, MQ) to one target with optional filtering and enrichment.",
+        why: "Correct." },
+      { t: "Pipes support fan-out to unlimited targets.",
+        why: "Pipes are point-to-point." },
+      { t: "Rules can poll SQS queues directly.",
+        why: "Rules match events on a bus." },
+      { t: "Pipes only work with scheduled events.",
+        why: "No." }
+    ],
+    answer: [0],
+    tip: "Rules = bus routing; Pipes = point-to-point."
+  },
+  {
+    id: "evb-18", domain: "d5", topic: "EventBridge",
+    q: "Critical events must create tickets in a third-party SaaS ticketing system through its REST API, which requires an API key. The team wants no custom code and a cap on request rate. What should they use?",
+    options: [
+      { t: "An EventBridge API destination with a connection storing the API key (in Secrets Manager) and an invocation rate limit, optionally with an input transformer.",
+        why: "Correct." },
+      { t: "A Lambda function with the API key in an environment variable.",
+        why: "Custom code and weaker secret handling." },
+      { t: "An SNS HTTPS subscription with the key in the URL.",
+        why: "Insecure and no auth management." },
+      { t: "A CloudWatch alarm action.",
+        why: "Can't call arbitrary APIs." }
+    ],
+    answer: [0],
+    tip: "Call HTTP APIs with auth = API destinations."
+  },
+  {
+    id: "evb-19", domain: "d5", topic: "EventBridge",
+    q: "A rule needs to notify eight different downstream systems for the same event. What should the engineer know?",
+    options: [
+      { t: "A rule supports at most five targets; use multiple rules with the same pattern or fan out via an SNS topic / another bus.",
+        why: "Correct." },
+      { t: "Rules support unlimited targets.",
+        why: "Max 5." },
+      { t: "Only one target is allowed per rule.",
+        why: "Up to 5." },
+      { t: "Use EventBridge Pipes for fan-out.",
+        why: "Pipes are point-to-point." }
+    ],
+    answer: [0],
+    tip: "Max 5 targets per rule."
+  },
+  {
+    id: "evb-20", domain: "d5", topic: "EventBridge",
+    q: "Developers are unsure whether a complex event pattern with numeric ranges and prefix matching will match sample events. How can they verify it before deploying the rule?",
+    options: [
+      { t: "Use the EventBridge sandbox in the console or the aws events test-event-pattern API with sample events.",
+        why: "Correct." },
+      { t: "Deploy to production and watch.",
+        why: "Risky." },
+      { t: "Use CloudTrail Lake.",
+        why: "Unrelated." },
+      { t: "Use the schema registry to execute patterns.",
+        why: "Registry stores schemas, doesn't test patterns." }
+    ],
+    answer: [0],
+    tip: "Test patterns = sandbox / test-event-pattern."
+  },
+  {
+    id: "evb-21", domain: "d5", topic: "EventBridge",
+    q: "Which statements about EventBridge delivery are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Events are delivered at least once, so targets should be idempotent.",
+        why: "Correct." },
+      { t: "Event ordering isn't guaranteed.",
+        why: "Correct." },
+      { t: "Events are guaranteed to be delivered exactly once.",
+        why: "At least once." },
+      { t: "Events larger than 1 MB are supported.",
+        why: "Max 256 KB." },
+      { t: "AWS service events on the default bus are charged per million.",
+        why: "They're free; custom / partner / cross-account events are charged." }
+    ],
+    answer: [0, 1],
+    tip: "At least once · unordered · 256 KB."
+  },
+  {
+    id: "evb-22", domain: "d5", topic: "EventBridge",
+    q: "A team wants EventBridge rules to react whenever log files are created in an S3 bucket, using advanced filtering on object size and key patterns and multiple targets. Nothing appears on the default bus. What must be done?",
+    options: [
+      { t: "Enable Amazon EventBridge notifications on the S3 bucket.",
+        why: "Correct. S3 sends events to EventBridge only when enabled." },
+      { t: "Create a CloudTrail organization trail with management events only.",
+        why: "Object creation isn't a management event." },
+      { t: "Add a bucket lifecycle rule.",
+        why: "Unrelated." },
+      { t: "Create a custom bus named after the bucket.",
+        why: "S3 events go to the default bus once enabled." }
+    ],
+    answer: [0],
+    tip: "S3 -> EventBridge = enable on the bucket."
   }
 ];
+
 
 
 

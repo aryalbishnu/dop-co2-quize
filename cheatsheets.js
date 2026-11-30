@@ -3625,6 +3625,63 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d5", topic: "EventBridge",
+  sections: [
+    { h: "Buses, rules, delivery", items: [
+      "**Default bus** = AWS service events (free) incl. **AWS API Call via CloudTrail** · **custom bus** = PutEvents · **partner bus** = SaaS",
+      "Event **256 KB** · `source`, `detail-type`, `detail`, `region` · **at least once, unordered** → idempotent",
+      "Rule = pattern (or schedule) → **max 5 targets** · events in the Region they happen · **global services (IAM) in us-east-1**",
+      "S3 events → **enable EventBridge on the bucket** · data events via CloudTrail need the trail to log them"
+    ]},
+    { h: "Patterns and inputs", table: [
+      ["Item", "Remember"],
+      ["Logic", "**Arrays = OR**, fields = **AND**, only listed fields matter"],
+      ["Operators", "prefix, suffix, **anything-but**, **numeric**, **exists**, **cidr**, equals-ignore-case, wildcard, **$or**"],
+      ["Test", "Console **sandbox** / `aws events test-event-pattern`"],
+      ["Input", "Matched event · input path · constant · **input transformer** (paths + template)"],
+      ["Not firing", "Wrong bus / Region, spelling / case, value not an array, CloudTrail not logging"]
+    ]},
+    { h: "Reliability, permissions, cross-account", items: [
+      "Per target **retry policy** (max age **24 h**, **185** attempts) + **SQS DLQ** · **archive + replay** (replay-name)",
+      "Permissions: **resource policy** for Lambda / SNS / SQS · **IAM role** for Kinesis, Step Functions, ECS, SSM, other bus, API destinations · KMS key policy for encrypted targets",
+      "MatchedEvents + **FailedInvocations** → target permissions / KMS / throttling · metrics DeadLetterInvocations",
+      "**Cross-account / cross-Region**: target another bus (IAM role) + **destination bus policy** (`aws:PrincipalOrgID`) · central security bus via **StackSets**",
+      "**Global endpoints** = active / passive ingestion failover (Route 53 health check + replication)"
+    ]},
+    { h: "Scheduler, Pipes, API destinations", items: [
+      "**Scheduler**: one-time `at()`, rate, cron · **time zones + DST** · millions · **universal targets** (6,000+ APIs, e.g. `ec2:StopInstances`) · flexible window · retry + DLQ",
+      "**Scheduled rules**: legacy, **UTC only**",
+      "**Pipes**: **SQS / Kinesis / DynamoDB Streams / MSK / MQ** → **filter** (pay after filter) → **enrich** (Lambda, Step Functions Express, API GW, API destination) → target · point-to-point",
+      "**API destinations**: HTTP APIs, **connection** auth (API key / basic / OAuth) in Secrets Manager, rate limit · schema registry + code bindings"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["EC2 events not on custom bus", "Default bus"],
+      ["Stopped OR terminated", "Array of values"],
+      ["Revert SG rule on API call", "AWS API Call via CloudTrail pattern"],
+      ["IAM events not matched in eu-west-1", "us-east-1"],
+      ["Matched, FailedInvocations", "Target resource policy"],
+      ["Encrypted SNS target silent", "KMS key policy"],
+      ["Target down for hours", "Retry policy + DLQ"],
+      ["Reprocess yesterday", "Archive + replay"],
+      ["Readable email message", "Input transformer"],
+      ["150 accounts → security account", "Bus policy PrincipalOrgID + StackSets"],
+      ["Cross-account events never arrive", "Destination bus policy"],
+      ["Ingestion survives Region outage", "Global endpoints"],
+      ["Tokyo / New York local time", "Scheduler time zones"],
+      ["Stop dev EC2 nightly, no Lambda", "Scheduler universal target"],
+      ["Millions of one-time reminders", "Scheduler at()"],
+      ["Stream → filter → enrich → SFN", "EventBridge Pipes"],
+      ["Rules vs Pipes", "Bus routing vs point-to-point"],
+      ["SaaS API with API key", "API destination"],
+      ["8 targets", "Max 5 → more rules / SNS"],
+      ["Verify pattern", "Sandbox / test-event-pattern"],
+      ["S3 events missing", "Enable EventBridge on bucket"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [
