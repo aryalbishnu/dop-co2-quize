@@ -13,7 +13,7 @@ window.DOMAINS = [
     topics: ["CloudFormation Core", "CloudFormation Change Control", "Nested and Cross-Stack", "Helper Scripts and Policies", "Extending CloudFormation", "Rollback and Troubleshooting","StackSets","AWS CDK","AWS SAM","Systems Manager","AppConfig","AWS Organizations","Control Tower","Service Catalog","AWS Config","Tagging and Resource Groups","AWS RAM","Domain 2 Extras"] },
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
-  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge"] },
+  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health"] },
   { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: [] }
 ];
 
@@ -19411,8 +19411,371 @@ window.QUESTIONS = [
     ],
     answer: [0],
     tip: "S3 -> EventBridge = enable on the bucket."
+  },
+  // ───────────────────────────── Domain 5: AWS Health ─────────────────────────────
+  {
+    id: "hlt-01", domain: "d5", topic: "AWS Health",
+    q: "During an incident, the on-call engineer wants to know whether an AWS service problem is affecting the company's specific EC2 instances and RDS databases, not just a general status. Where should they look?",
+    options: [
+      { t: "AWS Health Dashboard - Your account health, which lists account-specific events and affected resources.",
+        why: "Correct." },
+      { t: "The public Service health page only.",
+        why: "Shows general status, not your affected resources." },
+      { t: "CloudTrail Event history.",
+        why: "API calls, not AWS service issues." },
+      { t: "Trusted Advisor.",
+        why: "Best-practice checks." }
+    ],
+    answer: [0],
+    tip: "AWS issue affecting MY resources = Your account health."
+  },
+  {
+    id: "hlt-02", domain: "d5", topic: "AWS Health",
+    q: "Which AWS Health event category is used when AWS plans maintenance such as retiring an EC2 instance on degraded hardware?",
+    options: [
+      { t: "scheduledChange",
+        why: "Correct." },
+      { t: "issue",
+        why: "Unplanned operational problems." },
+      { t: "accountNotification",
+        why: "Account-level notices such as deprecations or exposed credentials." },
+      { t: "investigation",
+        why: "Not for planned maintenance." }
+    ],
+    answer: [0],
+    tip: "Planned maintenance = scheduledChange."
+  },
+  {
+    id: "hlt-03", domain: "d5", topic: "AWS Health",
+    q: "A company wants any EC2 instance scheduled for retirement to be moved to healthy hardware automatically during a maintenance window, with the owner notified. Instances are EBS-backed and not in Auto Scaling groups. What should a DevOps engineer implement?",
+    options: [
+      { t: "An EventBridge rule on AWS Health events with eventTypeCode AWS_EC2_PERSISTENT_INSTANCE_RETIREMENT_SCHEDULED that runs an SSM Automation runbook to stop and start the instance, and notifies via SNS.",
+        why: "Correct. Stop / start moves an EBS-backed instance to new hardware." },
+      { t: "A CloudWatch alarm on CPUUtilization with the reboot action.",
+        why: "Reboot keeps the same host and CPU doesn't signal retirement." },
+      { t: "Wait for AWS to retire the instance.",
+        why: "The instance will be stopped or terminated, causing downtime." },
+      { t: "AWS Config rule.",
+        why: "Config doesn't receive Health retirement events." }
+    ],
+    answer: [0],
+    tip: "Retirement event -> EventBridge -> SSM stop/start."
+  },
+  {
+    id: "hlt-04", domain: "d5", topic: "AWS Health",
+    q: "Why does a stop-and-start of an EBS-backed instance resolve a scheduled retirement event while a reboot does not?",
+    options: [
+      { t: "Stop and start launches the instance on new underlying host hardware; a reboot keeps it on the same host.",
+        why: "Correct." },
+      { t: "A reboot deletes EBS volumes.",
+        why: "It doesn't." },
+      { t: "A reboot changes the instance type.",
+        why: "It doesn't." },
+      { t: "Stop and start enables detailed monitoring.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "New hardware = stop/start, not reboot."
+  },
+  {
+    id: "hlt-05", domain: "d5", topic: "AWS Health",
+    q: "AWS detects that an IAM user's access key was published in a public GitHub repository. The security team wants the key disabled automatically within minutes and an investigation started. What should be implemented?",
+    options: [
+      { t: "An EventBridge rule on the AWS Health event AWS_RISK_CREDENTIALS_EXPOSED that triggers Step Functions / Lambda to deactivate or delete the access key, look up recent CloudTrail activity for it, and notify the security team.",
+        why: "Correct. The classic exposed-key automation." },
+      { t: "Wait for Trusted Advisor's weekly email.",
+        why: "Not automated or fast." },
+      { t: "A Config rule for access key rotation every 90 days.",
+        why: "Doesn't react to exposure." },
+      { t: "Enable MFA on the root user.",
+        why: "Good practice but doesn't disable the exposed key." }
+    ],
+    answer: [0],
+    tip: "Exposed key = AWS_RISK_CREDENTIALS_EXPOSED -> deactivate + CloudTrail."
+  },
+  {
+    id: "hlt-06", domain: "d5", topic: "AWS Health",
+    q: "A company on the Developer support plan wants to receive AWS Health events in Amazon EventBridge to automate responses. Is an upgrade required?",
+    options: [
+      { t: "No - Health events are delivered to EventBridge for all customers; the Health API and organizational API require Business, Enterprise On-Ramp or Enterprise Support.",
+        why: "Correct." },
+      { t: "Yes - EventBridge Health events require Enterprise Support.",
+        why: "They're available to all." },
+      { t: "Yes - Business support is required for any Health feature.",
+        why: "The dashboard and EventBridge events are free." },
+      { t: "Health events can only be received by email.",
+        why: "EventBridge is supported." }
+    ],
+    answer: [0],
+    tip: "Health in EventBridge = free; Health API = Business+."
+  },
+  {
+    id: "hlt-07", domain: "d5", topic: "AWS Health",
+    q: "An engineer wants to poll AWS Health programmatically with DescribeEvents and DescribeAffectedEntities to feed a ticketing system. The calls return SubscriptionRequiredException. Why?",
+    options: [
+      { t: "The AWS Health API requires a Business, Enterprise On-Ramp or Enterprise Support plan.",
+        why: "Correct." },
+      { t: "The calls must be made from eu-west-1.",
+        why: "The global endpoint is in us-east-1." },
+      { t: "Organizational view must be disabled.",
+        why: "Unrelated." },
+      { t: "The account needs CloudTrail Lake.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Health API needs Business support or higher."
+  },
+  {
+    id: "hlt-08", domain: "d5", topic: "AWS Health",
+    q: "An EventBridge rule for AWS Health events in eu-west-1 catches regional EC2 events but never receives certain account-wide notifications. What should be done?",
+    options: [
+      { t: "Create the same rule in us-east-1, where global (account-level) Health events are delivered.",
+        why: "Correct." },
+      { t: "Use a custom event bus.",
+        why: "Health events go to the default bus." },
+      { t: "Enable CloudTrail data events.",
+        why: "Unrelated." },
+      { t: "Lower the rule's priority.",
+        why: "Rules don't have priorities." }
+    ],
+    answer: [0],
+    tip: "Global Health events = us-east-1."
+  },
+  {
+    id: "hlt-09", domain: "d5", topic: "AWS Health",
+    q: "A company operates in four Regions and wants all AWS Health events from every account delivered to a central operations account for automated ticketing, including accounts created in the future. What is the BEST design?",
+    options: [
+      { t: "Deploy EventBridge rules (source aws.health) to every account in each used Region plus us-east-1 with service-managed StackSets, forwarding to a central event bus whose policy allows aws:PrincipalOrgID; central rules create tickets.",
+        why: "Correct. Events arrive per Region, so rules are needed in each Region." },
+      { t: "One rule in the management account in us-east-1.",
+        why: "Doesn't receive member-account regional events." },
+      { t: "CloudWatch alarms on Health metrics.",
+        why: "Health doesn't publish alarm metrics." },
+      { t: "Manual checks of each account's dashboard daily.",
+        why: "Not automated." }
+    ],
+    answer: [0],
+    tip: "Central Health automation = per-Region rules via StackSets -> central bus."
+  },
+  {
+    id: "hlt-10", domain: "d5", topic: "AWS Health",
+    q: "The operations team wants a single console view of AWS Health events affecting any of the 120 accounts in the organization, without signing in to the management account. What should be configured? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Enable AWS Health organizational view from the management account (Organizations with all features and trusted access).",
+        why: "Correct." },
+      { t: "Register the operations account as a delegated administrator for AWS Health.",
+        why: "Correct. Up to 5 delegated administrators." },
+      { t: "Create IAM users for the team in all 120 accounts.",
+        why: "No aggregated view." },
+      { t: "Enable CloudTrail Insights.",
+        why: "Unrelated." },
+      { t: "Use the public Service health page.",
+        why: "Not account-specific." }
+    ],
+    answer: [0, 1],
+    tip: "One Health view for the org = organizational view + delegated admin."
+  },
+  {
+    id: "hlt-11", domain: "d5", topic: "AWS Health",
+    q: "Organizational view can't be enabled for AWS Health. The company uses AWS Organizations with only consolidated billing features. What is required?",
+    options: [
+      { t: "Enable all features in AWS Organizations (and trusted access for AWS Health).",
+        why: "Correct." },
+      { t: "Upgrade to Enterprise Support in every member account.",
+        why: "Not the blocking requirement here." },
+      { t: "Create a CloudTrail organization trail.",
+        why: "Unrelated." },
+      { t: "Use a delegated administrator before enabling.",
+        why: "Organizational view must be enabled first." }
+    ],
+    answer: [0],
+    tip: "Org view needs Organizations all features + trusted access."
+  },
+  {
+    id: "hlt-12", domain: "d5", topic: "AWS Health",
+    q: "How many member accounts can be registered as delegated administrators for AWS Health organizational view?",
+    options: [
+      { t: "Up to 5.",
+        why: "Correct." },
+      { t: "Only 1.",
+        why: "Up to 5." },
+      { t: "Unlimited.",
+        why: "Limited to 5." },
+      { t: "None - only the management account.",
+        why: "Delegated admins are supported." }
+    ],
+    answer: [0],
+    tip: "Health delegated admins = up to 5."
+  },
+  {
+    id: "hlt-13", domain: "d5", topic: "AWS Health",
+    q: "A team wants a CloudWatch alarm that fires when AWS Health reports an operational issue affecting their resources. How should this be implemented?",
+    options: [
+      { t: "Use an EventBridge rule on AWS Health events (eventTypeCategory issue) targeting SNS / Incident Manager - Health doesn't provide CloudWatch alarm metrics.",
+        why: "Correct." },
+      { t: "Create a CloudWatch alarm on the AWS/Health namespace.",
+        why: "No such alarm metrics for events." },
+      { t: "Use a metric filter on CloudTrail logs.",
+        why: "Health events aren't API calls." },
+      { t: "Use Route 53 health checks.",
+        why: "Monitor endpoints, not AWS Health events." }
+    ],
+    answer: [0],
+    tip: "React to Health = EventBridge rule, not an alarm."
+  },
+  {
+    id: "hlt-14", domain: "d5", topic: "AWS Health",
+    q: "Operators want AWS Health events (such as Lambda runtime deprecation notices and scheduled maintenance) to automatically become tracked work items with related resources and runbooks. Which service integration fits?",
+    options: [
+      { t: "AWS Systems Manager OpsCenter creating OpsItems from Health events (directly or via an EventBridge rule).",
+        why: "Correct." },
+      { t: "Amazon Inspector.",
+        why: "Vulnerability scanning." },
+      { t: "AWS Budgets.",
+        why: "Cost tracking." },
+      { t: "Amazon Macie.",
+        why: "Sensitive data discovery." }
+    ],
+    answer: [0],
+    tip: "Health -> tracked work items = OpsCenter OpsItems."
+  },
+  {
+    id: "hlt-15", domain: "d5", topic: "AWS Health",
+    q: "A critical AWS service issue is reported in the primary Region where the company runs a warm standby DR design. The company wants the on-call team paged with a runbook and a controlled failover decision. What fits BEST?",
+    options: [
+      { t: "An EventBridge rule on AWS Health issue events for the relevant services that starts an Incident Manager response plan (engagement, chat channel, runbook), with failover via ARC routing controls after approval.",
+        why: "Correct." },
+      { t: "Automatically delete the primary Region resources.",
+        why: "Destructive and premature." },
+      { t: "Wait for the public status page to update.",
+        why: "Slower and not automated." },
+      { t: "Increase Auto Scaling capacity in the failed Region.",
+        why: "Doesn't address a Regional service issue." }
+    ],
+    answer: [0],
+    tip: "Health issue -> Incident Manager + controlled DR failover."
+  },
+  {
+    id: "hlt-16", domain: "d5", topic: "AWS Health",
+    q: "A company without Business support wants Health event notifications in Slack and email with no custom code. What should they use?",
+    options: [
+      { t: "AWS User Notifications (or an EventBridge rule to SNS / Amazon Q Developer in chat applications) subscribed to AWS Health events.",
+        why: "Correct. No API or support plan needed." },
+      { t: "A Lambda polling the Health API.",
+        why: "Requires Business support and code." },
+      { t: "CloudTrail Lake queries.",
+        why: "Unrelated." },
+      { t: "Trusted Advisor weekly report.",
+        why: "Not Health event notifications." }
+    ],
+    answer: [0],
+    tip: "No-code Health notifications = User Notifications / EventBridge -> chat."
+  },
+  {
+    id: "hlt-17", domain: "d5", topic: "AWS Health",
+    q: "A company with Enterprise Support wants a scheduled job that collects Health events for all accounts in the organization and posts them to Microsoft Teams and Jira. Which API approach fits?",
+    options: [
+      { t: "A Lambda function in the management or delegated administrator account calling DescribeEventsForOrganization / DescribeAffectedAccountsForOrganization (the AWS Health Aware pattern).",
+        why: "Correct." },
+      { t: "Call DescribeEvents in each account with IAM users.",
+        why: "More effort than the organizational API." },
+      { t: "Use the public RSS feed.",
+        why: "Not account-specific." },
+      { t: "Query CloudWatch Logs Insights.",
+        why: "Health events aren't stored there by default." }
+    ],
+    answer: [0],
+    tip: "Org-wide Health polling = DescribeEventsForOrganization (AHA)."
+  },
+  {
+    id: "hlt-18", domain: "d5", topic: "AWS Health",
+    q: "Which field in an AWS Health EventBridge event should a rule match to react only to a specific type of event, such as EBS volume loss?",
+    options: [
+      { t: "detail.eventTypeCode (for example AWS_EBS_VOLUME_LOST).",
+        why: "Correct." },
+      { t: "detail-type = EBS Volume Notification.",
+        why: "Health events use detail-type 'AWS Health Event'." },
+      { t: "source = aws.ebs.",
+        why: "Health events use source aws.health." },
+      { t: "account only.",
+        why: "Doesn't identify the event type." }
+    ],
+    answer: [0],
+    tip: "Specific Health event = detail.eventTypeCode."
+  },
+  {
+    id: "hlt-19", domain: "d5", topic: "AWS Health",
+    q: "An Auto Scaling group instance receives an EC2 retirement scheduled event. What is the simplest automated response?",
+    options: [
+      { t: "Terminate (or mark unhealthy) the affected instance so the Auto Scaling group launches a replacement on healthy hardware.",
+        why: "Correct. ASGs replace instances automatically." },
+      { t: "Reboot the instance.",
+        why: "Same host." },
+      { t: "Detach the instance from the ASG and ignore it.",
+        why: "The instance will still be retired." },
+      { t: "Snapshot and do nothing else.",
+        why: "Doesn't avoid the retirement." }
+    ],
+    answer: [0],
+    tip: "ASG instance retiring = replace it."
+  },
+  {
+    id: "hlt-20", domain: "d5", topic: "AWS Health",
+    q: "Which statements about AWS Health are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Health events are delivered to EventBridge on a best-effort basis.",
+        why: "Correct. Combine with API polling for critical cases." },
+      { t: "Account-specific Health events include the affected entities, such as instance IDs.",
+        why: "Correct." },
+      { t: "The Health API is free for all support plans.",
+        why: "Requires Business support or higher." },
+      { t: "Health events are only delivered to custom event buses.",
+        why: "Default bus." },
+      { t: "Organizational view works without AWS Organizations.",
+        why: "Requires Organizations with all features." }
+    ],
+    answer: [0, 1],
+    tip: "Best effort · affected entities listed."
+  },
+  {
+    id: "hlt-21", domain: "d5", topic: "AWS Health",
+    q: "Engineers must distinguish an AWS-side outage from a bug in their own application during an incident. Which pairing is correct?",
+    options: [
+      { t: "AWS Health (Your account health) for AWS-side issues affecting your resources; CloudWatch metrics, logs and X-Ray for your application's own behaviour.",
+        why: "Correct." },
+      { t: "CloudTrail for AWS-side outages.",
+        why: "CloudTrail records API calls." },
+      { t: "Trusted Advisor for real-time outages.",
+        why: "Best-practice checks." },
+      { t: "GuardDuty for application bugs.",
+        why: "Threat detection." }
+    ],
+    answer: [0],
+    tip: "AWS's fault = Health · your app = CloudWatch / X-Ray."
+  },
+  {
+    id: "hlt-22", domain: "d5", topic: "AWS Health",
+    q: "A company wants AWS Health events to create incidents in ServiceNow automatically. Which options require the least custom code? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "AWS Service Management Connector for ServiceNow integrated with AWS Health.",
+        why: "Correct." },
+      { t: "An EventBridge rule on Health events targeting an API destination for the ServiceNow REST API.",
+        why: "Correct." },
+      { t: "A cron job on EC2 scraping the Health Dashboard web page.",
+        why: "Fragile, custom." },
+      { t: "CloudTrail metric filters.",
+        why: "Health events aren't API calls." },
+      { t: "Amazon Inspector integration.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "Health -> ServiceNow = Service Management Connector / API destination."
   }
 ];
+
 
 
 

@@ -3682,6 +3682,57 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d5", topic: "AWS Health",
+  sections: [
+    { h: "What AWS Health is", items: [
+      "**Your account health** (ex Personal Health Dashboard) = AWS issues / maintenance affecting **your** resources (affected entities) · **Service health** = public status",
+      "Categories: **issue** · **scheduledChange** (EC2 retirement, RDS maintenance) · **accountNotification** (deprecations, **exposed credentials**) · investigation",
+      "**eventTypeCode** e.g. `AWS_EC2_PERSISTENT_INSTANCE_RETIREMENT_SCHEDULED`, `AWS_EBS_VOLUME_LOST`, **`AWS_RISK_CREDENTIALS_EXPOSED`** · status open / upcoming / closed"
+    ]},
+    { h: "EventBridge and automation", table: [
+      ["Item", "Remember"],
+      ["Event", "`source: aws.health`, `detail-type: AWS Health Event`, match **`detail.eventTypeCode`** / category / service"],
+      ["Bus / Region", "Default bus **in the event's Region** · **global events in us-east-1** · **free for all** · best effort"],
+      ["EC2 retirement", "**SSM Automation stop + start** (new hardware) · ASG → replace · notify"],
+      ["Exposed key", "Step Functions / Lambda **deactivate / delete key** + **CloudTrail** review + notify"],
+      ["Service issue", "**Incident Manager** + controlled DR failover (ARC)"],
+      ["Work items / notify", "**OpsCenter OpsItems** · **User Notifications** / chat · Service Management Connector / API destination"]
+    ]},
+    { h: "API and organizational view", items: [
+      "**Health API** (`DescribeEvents`, `DescribeAffectedEntities`…) needs **Business / Enterprise On-Ramp / Enterprise** · global endpoint us-east-1",
+      "**Organizational view**: management account · **Organizations all features + trusted access** · org APIs `DescribeEventsForOrganization`",
+      "**Delegated administrator**: up to **5** accounts · ~90 days of events",
+      "Central automation: `aws.health` rules in **every account + Region + us-east-1** via **StackSets** → **central bus** (`aws:PrincipalOrgID`) · or **AHA** polling the org API",
+      "No alarm metrics for Health → **EventBridge rule**"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["AWS issue affecting my resources", "Your account health"],
+      ["Planned maintenance category", "scheduledChange"],
+      ["Retirement, EBS instance, not ASG", "EventBridge → SSM stop/start"],
+      ["Why not reboot", "Same host"],
+      ["Key leaked on GitHub", "AWS_RISK_CREDENTIALS_EXPOSED → deactivate"],
+      ["EventBridge Health on Developer plan", "Free"],
+      ["SubscriptionRequiredException", "Health API needs Business+"],
+      ["Account-wide events missing", "Rule in us-east-1"],
+      ["All accounts / Regions central", "StackSets rules → central bus"],
+      ["One console view for org", "Org view + delegated admin"],
+      ["Org view can't be enabled", "Organizations all features"],
+      ["Delegated admins", "Up to 5"],
+      ["Alarm on Health issue", "EventBridge rule (no metrics)"],
+      ["Tracked work items", "OpsCenter OpsItems"],
+      ["Regional issue + DR", "Incident Manager + ARC failover"],
+      ["Slack / email, no code", "User Notifications / EventBridge → chat"],
+      ["Org-wide polling to Teams / Jira", "DescribeEventsForOrganization (AHA)"],
+      ["Match EBS volume lost", "detail.eventTypeCode"],
+      ["ASG instance retiring", "Replace it"],
+      ["AWS fault vs your bug", "Health vs CloudWatch / X-Ray"],
+      ["Health → ServiceNow", "Service Management Connector / API destination"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [
