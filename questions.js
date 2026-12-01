@@ -13,7 +13,7 @@ window.DOMAINS = [
     topics: ["CloudFormation Core", "CloudFormation Change Control", "Nested and Cross-Stack", "Helper Scripts and Policies", "Extending CloudFormation", "Rollback and Troubleshooting","StackSets","AWS CDK","AWS SAM","Systems Manager","AppConfig","AWS Organizations","Control Tower","Service Catalog","AWS Config","Tagging and Resource Groups","AWS RAM","Domain 2 Extras"] },
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
-  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting","DevOps Guru"] },
+  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting","DevOps Guru","Domain 5 Extras"] },
   { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: [] }
 ];
 
@@ -21236,8 +21236,262 @@ window.QUESTIONS = [
     ],
     answer: [0],
     tip: "New DevOps Guru insight = 'DevOps Guru New Insight Open'."
+  },
+  // ───────────────────────────── Domain 5: Domain 5 Extras ─────────────────────────────
+  {
+    id: "d5x-01", domain: "d5", topic: "Domain 5 Extras",
+    q: "Pods on an Amazon EKS cluster with EC2 managed nodes in private subnets (no NAT gateway) show ImagePullBackOff for images stored in Amazon ECR. Which actions fix this? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Make sure the node IAM role has ECR read permissions (for example AmazonEC2ContainerRegistryReadOnly).",
+        why: "Correct. On EC2 nodes the kubelet pulls images with the node role." },
+      { t: "Create VPC endpoints for ecr.api and ecr.dkr plus an S3 gateway endpoint (or add a NAT gateway).",
+        why: "Correct. Nodes need a network path to ECR and S3." },
+      { t: "Add ECR permissions to the pod's IRSA service account role only.",
+        why: "Image pulls don't use the pod's service account role." },
+      { t: "Increase the pod's memory limit.",
+        why: "Unrelated to image pulls." },
+      { t: "Enable control plane audit logging.",
+        why: "Logging doesn't fix pulls." }
+    ],
+    answer: [0, 1],
+    tip: "ImagePullBackOff = node role ECR + NAT / ECR endpoints (+ tag)."
+  },
+  {
+    id: "d5x-02", domain: "d5", topic: "Domain 5 Extras",
+    q: "A pod on EKS is in CrashLoopBackOff after a deployment. What should the engineer check FIRST?",
+    options: [
+      { t: "The previous container's logs (kubectl logs <pod> --previous) and the pod events from kubectl describe pod, including liveness probe failures and missing config or secrets.",
+        why: "Correct. The application is crashing repeatedly." },
+      { t: "The ECR repository permissions.",
+        why: "Image pull problems show ImagePullBackOff." },
+      { t: "The VPC CNI IP allocation.",
+        why: "IP problems keep pods Pending / ContainerCreating." },
+      { t: "The Cluster Autoscaler logs.",
+        why: "Capacity problems keep pods Pending." }
+    ],
+    answer: [0],
+    tip: "CrashLoopBackOff = app crash -> logs --previous + describe."
+  },
+  {
+    id: "d5x-03", domain: "d5", topic: "Domain 5 Extras",
+    q: "New pods on an EKS cluster stay Pending with the event '0/6 nodes are available: Insufficient memory'. What is the BEST fix?",
+    options: [
+      { t: "Add node capacity automatically with Karpenter or Cluster Autoscaler (or lower the pods' memory requests if they're oversized).",
+        why: "Correct." },
+      { t: "Increase the number of replicas.",
+        why: "Creates more Pending pods." },
+      { t: "Give the node role ECR permissions.",
+        why: "Not an image issue." },
+      { t: "Enable control plane logging.",
+        why: "Doesn't add capacity." }
+    ],
+    answer: [0],
+    tip: "Pending insufficient resources = Karpenter / Cluster Autoscaler."
+  },
+  {
+    id: "d5x-04", domain: "d5", topic: "Domain 5 Extras",
+    q: "Pods on EKS fail to start with 'failed to assign an IP address to container', although nodes have spare CPU and memory. Subnets are small. Which actions address this? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Enable VPC CNI prefix delegation to assign /28 prefixes to ENIs and increase pod density.",
+        why: "Correct." },
+      { t: "Add subnet space, for example custom networking with a secondary VPC CIDR for pods.",
+        why: "Correct." },
+      { t: "Increase pod memory limits.",
+        why: "Not an IP problem fix." },
+      { t: "Disable the VPC CNI plugin.",
+        why: "Breaks pod networking." },
+      { t: "Add an ECR endpoint.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "Pod IP exhaustion = prefix delegation / custom networking / more subnet space."
+  },
+  {
+    id: "d5x-05", domain: "d5", topic: "Domain 5 Extras",
+    q: "An application pod on EKS needs to read objects from one S3 bucket. Security requires least privilege per workload, not permissions on the shared node role. What should be used?",
+    options: [
+      { t: "IAM roles for service accounts (IRSA) or EKS Pod Identity, mapping an IAM role with S3 read for that bucket to the pod's service account.",
+        why: "Correct." },
+      { t: "Attach S3 permissions to the node IAM role.",
+        why: "All pods on the node would get access." },
+      { t: "Store access keys in a ConfigMap.",
+        why: "Insecure." },
+      { t: "Make the bucket public.",
+        why: "Never." }
+    ],
+    answer: [0],
+    tip: "Pod AWS permissions = IRSA / EKS Pod Identity."
+  },
+  {
+    id: "d5x-06", domain: "d5", topic: "Domain 5 Extras",
+    q: "A CodeBuild role used to deploy to an EKS cluster receives 'error: You must be logged in to the server (Unauthorized)' when running kubectl. The cluster was created by another engineer. What is the fix?",
+    options: [
+      { t: "Create an EKS access entry (or aws-auth mapping) for the CodeBuild IAM role with an appropriate access policy / Kubernetes permissions.",
+        why: "Correct. By default only the cluster creator has access." },
+      { t: "Give the role AdministratorAccess in IAM.",
+        why: "IAM permissions alone don't grant Kubernetes access." },
+      { t: "Enable control plane logging.",
+        why: "Helps investigate, doesn't grant access." },
+      { t: "Restart the nodes.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "EKS Unauthorized = access entry / aws-auth."
+  },
+  {
+    id: "d5x-07", domain: "d5", topic: "Domain 5 Extras",
+    q: "The security team needs a record of every Kubernetes API request made to an EKS cluster and of IAM authentication attempts. What should be enabled?",
+    options: [
+      { t: "EKS control plane logging for the audit and authenticator log types, delivered to CloudWatch Logs.",
+        why: "Correct. Control plane logs are disabled by default." },
+      { t: "VPC Flow Logs.",
+        why: "Network metadata only." },
+      { t: "Container Insights.",
+        why: "Metrics and container logs, not API audit." },
+      { t: "CloudTrail data events for S3.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Kubernetes API audit = EKS control plane audit logs."
+  },
+  {
+    id: "d5x-08", domain: "d5", topic: "Domain 5 Extras",
+    q: "Worker nodes in a new managed node group stay NotReady and never join the cluster. The cluster uses a private API endpoint. What are likely causes? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "The node IAM role isn't authorized in the cluster (missing access entry / aws-auth mapping).",
+        why: "Correct." },
+      { t: "Nodes can't reach the cluster endpoint or required AWS services because of security groups, routing, or missing VPC endpoints / NAT.",
+        why: "Correct." },
+      { t: "The pods' memory limits are too low.",
+        why: "Pod issue, not node join." },
+      { t: "The ECR image tag is wrong.",
+        why: "Pod issue." },
+      { t: "CloudFormation drift detection is disabled.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "NotReady / not joining = node role access + network path."
+  },
+  {
+    id: "d5x-09", domain: "d5", topic: "Domain 5 Extras",
+    q: "Operators sometimes change CloudFormation-managed security groups in the console. The company wants these manual changes detected automatically and the platform team notified. What is the MOST operationally efficient solution?",
+    options: [
+      { t: "Enable the AWS Config managed rule cloudformation-stack-drift-detection-check (periodic) and route non-compliant results through EventBridge to SNS.",
+        why: "Correct. Drift detection is otherwise manual." },
+      { t: "Rely on CloudFormation to detect drift automatically.",
+        why: "CloudFormation doesn't run drift detection on its own." },
+      { t: "Update every stack daily with the same template.",
+        why: "A no-op; doesn't detect or fix drift." },
+      { t: "Enable CloudTrail Insights.",
+        why: "Unusual API volume, not drift." }
+    ],
+    answer: [0],
+    tip: "Automatic CFN drift alerts = Config drift rule (or scheduled DetectStackDrift)."
+  },
+  {
+    id: "d5x-10", domain: "d5", topic: "Domain 5 Extras",
+    q: "Drift detection shows a stack's security group rule was changed manually. An engineer runs update-stack with the unchanged template, and CloudFormation returns 'No updates are to be performed'. Why, and how should the drift be corrected?",
+    options: [
+      { t: "CloudFormation only applies template changes and doesn't auto-correct drift; revert the resource manually to match the template (or change the template property to force an update), and restrict console changes with IAM / SCPs.",
+        why: "Correct." },
+      { t: "The stack needs termination protection disabled.",
+        why: "Unrelated." },
+      { t: "Drift can only be fixed by deleting the stack.",
+        why: "Not required." },
+      { t: "Run continue-update-rollback.",
+        why: "For UPDATE_ROLLBACK_FAILED." }
+    ],
+    answer: [0],
+    tip: "Same template update = no-op; fix resource or change template."
+  },
+  {
+    id: "d5x-11", domain: "d5", topic: "Domain 5 Extras",
+    q: "A company's EC2 fleet must always keep a standard monitoring agent installed and configured, even if someone changes or removes it manually. Which solution keeps instances in the desired state with the LEAST effort?",
+    options: [
+      { t: "A Systems Manager State Manager association targeting the instances by tag, re-applying the configuration on a schedule.",
+        why: "Correct. State Manager enforces desired state." },
+      { t: "Run Command once.",
+        why: "One-time only." },
+      { t: "User data scripts.",
+        why: "Run only at first boot." },
+      { t: "CloudFormation drift detection.",
+        why: "Doesn't see inside the OS." }
+    ],
+    answer: [0],
+    tip: "Desired state on instances = State Manager association."
+  },
+  {
+    id: "d5x-12", domain: "d5", topic: "Domain 5 Extras",
+    q: "New instances launched by an Auto Scaling group must install software, register in a CMDB and pass a validation script before receiving traffic. Failed instances must be terminated. What is the BEST design?",
+    options: [
+      { t: "A launch lifecycle hook that holds instances in Pending:Wait; an EventBridge rule on 'EC2 Instance-launch Lifecycle Action' starts an SSM Automation runbook that configures and validates the instance and calls complete-lifecycle-action with CONTINUE or ABANDON.",
+        why: "Correct." },
+      { t: "User data scripts only.",
+        why: "Instance may go InService before setup finishes; no clean failure path." },
+      { t: "A CloudWatch alarm on CPU.",
+        why: "Unrelated." },
+      { t: "Increase the health check grace period only.",
+        why: "Doesn't run configuration or CMDB registration." }
+    ],
+    answer: [0],
+    tip: "Configure before InService = launch hook + EventBridge + SSM + complete-lifecycle-action."
+  },
+  {
+    id: "d5x-13", domain: "d5", topic: "Domain 5 Extras",
+    q: "Before Auto Scaling terminates an instance, the company must copy its application logs to S3 and deregister it from a licence server. What should be configured?",
+    options: [
+      { t: "A termination lifecycle hook (Terminating:Wait) with an EventBridge rule that runs SSM Automation / Lambda to copy logs and deregister, then completes the lifecycle action.",
+        why: "Correct." },
+      { t: "EC2 termination protection.",
+        why: "Doesn't stop ASG terminations or run tasks." },
+      { t: "Scale-in protection on all instances.",
+        why: "Prevents scale-in entirely." },
+      { t: "A metric filter on application logs.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Clean up before termination = termination lifecycle hook."
+  },
+  {
+    id: "d5x-14", domain: "d5", topic: "Domain 5 Extras",
+    q: "During scale-out, new instances stay in Pending:Wait for one hour before Auto Scaling continues or abandons them. What is the MOST likely cause?",
+    options: [
+      { t: "The automation behind the launch lifecycle hook never calls complete-lifecycle-action, so the instance waits for the heartbeat timeout (default 3600 seconds).",
+        why: "Correct." },
+      { t: "The health check grace period is too short.",
+        why: "That causes terminations after InService." },
+      { t: "Insufficient instance capacity.",
+        why: "Launch would fail, not wait." },
+      { t: "The ASG uses $Latest.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Pending:Wait for 1 hour = no complete-lifecycle-action."
+  },
+  {
+    id: "d5x-15", domain: "d5", topic: "Domain 5 Extras",
+    q: "Which pairings of event processing requirement and service are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Deliver one order event to inventory, billing and email services independently - SNS topic fanning out to SQS queues (or EventBridge rules).",
+        why: "Correct." },
+      { t: "Lambda processing SQS batches must retry only failed messages - event source mapping with ReportBatchItemFailures (partial batch response).",
+        why: "Correct." },
+      { t: "Replay the last 3 days of events to a new consumer - SNS.",
+        why: "SNS doesn't retain; use Kinesis / EventBridge archive." },
+      { t: "Orchestrate a multi-step approval workflow - SQS FIFO.",
+        why: "Use Step Functions." },
+      { t: "Ordered processing per key with multiple readers - SNS standard topic.",
+        why: "Use Kinesis Data Streams." }
+    ],
+    answer: [0, 1],
+    tip: "Fan-out = SNS -> SQS · partial batch = ReportBatchItemFailures."
   }
 ];
+
 
 
 

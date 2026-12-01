@@ -70,5 +70,6 @@ window.MATERIALS = [
   { domain: "d5", topics: ["Automated Remediation"], title: "Week 7 notes - Automated remediation patterns: EventBridge -> Lambda / SSM / Step Functions (traps, lab, check yourself)", file: "pdfs/Week7_Automated_Remediation.pdf" },
   { domain: "d5", topics: ["Troubleshooting"], title: "Week 7 notes - Troubleshooting: deployments, ASG launches, CloudFormation, CodeDeploy hooks (traps, lab, check yourself)", file: "pdfs/Week7_Troubleshooting.pdf" },
   { domain: "d5", topics: ["DevOps Guru"], title: "Week 7 notes - Amazon DevOps Guru (traps, lab, check yourself)", file: "pdfs/Week7_DevOps_Guru.pdf" },
-  { domain: "d5", topics: [], title: "Domain 5 master cheat sheet and keyword list (Incident and Event Response)", file: "pdfs/Domain5_Master_Cheat_Sheet.pdf" }
+  { domain: "d5", topics: [], title: "Domain 5 master cheat sheet and keyword list (Incident and Event Response, incl. extras)", file: "pdfs/Domain5_Master_Cheat_Sheet.pdf" },
+  { domain: "d5", topics: ["Domain 5 Extras"], title: "Week 7 notes - Domain 5 extras: EKS troubleshooting, drift, scaling-event configuration (traps, lab, check yourself)", file: "pdfs/Week7_Domain5_Extras.pdf" }
 ];

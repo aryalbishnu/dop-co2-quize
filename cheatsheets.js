@@ -3958,6 +3958,57 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d5", topic: "Domain 5 Extras",
+  sections: [
+    { h: "EKS troubleshooting", table: [
+      ["Symptom", "Fix"],
+      ["First steps", "`kubectl describe pod` (events), **`logs --previous`**, get events / nodes"],
+      ["**Pending** insufficient cpu / memory", "**Karpenter / Cluster Autoscaler**, lower requests"],
+      ["Pending taints / selector / PVC", "Tolerations, nodeSelector, **EBS CSI driver**, volume AZ"],
+      ["**Failed to assign an IP**", "**Prefix delegation**, more subnets, **custom networking**"],
+      ["**ImagePullBackOff**", "Tag, **node role** (or Fargate pod execution role) ECR read, **NAT / ECR endpoints**"],
+      ["**CrashLoopBackOff**", "App crash - logs --previous, probes, config / secrets"],
+      ["**OOMKilled**", "Raise memory limit"],
+      ["Pod AWS AccessDenied", "**IRSA / EKS Pod Identity** (not node role)"],
+      ["**NotReady** nodes", "Node role **access entry**, SG / route to endpoint"],
+      ["**Unauthorized** kubectl", "**Access entry** / aws-auth (creator only by default)"],
+      ["LB not created", "**AWS Load Balancer Controller** + subnet tags"],
+      ["API audit", "**Control plane logs** (audit, authenticator) - off by default"],
+      ["Node group update stuck", "**PodDisruptionBudget**"]
+    ]},
+    { h: "Drift", items: [
+      "CloudFormation drift detection is **manual** → **Config `cloudformation-stack-drift-detection-check`** or **Scheduler → Lambda DetectStackDrift** → SNS",
+      "Same-template update = **no-op** → revert resource or change template · restrict console changes (IAM / SCP)",
+      "Config rules + SSM remediation · **Control Tower drift → repair landing zone / re-register OU** · **State Manager** re-applies desired state"
+    ]},
+    { h: "Scaling events and workflows", items: [
+      "**Launch hook** `Pending:Wait` → EventBridge `EC2 Instance-launch Lifecycle Action` → **SSM / Lambda** → **complete-lifecycle-action** CONTINUE / ABANDON",
+      "**Termination hook** `Terminating:Wait` → copy logs, deregister, drain · heartbeat **3600 s** (extend with heartbeat)",
+      "New instances standard config → **State Manager by tag** · service discovery → **Cloud Map / Service Connect**",
+      "Workflows: **SNS → SQS fan-out** · SQS + DLQ · **Kinesis replay / order** · EventBridge routing · **Step Functions** orchestration · Lambda ESM **ReportBatchItemFailures**, bisect, destinations"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["ImagePullBackOff private nodes", "Node role ECR + ECR endpoints / NAT"],
+      ["CrashLoopBackOff", "logs --previous + describe"],
+      ["Pending insufficient memory", "Karpenter / Cluster Autoscaler"],
+      ["Failed to assign an IP", "Prefix delegation / custom networking"],
+      ["Pod needs S3, least privilege", "IRSA / Pod Identity"],
+      ["CI role Unauthorized", "Access entry"],
+      ["Audit Kubernetes API", "Control plane audit logs"],
+      ["Nodes NotReady", "Node role access + network path"],
+      ["Detect console changes to stacks", "Config drift rule → SNS"],
+      ["Same template didn't fix drift", "No-op; fix resource / template"],
+      ["Keep agent installed", "State Manager association"],
+      ["Configure before InService", "Launch hook + SSM + complete"],
+      ["Copy logs before termination", "Termination hook"],
+      ["Pending:Wait 1 hour", "No complete-lifecycle-action"],
+      ["Fan-out / partial batch", "SNS → SQS / ReportBatchItemFailures"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [
@@ -4417,7 +4468,8 @@ window.CHEATSHEETS.push({
       ["**Automation**", "AWS-* / AWSSupport-* / AWSConfigRemediation-* · executeAwsApi, runCommand, executeScript, approve, branch · AssumeRole + PassRole · rate control · multi-account roles · Change Calendar"],
       ["**Remediation**", "Lambda < 15 min · SSM (Config engine) · Step Functions waitForTaskToken / saga · snapshot + isolate · no loops · prevent + detect + correct"],
       ["**Troubleshooting**", "CFN first FAILED, ROLLBACK_COMPLETE delete, UPDATE_ROLLBACK_FAILED continue · CodeDeploy agent / instance profile / ignore ApplicationStop · ECS ECR endpoints · ASG types / AZs, KMS SLR, grace period"],
-      ["**DevOps Guru**", "ML correlated anomalies · reactive / proactive · stacks or devops-guru- tags · SNS (2), EventBridge, OpsCenter · RDS needs Performance Insights"]
+      ["**DevOps Guru**", "ML correlated anomalies · reactive / proactive · stacks or devops-guru- tags · SNS (2), EventBridge, OpsCenter · RDS needs Performance Insights"],
+      ["**Extras**", "EKS: Pending (Karpenter, IP prefix delegation), ImagePullBackOff (node role + ECR endpoints), CrashLoopBackOff, IRSA / Pod Identity, access entries, control plane logs · drift (Config rule, same template no-op, State Manager) · lifecycle hooks + complete-lifecycle-action"]
     ]},
     { h: "Keywords: events, health, operations", table: [
       ["The question says", "Answer"],
@@ -4452,6 +4504,17 @@ window.CHEATSHEETS.push({
       ["ROLLBACK_COMPLETE", "Delete and recreate"],
       ["Correlated anomalies", "DevOps Guru"]
     ]},
+    { h: "Keywords: extras", table: [
+      ["The question says", "Answer"],
+      ["EKS ImagePullBackOff", "Node role ECR + endpoints"],
+      ["EKS IP exhaustion", "Prefix delegation"],
+      ["kubectl Unauthorized", "Access entry"],
+      ["Pod AWS access", "IRSA / Pod Identity"],
+      ["Stack drift alerts", "Config drift rule"],
+      ["Same template no fix", "No-op"],
+      ["Configure before InService", "Launch hook + SSM"],
+      ["Pending:Wait 1 h", "No complete-lifecycle-action"]
+    ]},
     { h: "Numbers to remember", items: [
       "EventBridge **256 KB**, **5** targets, retry **24 h / 185** · Health delegated admins **5**, ~**90 d** history",
       "CodeDeploy hook ≤ **3600 s** · hook without status **1 h** · custom resource **1 h** · CreationPolicy ≤ **12 h** · approval **7 d**",
@@ -4461,7 +4524,8 @@ window.CHEATSHEETS.push({
       "Custom bus for AWS events ✗ · 10 targets ✗ · exactly-once ✗ · scheduled rule local time ✗ · Pipes fan-out ✗",
       "Public status page for your resources ✗ · Health EventBridge needs Business ✗ · reboot fixes retirement ✗ · Incident Manager for warnings ✗",
       "Runbook without AssumeRole ✗ · Config remediation via Lambda ✗ · Lambda 45 min ✗ · terminate compromised first ✗ · only detective ✗",
-      "Last CFN event ✗ · update ROLLBACK_COMPLETE ✗ · service role fixes DownloadBundle ✗ · quota for capacity ✗ · secrets via task role ✗ · DevOps Guru for security ✗"
+      "Last CFN event ✗ · update ROLLBACK_COMPLETE ✗ · service role fixes DownloadBundle ✗ · quota for capacity ✗ · secrets via task role ✗ · DevOps Guru for security ✗",
+      "ImagePull via pod service account ✗ · pods use node role ✗ · CFN auto drift detection ✗ · same-template fixes drift ✗ · user data before traffic ✗"
     ]}
   ]
   };
