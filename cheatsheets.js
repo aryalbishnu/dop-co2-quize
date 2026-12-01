@@ -4395,3 +4395,77 @@ window.CHEATSHEETS.push({
   const i = list.findIndex(c => c.domain === "d4");
   if (i < 0) list.push(sheet); else list.splice(i, 0, sheet);
 })();
+
+// Domain 5 master sheet: placed first among the Domain 5 cheat sheets.
+(function () {
+  const sheet = {
+  domain: "d5", topic: "Domain 5 Master Sheet",
+  sections: [
+    { h: "How to pick the answer", items: [
+      "Domain 5 = **14%** · **5.1** event sources → process / notify / act · **5.2** config changes in response to events · **5.3** troubleshoot failures",
+      "Source: AWS events → **default bus** (global in **us-east-1**) · app → **custom bus** · API calls → **AWS API Call via CloudTrail** · AWS-side → **Health** · unusual ops → **DevOps Guru**",
+      "Engine: short → **Lambda** / direct target · AWS ops, approvals, fleets, Config → **SSM Automation** · long, branching, human approval, rollback → **Step Functions Standard**",
+      "Track warnings → **OpsCenter** · critical → **Incident Manager** · safety: **idempotent**, **exclude remediation role**, **retry + DLQ**, approvals, Change Calendar",
+      "Troubleshoot: **first error**, then permissions (incl. **KMS**), network (**NAT / endpoints**), capacity / quotas, config, health / timeouts"
+    ]},
+    { h: "Services in one line", table: [
+      ["Service", "Remember"],
+      ["**EventBridge**", "Default / custom / partner bus · arrays OR, fields AND · 5 targets · retry + DLQ · archive / replay · bus policy PrincipalOrgID · global endpoints · Scheduler (time zones, universal targets) · Pipes · API destinations"],
+      ["**AWS Health**", "Your account vs Service health · issue / scheduledChange / accountNotification · EventBridge free, event Region / us-east-1 · API Business+ · org view + delegated admin (5)"],
+      ["**OpsCenter**", "OpsItems from alarms / EventBridge / Config / Health / Security Hub / DevOps Guru · dedup · runbooks · Explorer + resource data sync"],
+      ["**Incident Manager**", "Response plan (impact, engagements, chat, runbook) · contacts, schedules, escalation · post-incident analysis · replication set first"],
+      ["**Automation**", "AWS-* / AWSSupport-* / AWSConfigRemediation-* · executeAwsApi, runCommand, executeScript, approve, branch · AssumeRole + PassRole · rate control · multi-account roles · Change Calendar"],
+      ["**Remediation**", "Lambda < 15 min · SSM (Config engine) · Step Functions waitForTaskToken / saga · snapshot + isolate · no loops · prevent + detect + correct"],
+      ["**Troubleshooting**", "CFN first FAILED, ROLLBACK_COMPLETE delete, UPDATE_ROLLBACK_FAILED continue · CodeDeploy agent / instance profile / ignore ApplicationStop · ECS ECR endpoints · ASG types / AZs, KMS SLR, grace period"],
+      ["**DevOps Guru**", "ML correlated anomalies · reactive / proactive · stacks or devops-guru- tags · SNS (2), EventBridge, OpsCenter · RDS needs Performance Insights"]
+    ]},
+    { h: "Keywords: events, health, operations", table: [
+      ["The question says", "Answer"],
+      ["EC2 events not on custom bus", "Default bus"],
+      ["IAM / root events not matched", "us-east-1"],
+      ["Matched, target not invoked", "Resource policy / role / KMS"],
+      ["Reprocess yesterday", "Archive + replay"],
+      ["150 accounts → security bus", "PrincipalOrgID + StackSets"],
+      ["Local time schedule", "EventBridge Scheduler"],
+      ["Stream → filter → enrich", "Pipes"],
+      ["Instance retirement", "Health → SSM stop / start"],
+      ["Key leaked", "AWS_RISK_CREDENTIALS_EXPOSED"],
+      ["Health for whole org", "Org view + delegated admin"],
+      ["Duplicate OpsItems", "Dedup string"],
+      ["Page + escalate + chat", "Incident Manager"],
+      ["Runbook AccessDenied", "AutomationAssumeRole"]
+    ]},
+    { h: "Keywords: remediation, troubleshooting", table: [
+      ["The question says", "Answer"],
+      ["Approval in runbook / Step Functions", "aws:approve / waitForTaskToken"],
+      ["800 instances, 10%", "Rate control"],
+      ["Config auto-fix", "SSM remediation"],
+      ["Remediation loops", "Exclude role + idempotent"],
+      ["Compromised instance", "Snapshot + isolate"],
+      ["StopLogging", "StartLogging + SCP"],
+      ["CodeDeploy pending", "Agent"],
+      ["DownloadBundle denied", "Instance profile S3 + KMS"],
+      ["Lambda hook 1 h", "PutLifecycleEventHookExecutionStatus"],
+      ["Fargate pull fails", "ECR endpoints + execution role"],
+      ["InsufficientInstanceCapacity", "More types / AZs"],
+      ["Encrypted AMI launch error", "KMS for ASG SLR"],
+      ["ROLLBACK_COMPLETE", "Delete and recreate"],
+      ["Correlated anomalies", "DevOps Guru"]
+    ]},
+    { h: "Numbers to remember", items: [
+      "EventBridge **256 KB**, **5** targets, retry **24 h / 185** · Health delegated admins **5**, ~**90 d** history",
+      "CodeDeploy hook ≤ **3600 s** · hook without status **1 h** · custom resource **1 h** · CreationPolicy ≤ **12 h** · approval **7 d**",
+      "Lambda **15 min** · Step Functions **1 yr / 5 min** · OpsItem severity **1–4** · incident impact **1–5** · DevOps Guru SNS **2** · deregistration **300 s**"
+    ]},
+    { h: "Classic wrong answers", items: [
+      "Custom bus for AWS events ✗ · 10 targets ✗ · exactly-once ✗ · scheduled rule local time ✗ · Pipes fan-out ✗",
+      "Public status page for your resources ✗ · Health EventBridge needs Business ✗ · reboot fixes retirement ✗ · Incident Manager for warnings ✗",
+      "Runbook without AssumeRole ✗ · Config remediation via Lambda ✗ · Lambda 45 min ✗ · terminate compromised first ✗ · only detective ✗",
+      "Last CFN event ✗ · update ROLLBACK_COMPLETE ✗ · service role fixes DownloadBundle ✗ · quota for capacity ✗ · secrets via task role ✗ · DevOps Guru for security ✗"
+    ]}
+  ]
+  };
+  const list = window.CHEATSHEETS;
+  const i = list.findIndex(c => c.domain === "d5");
+  if (i < 0) list.push(sheet); else list.splice(i, 0, sheet);
+})();
