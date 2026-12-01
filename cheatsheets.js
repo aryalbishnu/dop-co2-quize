@@ -3846,6 +3846,69 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d5", topic: "Troubleshooting",
+  sections: [
+    { h: "Method", items: [
+      "Locate the step → read the **first** error (CFN first FAILED · ASG activity StatusMessage · ECS stoppedReason · CodeDeploy event log)",
+      "Usual suspects: **permissions** (roles, **KMS key policy**, bucket policy, PassRole, SCP) · **network** (**NAT / VPC endpoints**, SG) · **capacity / quotas** · **config** (versions, tags, paths) · **health / timeouts**",
+      "Tools: CloudWatch Logs, **CloudTrail** (AccessDenied), Config (what changed), agent logs, EventBridge failure events"
+    ]},
+    { h: "Pipeline, Build, CodeDeploy", table: [
+      ["Symptom", "Fix"],
+      ["Pipeline not triggered", "CodeStar connection Pending / webhook / branch"],
+      ["Cross-account artifacts AccessDenied", "**CMK** (not aws/s3) + key / bucket policy + role"],
+      ["CodeBuild VPC no internet / Docker fails", "**NAT** / **privileged mode**"],
+      ["Lifecycle event not received", "**CodeDeploy agent** / outbound access"],
+      ["DownloadBundle AccessDenied", "**Instance profile** S3 + kms:Decrypt"],
+      ["ScriptFailed / ScriptTimedOut", "Deployment log, exit code, hook timeout (≤ 3600 s)"],
+      ["ApplicationStop always fails", "**--ignore-application-stop-failures**"],
+      ["No instances found", "Tags / ASG name"],
+      ["AllowTraffic fails / slow BlockTraffic", "Target health check / deregistration delay"],
+      ["Lambda / ECS hook 1 h timeout", "**PutLifecycleEventHookExecutionStatus**"]
+    ]},
+    { h: "ECS and ASG", items: [
+      "**CannotPullContainerError** → NAT or **ecr.api + ecr.dkr + S3 gateway** endpoints + **task execution role** + image tag",
+      "**ResourceInitializationError** → secrets (execution role + endpoint) · health check / grace period · unable to place → capacity provider",
+      "ASG: **InsufficientInstanceCapacity → more types / AZs** · **VcpuLimitExceeded → quota** · AMI not found / not shared · subnet IPs · deleted SG / key",
+      "**Client.InternalError** → **KMS key policy for AWSServiceRoleForAutoScaling** · old config → **$Default vs $Latest**",
+      "Launch–terminate loop → **health check grace period** / user data (`cloud-init-output.log`) · debug: **suspend ReplaceUnhealthy**, Standby, Session Manager"
+    ]},
+    { h: "CloudFormation", items: [
+      "**First CREATE_FAILED** event · nested stack events · CloudTrail · disable rollback to debug",
+      "**ROLLBACK_COMPLETE → delete + recreate** · **UPDATE_ROLLBACK_FAILED → continue-update-rollback (--resources-to-skip)**",
+      "**DELETE_FAILED** → non-empty bucket / export in use / changed outside → fix or retain",
+      "Long CREATE_IN_PROGRESS → **cfn-signal** not sent / no route · ~1 h custom resource → **no response** to pre-signed URL",
+      "**CAPABILITY_IAM / NAMED_IAM / AUTO_EXPAND** · custom-named resource replacement → rename · service role / SCP AccessDenied · cfn-lint, change sets"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["15 failed events", "First CREATE_FAILED"],
+      ["ROLLBACK_COMPLETE update refused", "Delete and recreate"],
+      ["UPDATE_ROLLBACK_FAILED", "continue-update-rollback (skip)"],
+      ["Custom resource 1 hour", "Send response (try / finally)"],
+      ["CreationPolicy timeout", "cfn-signal / route to CFN"],
+      ["DELETE_FAILED bucket", "Empty it / retain"],
+      ["Named resource replacement", "Rename"],
+      ["Agent didn't receive event", "Agent / connectivity"],
+      ["DownloadBundle denied (KMS)", "Instance profile S3 + KMS"],
+      ["ApplicationStop broken", "Ignore ApplicationStop failures"],
+      ["ScriptFailed", "Deployment log"],
+      ["Lambda hook 1 hour", "PutLifecycleEventHookExecutionStatus"],
+      ["Fargate pull fails privately", "ECR endpoints + S3 gateway + execution role"],
+      ["Secrets init error", "Task execution role + endpoint"],
+      ["InsufficientInstanceCapacity", "More types / AZs"],
+      ["Encrypted AMI Client.InternalError", "KMS for ASG service-linked role"],
+      ["Killed before app ready", "Grace period"],
+      ["Old AMI launched", "Template version"],
+      ["Instances terminated while debugging", "Suspend processes / Standby"],
+      ["Cross-account artifacts denied", "CMK + policies + role"],
+      ["CodeBuild VPC / Docker", "NAT / privileged"],
+      ["Named IAM / transform", "NAMED_IAM / AUTO_EXPAND"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [

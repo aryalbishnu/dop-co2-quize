@@ -13,7 +13,7 @@ window.DOMAINS = [
     topics: ["CloudFormation Core", "CloudFormation Change Control", "Nested and Cross-Stack", "Helper Scripts and Policies", "Extending CloudFormation", "Rollback and Troubleshooting","StackSets","AWS CDK","AWS SAM","Systems Manager","AppConfig","AWS Organizations","Control Tower","Service Catalog","AWS Config","Tagging and Resource Groups","AWS RAM","Domain 2 Extras"] },
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
-  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation"] },
+  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting"] },
   { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: [] }
 ];
 
@@ -20509,8 +20509,374 @@ window.QUESTIONS = [
     ],
     answer: [0],
     tip: "Remediation roles = least privilege."
+  },
+  // ───────────────────────────── Domain 5: Troubleshooting ─────────────────────────────
+  {
+    id: "tsh-01", domain: "d5", topic: "Troubleshooting",
+    q: "A CloudFormation stack creation fails and the Events tab shows 15 failed events, most saying 'Resource creation cancelled'. Where should the engineer look to find the root cause?",
+    options: [
+      { t: "The first CREATE_FAILED event in chronological order (and the nested stack's events if it's a nested stack).",
+        why: "Correct. Later failures are usually cancellations caused by the first." },
+      { t: "The last event in the list.",
+        why: "Usually a rollback or cancellation." },
+      { t: "The stack outputs.",
+        why: "Outputs don't show failures." },
+      { t: "The template's Description field.",
+        why: "Irrelevant." }
+    ],
+    answer: [0],
+    tip: "CloudFormation root cause = first *_FAILED event."
+  },
+  {
+    id: "tsh-02", domain: "d5", topic: "Troubleshooting",
+    q: "A stack failed during its initial creation and is now in ROLLBACK_COMPLETE. The team fixed the template and runs update-stack, which is rejected. What should they do?",
+    options: [
+      { t: "Delete the stack and create it again with the fixed template.",
+        why: "Correct. A stack in ROLLBACK_COMPLETE after a failed create can't be updated." },
+      { t: "Run continue-update-rollback.",
+        why: "That's for UPDATE_ROLLBACK_FAILED." },
+      { t: "Enable termination protection.",
+        why: "Prevents deletion, doesn't help." },
+      { t: "Create a change set on the stack.",
+        why: "Updates aren't allowed in this state." }
+    ],
+    answer: [0],
+    tip: "ROLLBACK_COMPLETE = delete and recreate."
+  },
+  {
+    id: "tsh-03", domain: "d5", topic: "Troubleshooting",
+    q: "A stack is stuck in UPDATE_ROLLBACK_FAILED because an engineer manually deleted a security group that CloudFormation tried to restore. How can the stack be returned to a working state?",
+    options: [
+      { t: "Recreate or fix the resource if possible, then run continue-update-rollback, optionally using --resources-to-skip for the resource that can't be restored.",
+        why: "Correct." },
+      { t: "Delete and recreate is the only option.",
+        why: "continue-update-rollback can recover the stack." },
+      { t: "Run update-stack again.",
+        why: "Not allowed in this state." },
+      { t: "Disable drift detection.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "UPDATE_ROLLBACK_FAILED = continue-update-rollback (resources-to-skip)."
+  },
+  {
+    id: "tsh-04", domain: "d5", topic: "Troubleshooting",
+    q: "A stack update stays in UPDATE_IN_PROGRESS for about an hour on a Lambda-backed custom resource and then fails. The function's logs show an unhandled exception. What is the cause and fix?",
+    options: [
+      { t: "The function never sent a SUCCESS/FAILED response to the pre-signed S3 URL; always send a response (for example in a try/finally block), including on errors.",
+        why: "Correct. CloudFormation waits up to one hour for the response." },
+      { t: "Increase the Lambda memory.",
+        why: "Doesn't fix the missing response." },
+      { t: "Add CAPABILITY_IAM.",
+        why: "Unrelated." },
+      { t: "The custom resource needs a DeletionPolicy.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Custom resource hang = no response to pre-signed URL."
+  },
+  {
+    id: "tsh-05", domain: "d5", topic: "Troubleshooting",
+    q: "An EC2 instance in a stack has a CreationPolicy with a 15-minute timeout. Creation always times out and rolls back, although the instance launches. What are the MOST likely causes? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "The user data script fails before running cfn-signal (or signals the wrong logical resource ID / stack).",
+        why: "Correct." },
+      { t: "The instance can't reach the CloudFormation endpoint (private subnet without NAT or a VPC endpoint).",
+        why: "Correct. cfn-signal needs network access to CloudFormation." },
+      { t: "The stack lacks CAPABILITY_AUTO_EXPAND.",
+        why: "Would fail at submission." },
+      { t: "Termination protection is enabled.",
+        why: "Unrelated." },
+      { t: "The template uses Mappings.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "CreationPolicy timeout = cfn-signal not sent / no route to CloudFormation."
+  },
+  {
+    id: "tsh-06", domain: "d5", topic: "Troubleshooting",
+    q: "A stack deletion fails with DELETE_FAILED on an S3 bucket resource. What is the MOST common reason?",
+    options: [
+      { t: "The bucket isn't empty; empty it (or retain the resource) and delete the stack again.",
+        why: "Correct." },
+      { t: "S3 buckets can never be deleted by CloudFormation.",
+        why: "They can if empty." },
+      { t: "The stack lacks CAPABILITY_NAMED_IAM.",
+        why: "Unrelated." },
+      { t: "The bucket has versioning disabled.",
+        why: "Not the cause." }
+    ],
+    answer: [0],
+    tip: "DELETE_FAILED bucket = not empty."
+  },
+  {
+    id: "tsh-07", domain: "d5", topic: "Troubleshooting",
+    q: "A stack update fails with 'CloudFormation cannot update a stack when a custom-named resource requires replacing'. What should be done?",
+    options: [
+      { t: "Change the custom name of the resource (or remove the explicit name) so the replacement can be created alongside the old one.",
+        why: "Correct." },
+      { t: "Add a stack policy.",
+        why: "Stack policies restrict updates; they don't allow replacement of named resources." },
+      { t: "Run continue-update-rollback.",
+        why: "Wrong state." },
+      { t: "Enable termination protection.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Named resource replacement = rename / remove the custom name."
+  },
+  {
+    id: "tsh-08", domain: "d5", topic: "Troubleshooting",
+    q: "A CodeDeploy deployment to new EC2 instances stays at the first lifecycle event and eventually fails with a message that the agent wasn't able to receive the lifecycle event. What is the MOST likely cause?",
+    options: [
+      { t: "The CodeDeploy agent isn't installed or running on the instances, or they have no outbound access to the CodeDeploy and S3 endpoints.",
+        why: "Correct." },
+      { t: "The appspec.yml timeout is too long.",
+        why: "Scripts never start." },
+      { t: "The load balancer deregistration delay is too short.",
+        why: "Unrelated." },
+      { t: "The deployment group uses blue/green.",
+        why: "Not the cause." }
+    ],
+    answer: [0],
+    tip: "Lifecycle event never received = agent / connectivity."
+  },
+  {
+    id: "tsh-09", domain: "d5", topic: "Troubleshooting",
+    q: "A CodeDeploy deployment fails at the DownloadBundle event with an Access Denied error. The revision is in an SSE-KMS encrypted S3 bucket. What should be fixed?",
+    options: [
+      { t: "The EC2 instance profile: allow s3:GetObject on the revision bucket and kms:Decrypt on the key.",
+        why: "Correct. The agent downloads with the instance's credentials." },
+      { t: "The CodeDeploy service role only.",
+        why: "The agent uses the instance profile to download." },
+      { t: "The ELB security group.",
+        why: "Unrelated." },
+      { t: "The appspec file_exists_behavior.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "DownloadBundle AccessDenied = instance profile S3 + KMS."
+  },
+  {
+    id: "tsh-10", domain: "d5", topic: "Troubleshooting",
+    q: "After a bad release, every new CodeDeploy deployment fails at ApplicationStop because the stop script from the previous revision is broken. How can the team deploy the fixed revision?",
+    options: [
+      { t: "Create the deployment with the option to ignore ApplicationStop failures (--ignore-application-stop-failures).",
+        why: "Correct. ApplicationStop runs the previous revision's script." },
+      { t: "Fix the stop script in the new revision only.",
+        why: "The old script still runs during ApplicationStop." },
+      { t: "Increase the hook timeout.",
+        why: "The script fails, not times out." },
+      { t: "Switch to a Lambda deployment.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Broken ApplicationStop = ignore-application-stop-failures."
+  },
+  {
+    id: "tsh-11", domain: "d5", topic: "Troubleshooting",
+    q: "A CodeDeploy deployment fails with ScriptFailed in the ValidateService hook. Where should the engineer look first on the instance?",
+    options: [
+      { t: "The CodeDeploy deployment log (codedeploy-agent-deployments.log under the deployment-root/deployment-logs directory) and the agent log, which show the script output and exit code.",
+        why: "Correct." },
+      { t: "VPC Flow Logs.",
+        why: "Network metadata only." },
+      { t: "CloudTrail data events.",
+        why: "Don't show script output." },
+      { t: "The ALB access logs.",
+        why: "Not the script output." }
+    ],
+    answer: [0],
+    tip: "ScriptFailed = CodeDeploy deployment / agent logs."
+  },
+  {
+    id: "tsh-12", domain: "d5", topic: "Troubleshooting",
+    q: "A Lambda deployment managed by CodeDeploy always fails after exactly one hour in the BeforeAllowTraffic hook, even though the validation function's logs show the tests passed. What is missing?",
+    options: [
+      { t: "The hook function must call PutLifecycleEventHookExecutionStatus with Succeeded (or Failed); otherwise the hook times out.",
+        why: "Correct." },
+      { t: "The function needs provisioned concurrency.",
+        why: "Unrelated." },
+      { t: "The alias must be deleted.",
+        why: "Unrelated." },
+      { t: "Increase the function timeout to 1 hour.",
+        why: "Lambda max is 15 minutes and that's not the issue." }
+    ],
+    answer: [0],
+    tip: "Lambda / ECS hooks must report PutLifecycleEventHookExecutionStatus."
+  },
+  {
+    id: "tsh-13", domain: "d5", topic: "Troubleshooting",
+    q: "ECS Fargate tasks in private subnets without a NAT gateway fail with CannotPullContainerError when pulling images from Amazon ECR. Which actions fix this? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Create interface VPC endpoints for com.amazonaws.<region>.ecr.api and ecr.dkr, and an S3 gateway endpoint (plus a CloudWatch Logs endpoint for logging).",
+        why: "Correct. ECR image layers are served from S3." },
+      { t: "Make sure the task execution role has ECR pull permissions (for example AmazonECSTaskExecutionRolePolicy) and the image URI / tag is correct.",
+        why: "Correct." },
+      { t: "Grant the permissions to the task role only.",
+        why: "Image pulls use the task execution role." },
+      { t: "Increase task memory.",
+        why: "Unrelated." },
+      { t: "Enable Container Insights.",
+        why: "Monitoring only." }
+    ],
+    answer: [0, 1],
+    tip: "CannotPullContainerError = ECR endpoints / NAT + execution role."
+  },
+  {
+    id: "tsh-14", domain: "d5", topic: "Troubleshooting",
+    q: "ECS tasks fail to start with ResourceInitializationError: unable to retrieve secrets from Secrets Manager. What should be checked?",
+    options: [
+      { t: "The task execution role's permissions for secretsmanager:GetSecretValue (and kms:Decrypt), and network access to the Secrets Manager endpoint.",
+        why: "Correct." },
+      { t: "The task role's S3 permissions.",
+        why: "Secrets injection uses the execution role." },
+      { t: "The ALB listener rules.",
+        why: "Unrelated." },
+      { t: "Service auto scaling.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Secrets injection failure = task execution role + endpoint."
+  },
+  {
+    id: "tsh-15", domain: "d5", topic: "Troubleshooting",
+    q: "An Auto Scaling group fails to launch instances. The activity history shows 'InsufficientInstanceCapacity' for c5.large in one Availability Zone. What is the BEST long-term fix?",
+    options: [
+      { t: "Use a mixed instances policy with several instance types (or attribute-based selection) across multiple Availability Zones.",
+        why: "Correct. Capacity is per type per AZ." },
+      { t: "Request a vCPU quota increase.",
+        why: "That's for limit errors, not capacity." },
+      { t: "Increase the health check grace period.",
+        why: "Unrelated." },
+      { t: "Use a larger subnet.",
+        why: "IP addresses aren't the issue." }
+    ],
+    answer: [0],
+    tip: "InsufficientInstanceCapacity = more types / AZs."
+  },
+  {
+    id: "tsh-16", domain: "d5", topic: "Troubleshooting",
+    q: "After switching an Auto Scaling group's launch template to an AMI whose EBS snapshots are encrypted with a customer managed KMS key, launches fail with 'Client.InternalError: Client error on launch'. What is the fix?",
+    options: [
+      { t: "Allow the Auto Scaling service-linked role (AWSServiceRoleForAutoScaling) to use the KMS key via the key policy or a grant.",
+        why: "Correct." },
+      { t: "Increase the vCPU quota.",
+        why: "Not a quota issue." },
+      { t: "Use $Latest instead of $Default.",
+        why: "Version selection doesn't fix KMS access." },
+      { t: "Disable EBS encryption by default.",
+        why: "Weakens security and doesn't fix the CMK access." }
+    ],
+    answer: [0],
+    tip: "ASG Client.InternalError with encrypted AMI = KMS access for ASG SLR."
+  },
+  {
+    id: "tsh-17", domain: "d5", topic: "Troubleshooting",
+    q: "New instances in an Auto Scaling group behind an ALB are terminated as unhealthy about one minute after launch, in a continuous loop. When launched manually, the application becomes healthy after about four minutes. What should be changed?",
+    options: [
+      { t: "Increase the Auto Scaling group's health check grace period (and make sure the ALB health check path reflects readiness).",
+        why: "Correct." },
+      { t: "Disable ELB health checks permanently.",
+        why: "Loses application health detection." },
+      { t: "Reduce the deregistration delay.",
+        why: "Unrelated." },
+      { t: "Use a bigger subnet.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Launch-terminate loop before app ready = grace period."
+  },
+  {
+    id: "tsh-18", domain: "d5", topic: "Troubleshooting",
+    q: "An engineer updated the launch template, but new Auto Scaling instances still use the old AMI. What is the MOST likely reason?",
+    options: [
+      { t: "The Auto Scaling group references a specific or $Default template version, while the change was made in a new ($Latest) version that isn't the default.",
+        why: "Correct." },
+      { t: "Launch templates can't change AMIs.",
+        why: "They can." },
+      { t: "The AMI must be public.",
+        why: "Not required." },
+      { t: "Instance refresh is required for new launches.",
+        why: "Refresh replaces existing instances; new launches use the referenced version." }
+    ],
+    answer: [0],
+    tip: "Old config launched = template version ($Default vs $Latest)."
+  },
+  {
+    id: "tsh-19", domain: "d5", topic: "Troubleshooting",
+    q: "An engineer needs to investigate why instances in an Auto Scaling group fail their health checks, but the group keeps terminating them before anyone can connect. What should they do?",
+    options: [
+      { t: "Suspend the ReplaceUnhealthy (and HealthCheck) processes or move an instance to Standby, then connect with Session Manager.",
+        why: "Correct." },
+      { t: "Delete the Auto Scaling group.",
+        why: "Destroys the environment." },
+      { t: "Increase the maximum size.",
+        why: "Doesn't stop terminations." },
+      { t: "Disable CloudTrail.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Debug ASG instances = suspend processes / Standby."
+  },
+  {
+    id: "tsh-20", domain: "d5", topic: "Troubleshooting",
+    q: "A cross-account CodePipeline in the tools account deploys CloudFormation stacks into a production account. The deploy action fails with Access Denied when the production account's role reads the pipeline artifacts. The artifact bucket uses the default aws/s3 key. What is required? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Encrypt artifacts with a customer managed KMS key whose key policy allows the production account role (the AWS managed aws/s3 key can't be shared cross-account).",
+        why: "Correct." },
+      { t: "An artifact bucket policy allowing the production account role to get objects, plus a cross-account role the pipeline assumes.",
+        why: "Correct." },
+      { t: "Make the artifact bucket public.",
+        why: "Insecure." },
+      { t: "Disable artifact encryption.",
+        why: "Weakens security and CodePipeline encrypts artifacts." },
+      { t: "Use a CodeCommit repository in production.",
+        why: "Unrelated to artifact access." }
+    ],
+    answer: [0, 1],
+    tip: "Cross-account pipeline = CMK + key / bucket policy + role."
+  },
+  {
+    id: "tsh-21", domain: "d5", topic: "Troubleshooting",
+    q: "A CodeBuild project configured to run in a private subnet of a VPC (to reach a private database) now fails to download dependencies from the internet. Docker image builds in another project fail with 'Cannot connect to the Docker daemon'. What fixes these? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Provide internet access through a NAT gateway for the VPC-attached CodeBuild project's subnets.",
+        why: "Correct." },
+      { t: "Enable privileged mode on the project that builds Docker images.",
+        why: "Correct." },
+      { t: "Assign public IPs to CodeBuild.",
+        why: "Not supported for VPC builds." },
+      { t: "Increase the build timeout.",
+        why: "Doesn't fix connectivity or Docker." },
+      { t: "Move the buildspec to S3.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "CodeBuild VPC = NAT · Docker = privileged mode."
+  },
+  {
+    id: "tsh-22", domain: "d5", topic: "Troubleshooting",
+    q: "A CloudFormation stack that creates IAM roles with explicit RoleName values fails to deploy from the CLI with 'Requires capabilities: [CAPABILITY_NAMED_IAM]'. A second template using the AWS::Serverless transform fails with a similar capabilities error. What is needed?",
+    options: [
+      { t: "Pass CAPABILITY_NAMED_IAM for the named IAM resources, and CAPABILITY_AUTO_EXPAND (with IAM capability as needed) for the template with a transform / macro.",
+        why: "Correct." },
+      { t: "Use a stack policy.",
+        why: "Unrelated." },
+      { t: "Delete all IAM resources.",
+        why: "Unnecessary." },
+      { t: "Enable termination protection.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Named IAM = CAPABILITY_NAMED_IAM · transforms = CAPABILITY_AUTO_EXPAND."
   }
 ];
+
 
 
 
