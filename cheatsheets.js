@@ -3789,6 +3789,63 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d5", topic: "Automated Remediation",
+  sections: [
+    { h: "Pattern", items: [
+      "Detect (**CloudTrail API call**, **Config**, **GuardDuty**, **Security Hub**, **Health**, **alarm**) → **EventBridge** (pattern, transformer, retry + DLQ) → fix → notify / OpsItem",
+      "**Preventive** (SCP, BPA, encryption by default, Hooks, permission boundaries) + **detective** + **corrective** - exam often wants both",
+      "Global events (root login, IAM) in **us-east-1** · GuardDuty / Security Hub findings via **EventBridge**"
+    ]},
+    { h: "Choose the engine", table: [
+      ["Engine", "When"],
+      ["**Lambda**", "Short custom logic **< 15 min** · DLQ / on-failure destination · least-privilege role"],
+      ["**SSM Automation**", "AWS resource ops, **AWS-owned runbooks**, **aws:approve**, **rate control**, **multi-account** · Config remediation engine"],
+      ["**Step Functions**", "Multi-step, Choice / Parallel / Map, Retry / Catch, waits ≤ 1 yr, **.waitForTaskToken** approval, **saga** · **Standard**"],
+      ["**Config remediation**", "Rule → **SSM document**, automatic / manual, **retries**"],
+      ["Direct target", "SNS, EC2 stop, CodeBuild, Scheduler universal target - no code"],
+      ["Security Hub", "**Automation rules** (update / suppress) · **custom actions** → EventBridge"]
+    ]},
+    { h: "Classic fixes", items: [
+      "Open SG 0.0.0.0/0 → revoke (`AWSConfigRemediation-RemoveUnrestrictedSourceIngressRules`) · public bucket → **BPA** (`AWS-DisableS3BucketPublicReadWrite`)",
+      "Unencrypted EBS → encryption by default + snapshot / encrypted copy · **StopLogging → StartLogging + SCP deny**",
+      "Exposed key → **Step Functions**: deactivate + CloudTrail query + notify · IAM anomaly → deny-all / revoke sessions",
+      "**GuardDuty compromised EC2 → snapshot + isolation SG + detach ASG / LB + tag + notify - don't terminate first**",
+      "Missing tags → SCP `aws:RequestTag` + Config required-tags · disk full alarm → SSM runCommand · retirement → stop / start"
+    ]},
+    { h: "Guardrails and multi-account", items: [
+      "**No loops**: match bad state only, **exclude remediation role** (`userIdentity.arn` anything-but) · **idempotent** (at least once delivery)",
+      "**Least privilege** per runbook · **approvals**, **notify-only / dry-run**, **opt-out tags**, **Change Calendar** · evidence first",
+      "**Retry + DLQ**, Lambda on-failure destination, Step Functions Catch · **alarms** on FailedInvocations / ExecutionsFailed · rate control / reserved concurrency",
+      "Multi-account: **central bus** (`aws:PrincipalOrgID`, StackSets) + **assume member remediation role** · **SSM multi-account** · **Config org rules / conformance packs** with remediation"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["Remove open SSH within a minute", "EventBridge (CloudTrail) → Lambda / SSM"],
+      ["Remediation triggers itself", "Bad-state pattern + exclude role + idempotent"],
+      ["Why idempotent", "At-least-once delivery"],
+      ["Crypto mining instance", "Snapshot + isolate, don't terminate"],
+      ["Multi-step + approval + rollback", "Step Functions Standard"],
+      ["Approval in Step Functions", ".waitForTaskToken"],
+      ["45-minute remediation", "Not Lambda → Step Functions / SSM"],
+      ["Config auto-fix SG", "SSM Automation remediation + retries"],
+      ["Public S3 in 200 accounts", "BPA + SCP + Config org remediation"],
+      ["StopLogging", "StartLogging + SCP deny"],
+      ["300 instances, 10 at a time", "SSM rate control"],
+      ["Central Lambda fixes members", "Assume member role (StackSets)"],
+      ["Members send to central bus", "Bus policy PrincipalOrgID"],
+      ["Failures unnoticed", "Retry + DLQ + alarms"],
+      ["Don't break prod", "Notify-only, approvals, opt-out tags, Change Calendar"],
+      ["Exposed key workflow", "Health → Step Functions"],
+      ["No-code AWS fixes", "SSM Automation"],
+      ["Missing tags", "SCP aws:RequestTag + Config required-tags"],
+      ["Disk full alarm", "EventBridge → SSM runCommand"],
+      ["Analyst-selected findings", "Security Hub custom action"],
+      ["Remediation Lambda AdministratorAccess", "Least privilege"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [

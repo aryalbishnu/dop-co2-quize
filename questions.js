@@ -13,7 +13,7 @@ window.DOMAINS = [
     topics: ["CloudFormation Core", "CloudFormation Change Control", "Nested and Cross-Stack", "Helper Scripts and Policies", "Extending CloudFormation", "Rollback and Troubleshooting","StackSets","AWS CDK","AWS SAM","Systems Manager","AppConfig","AWS Organizations","Control Tower","Service Catalog","AWS Config","Tagging and Resource Groups","AWS RAM","Domain 2 Extras"] },
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
-  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation"] },
+  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation"] },
   { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: [] }
 ];
 
@@ -20138,8 +20138,380 @@ window.QUESTIONS = [
     ],
     answer: [0, 1],
     tip: "Many triggers · onFailure / isCritical / timeout / retries."
+  },
+  // ───────────────────────────── Domain 5: Automated Remediation ─────────────────────────────
+  {
+    id: "arm-01", domain: "d5", topic: "Automated Remediation",
+    q: "Company policy says any security group rule allowing SSH (port 22) from 0.0.0.0/0 must be removed within a minute of creation, with the security team notified. What is the MOST appropriate solution?",
+    options: [
+      { t: "An EventBridge rule matching 'AWS API Call via CloudTrail' for AuthorizeSecurityGroupIngress that invokes a Lambda function (or SSM Automation runbook) to revoke the offending rule and publish to SNS.",
+        why: "Correct. Near-real-time detection and fix." },
+      { t: "A weekly Trusted Advisor check.",
+        why: "Not within a minute." },
+      { t: "VPC Flow Logs with a metric filter.",
+        why: "Detects traffic, not the rule change, and doesn't fix it." },
+      { t: "A CloudWatch alarm on NetworkIn.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "React to an API call = EventBridge (CloudTrail) -> Lambda / SSM."
+  },
+  {
+    id: "arm-02", domain: "d5", topic: "Automated Remediation",
+    q: "A remediation Lambda function revokes open security group rules, but its own API calls generate new events that trigger the same EventBridge rule repeatedly. How should this be fixed? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Refine the event pattern to match only the bad state and exclude events where userIdentity.arn is the remediation role (anything-but).",
+        why: "Correct. Stops the remediation from triggering itself." },
+      { t: "Make the function idempotent: check the current rules and act only if the 0.0.0.0/0 rule still exists.",
+        why: "Correct. Safe with repeated or duplicate events." },
+      { t: "Increase the Lambda timeout.",
+        why: "Doesn't stop the loop." },
+      { t: "Add more targets to the rule.",
+        why: "Unrelated." },
+      { t: "Disable CloudTrail.",
+        why: "Breaks detection and auditing." }
+    ],
+    answer: [0, 1],
+    tip: "No remediation loops = bad-state pattern + exclude remediation role + idempotent."
+  },
+  {
+    id: "arm-03", domain: "d5", topic: "Automated Remediation",
+    q: "Why should automated remediation actions triggered by EventBridge be idempotent?",
+    options: [
+      { t: "EventBridge delivers events at least once, so the same event can arrive more than once and the action must not cause harm or repeated changes.",
+        why: "Correct." },
+      { t: "EventBridge guarantees exactly-once delivery.",
+        why: "It's at least once." },
+      { t: "Idempotency makes Lambda faster.",
+        why: "Not the reason." },
+      { t: "It's required for SNS targets only.",
+        why: "Applies to all targets." }
+    ],
+    answer: [0],
+    tip: "At-least-once delivery -> idempotent remediation."
+  },
+  {
+    id: "arm-04", domain: "d5", topic: "Automated Remediation",
+    q: "Amazon GuardDuty reports that an EC2 instance is mining cryptocurrency. The security team wants an automated response that preserves forensic evidence. Which sequence is BEST?",
+    options: [
+      { t: "Snapshot the instance's EBS volumes, replace its security groups with an isolation group (no inbound / outbound), detach it from its Auto Scaling group / load balancer, tag it and notify the team.",
+        why: "Correct. Contain and preserve evidence." },
+      { t: "Terminate the instance immediately.",
+        why: "Destroys forensic evidence." },
+      { t: "Reboot the instance.",
+        why: "Doesn't contain it and may lose memory evidence." },
+      { t: "Ignore low-severity findings and wait for the weekly review.",
+        why: "Not an automated response." }
+    ],
+    answer: [0],
+    tip: "Compromised instance = snapshot + isolate, don't terminate first."
+  },
+  {
+    id: "arm-05", domain: "d5", topic: "Automated Remediation",
+    q: "A remediation workflow must snapshot volumes, isolate an instance, detach it from an Auto Scaling group, wait for a human approval in production (but not in dev), and roll back earlier steps if a later step fails. Which engine fits BEST?",
+    options: [
+      { t: "AWS Step Functions (Standard) with Choice states, SDK integrations, a .waitForTaskToken approval step, and Catch-based compensation.",
+        why: "Correct. Branching, approvals and saga patterns." },
+      { t: "A single Lambda function.",
+        why: "15-minute limit and complex custom logic." },
+      { t: "A CloudWatch alarm action.",
+        why: "Single action." },
+      { t: "An SNS topic.",
+        why: "Notification only." }
+    ],
+    answer: [0],
+    tip: "Multi-step + approval + rollback = Step Functions."
+  },
+  {
+    id: "arm-06", domain: "d5", topic: "Automated Remediation",
+    q: "How is a human approval step implemented in an AWS Step Functions remediation workflow?",
+    options: [
+      { t: "A task using the .waitForTaskToken integration pattern sends the token in an approval request (for example SNS email with API Gateway links); the workflow resumes when SendTaskSuccess or SendTaskFailure is called.",
+        why: "Correct." },
+      { t: "An aws:approve step.",
+        why: "That's SSM Automation." },
+      { t: "A Wait state of 24 hours.",
+        why: "Not an approval." },
+      { t: "Express workflows with manual approval.",
+        why: "Express workflows run up to 5 minutes; use Standard." }
+    ],
+    answer: [0],
+    tip: "Step Functions approval = .waitForTaskToken."
+  },
+  {
+    id: "arm-07", domain: "d5", topic: "Automated Remediation",
+    q: "A remediation process takes about 45 minutes, including waiting for snapshots to complete. A developer proposes a single Lambda function. Why is this a problem, and what should be used?",
+    options: [
+      { t: "Lambda has a 15-minute maximum timeout; use Step Functions (Standard) or an SSM Automation runbook with wait steps.",
+        why: "Correct." },
+      { t: "Lambda can't call EC2 APIs.",
+        why: "It can." },
+      { t: "Lambda can run up to 1 hour.",
+        why: "Max 15 minutes." },
+      { t: "Use Step Functions Express for 45 minutes.",
+        why: "Express max is 5 minutes." }
+    ],
+    answer: [0],
+    tip: "Long remediation = Step Functions Standard / SSM Automation."
+  },
+  {
+    id: "arm-08", domain: "d5", topic: "Automated Remediation",
+    q: "An AWS Config rule detects security groups that allow unrestricted SSH. The team wants Config to fix them automatically with an AWS-provided action and retry on failure. What should be configured?",
+    options: [
+      { t: "Automatic remediation on the rule with the SSM Automation document AWSConfigRemediation-RemoveUnrestrictedSourceIngressRules, an AutomationAssumeRole parameter, and retry attempts.",
+        why: "Correct. Config remediation uses SSM Automation documents." },
+      { t: "A Lambda remediation action attached directly to the Config rule.",
+        why: "Config remediation actions are SSM documents." },
+      { t: "A CloudFormation stack policy.",
+        why: "Unrelated." },
+      { t: "A conformance pack without remediation.",
+        why: "Only detects." }
+    ],
+    answer: [0],
+    tip: "Config auto-fix = SSM Automation remediation."
+  },
+  {
+    id: "arm-09", domain: "d5", topic: "Automated Remediation",
+    q: "A company must ensure S3 buckets are never publicly accessible in any of its 200 accounts, including new accounts, with the LEAST operational effort. What combination should be used? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Preventive controls: account-level S3 Block Public Access and an SCP denying changes to it.",
+        why: "Correct. Stops public buckets being created." },
+      { t: "An AWS Config organization rule / conformance pack with automatic SSM remediation for any bucket that becomes public.",
+        why: "Correct. Detects and fixes across all accounts." },
+      { t: "A Lambda in each account written by each team.",
+        why: "High effort and inconsistent." },
+      { t: "Weekly manual reviews.",
+        why: "Not automated." },
+      { t: "CloudFront in front of every bucket.",
+        why: "Doesn't prevent public buckets." }
+    ],
+    answer: [0, 1],
+    tip: "Org-wide S3 public access = BPA + SCP (prevent) + Config org remediation (fix)."
+  },
+  {
+    id: "arm-10", domain: "d5", topic: "Automated Remediation",
+    q: "An attacker with compromised credentials calls cloudtrail:StopLogging in a member account. Which actions provide both automated recovery and prevention? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "An EventBridge rule on StopLogging / DeleteTrail that invokes Lambda to call StartLogging and pages the security team.",
+        why: "Correct. Detect and recover." },
+      { t: "An SCP denying cloudtrail:StopLogging and DeleteTrail (plus an organization trail members can't modify).",
+        why: "Correct. Prevent." },
+      { t: "Increase CloudTrail log retention.",
+        why: "Doesn't recover logging." },
+      { t: "Enable S3 Transfer Acceleration.",
+        why: "Unrelated." },
+      { t: "Use CloudTrail Insights only.",
+        why: "Doesn't restart logging." }
+    ],
+    answer: [0, 1],
+    tip: "StopLogging = EventBridge -> StartLogging + SCP deny."
+  },
+  {
+    id: "arm-11", domain: "d5", topic: "Automated Remediation",
+    q: "Which remediation engine is the BEST fit for restarting a service on 300 EC2 instances, 10 at a time, stopping if 3 instances fail?",
+    options: [
+      { t: "An SSM Automation runbook (or Run Command) with rate control - concurrency 10 and error threshold 3 - targeting instances by tag.",
+        why: "Correct." },
+      { t: "300 parallel Lambda invocations.",
+        why: "No concurrency / error control." },
+      { t: "A Step Functions Express workflow.",
+        why: "Possible but SSM rate control is the native fit." },
+      { t: "CloudWatch alarm EC2 reboot action on each instance.",
+        why: "No coordination." }
+    ],
+    answer: [0],
+    tip: "Fleet remediation = SSM rate control."
+  },
+  {
+    id: "arm-12", domain: "d5", topic: "Automated Remediation",
+    q: "A security team in a central account wants a Lambda function to remediate misconfigured security groups in 150 member accounts after receiving findings on a central event bus. What is required in each member account?",
+    options: [
+      { t: "An IAM remediation role (deployed with StackSets) with least-privilege permissions that trusts only the central Lambda's role, which the function assumes.",
+        why: "Correct." },
+      { t: "An IAM user with access keys stored in the central account.",
+        why: "Insecure." },
+      { t: "Making the security groups public.",
+        why: "Nonsense." },
+      { t: "Nothing - the central account has access to member resources by default.",
+        why: "Cross-account access must be granted." }
+    ],
+    answer: [0],
+    tip: "Central remediation = assume a member role (StackSets)."
+  },
+  {
+    id: "arm-13", domain: "d5", topic: "Automated Remediation",
+    q: "GuardDuty findings from all accounts are forwarded to a central security account. What allows member accounts' EventBridge rules to send events to the central bus?",
+    options: [
+      { t: "A resource-based policy on the central event bus allowing events:PutEvents for aws:PrincipalOrgID, with forwarding rules deployed to members via StackSets.",
+        why: "Correct." },
+      { t: "Making the central bus public.",
+        why: "Insecure and not possible." },
+      { t: "A VPC peering connection.",
+        why: "Not needed for EventBridge." },
+      { t: "CloudTrail organization trail only.",
+        why: "Doesn't forward GuardDuty events to a bus." }
+    ],
+    answer: [0],
+    tip: "Central bus = PrincipalOrgID policy + StackSets rules."
+  },
+  {
+    id: "arm-14", domain: "d5", topic: "Automated Remediation",
+    q: "Automated remediation occasionally fails because the target Lambda function is throttled or errors, and the failures go unnoticed. What should be added? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "An EventBridge target retry policy and an SQS dead-letter queue (and a Lambda on-failure destination for async invocations).",
+        why: "Correct. Failed events are retained." },
+      { t: "CloudWatch alarms on FailedInvocations / Lambda Errors / DLQ depth, notifying the team.",
+        why: "Correct. Failures become visible." },
+      { t: "Remove the event pattern.",
+        why: "Matches everything - worse." },
+      { t: "Use a public Lambda URL.",
+        why: "Unrelated and insecure." },
+      { t: "Decrease the retry attempts to 0.",
+        why: "Loses more events." }
+    ],
+    answer: [0, 1],
+    tip: "Don't lose remediations = retry + DLQ + alarms."
+  },
+  {
+    id: "arm-15", domain: "d5", topic: "Automated Remediation",
+    q: "Engineers worry that automated remediation could break production workloads. Which practices reduce this risk? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Run new remediations in notify-only / dry-run mode first and require approvals for high-impact actions in production.",
+        why: "Correct." },
+      { t: "Support an opt-out tag (for example remediation=exempt) for documented exceptions, and respect Change Calendar freeze windows.",
+        why: "Correct." },
+      { t: "Give remediation functions AdministratorAccess so they never fail.",
+        why: "Violates least privilege." },
+      { t: "Disable logging of remediation actions.",
+        why: "Removes auditability." },
+      { t: "Remediate only once a year.",
+        why: "Defeats the purpose." }
+    ],
+    answer: [0, 1],
+    tip: "Safe remediation = notify-only first, approvals, opt-out tags, freeze windows."
+  },
+  {
+    id: "arm-16", domain: "d5", topic: "Automated Remediation",
+    q: "AWS Health reports AWS_RISK_CREDENTIALS_EXPOSED for an IAM access key. The response must deactivate the key, query CloudTrail for recent activity by the key, summarize the findings, and notify security - with clear step-by-step audit history. Which design fits BEST?",
+    options: [
+      { t: "An EventBridge rule on the Health event that starts a Step Functions workflow with tasks for each step.",
+        why: "Correct. Multi-step with execution history." },
+      { t: "A CloudWatch alarm on IAM metrics.",
+        why: "No such metric." },
+      { t: "Manual response after the weekly report.",
+        why: "Too slow." },
+      { t: "An S3 event notification.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Exposed key workflow = Health -> EventBridge -> Step Functions."
+  },
+  {
+    id: "arm-17", domain: "d5", topic: "Automated Remediation",
+    q: "Which remediation engine does NOT require writing any code for common AWS resource fixes and offers AWS-owned runbooks, approvals and multi-account execution?",
+    options: [
+      { t: "AWS Systems Manager Automation.",
+        why: "Correct." },
+      { t: "AWS Lambda.",
+        why: "Requires code." },
+      { t: "Amazon EC2 user data.",
+        why: "Not remediation." },
+      { t: "AWS Glue.",
+        why: "Data integration." }
+    ],
+    answer: [0],
+    tip: "No-code AWS fixes = SSM Automation."
+  },
+  {
+    id: "arm-18", domain: "d5", topic: "Automated Remediation",
+    q: "A rule must stop EC2 instances that launch without a required CostCenter tag. Which combination offers prevention and detection with remediation?",
+    options: [
+      { t: "An SCP requiring aws:RequestTag/CostCenter on ec2:RunInstances (prevent) plus a Config required-tags rule with SSM remediation or notification for existing resources (detect / fix).",
+        why: "Correct." },
+      { t: "A tag policy alone.",
+        why: "Tag policies standardize values but don't enforce presence on creation." },
+      { t: "CloudTrail Insights.",
+        why: "Unusual API volume only." },
+      { t: "GuardDuty.",
+        why: "Threat detection." }
+    ],
+    answer: [0],
+    tip: "Tags: SCP aws:RequestTag (prevent) + Config required-tags (detect)."
+  },
+  {
+    id: "arm-19", domain: "d5", topic: "Automated Remediation",
+    q: "A CloudWatch alarm fires when disk usage on an instance exceeds 90%. The team wants an automatic multi-step clean-up that runs commands inside the instance. What is the simplest design?",
+    options: [
+      { t: "An EventBridge rule on the alarm's state change to ALARM targeting an SSM Automation runbook that uses aws:runCommand (instance ID passed with an input transformer).",
+        why: "Correct." },
+      { t: "The EC2 reboot alarm action.",
+        why: "Doesn't free disk space." },
+      { t: "A composite alarm with an EC2 action.",
+        why: "Composite alarms don't support EC2 actions and reboot doesn't help." },
+      { t: "An SNS email only.",
+        why: "Not automated." }
+    ],
+    answer: [0],
+    tip: "Alarm -> EventBridge -> SSM Automation (runCommand)."
+  },
+  {
+    id: "arm-20", domain: "d5", topic: "Automated Remediation",
+    q: "Security Hub aggregates findings from many services. Analysts want to trigger a specific remediation only for findings they select in the console. What should be configured?",
+    options: [
+      { t: "A Security Hub custom action, which sends the selected findings to EventBridge, with a rule targeting the remediation workflow.",
+        why: "Correct." },
+      { t: "Security Hub automatically remediates all findings by default.",
+        why: "It doesn't." },
+      { t: "Disable Security Hub standards.",
+        why: "Unrelated." },
+      { t: "Use Trusted Advisor.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Analyst-chosen remediation = Security Hub custom action -> EventBridge."
+  },
+  {
+    id: "arm-21", domain: "d5", topic: "Automated Remediation",
+    q: "Which pairing of requirement and remediation engine is correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Revoke a single overly permissive rule in seconds - Lambda (or a direct SSM runbook).",
+        why: "Correct." },
+      { t: "Remediate non-compliant resources found by a Config rule - SSM Automation document as the Config remediation action.",
+        why: "Correct." },
+      { t: "A 3-hour workflow with a human approval - Step Functions Express.",
+        why: "Express runs up to 5 minutes; use Standard." },
+      { t: "Coordinated changes on 500 instances with an error threshold - a single Lambda.",
+        why: "Use SSM rate control." },
+      { t: "Config remediation via EC2 user data.",
+        why: "Not a remediation mechanism." }
+    ],
+    answer: [0, 1],
+    tip: "Short = Lambda · Config = SSM · long / approval = Step Functions Standard."
+  },
+  {
+    id: "arm-22", domain: "d5", topic: "Automated Remediation",
+    q: "A remediation Lambda has AdministratorAccess 'to avoid permission errors'. A security review flags this. What is the correct approach?",
+    options: [
+      { t: "Grant a least-privilege execution role with only the specific actions and resources the remediation needs (one role per function / runbook), and log all actions via CloudTrail.",
+        why: "Correct." },
+      { t: "Keep AdministratorAccess but enable MFA.",
+        why: "Roles don't use MFA; still over-privileged." },
+      { t: "Use the root user's access keys.",
+        why: "Never." },
+      { t: "Remove the role so the function inherits permissions.",
+        why: "Functions need an execution role." }
+    ],
+    answer: [0],
+    tip: "Remediation roles = least privilege."
   }
 ];
+
 
 
 
