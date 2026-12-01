@@ -68,5 +68,6 @@ window.MATERIALS = [
   { domain: "d5", topics: ["AWS Health"], title: "Week 7 notes - AWS Health (traps, lab, check yourself)", file: "pdfs/Week7_AWS_Health.pdf" },
   { domain: "d5", topics: ["OpsCenter, Incident Manager and Automation"], title: "Week 7 notes - SSM OpsCenter, Incident Manager and Automation runbooks (traps, lab, check yourself)", file: "pdfs/Week7_OpsCenter_IncidentMgr_Automation.pdf" },
   { domain: "d5", topics: ["Automated Remediation"], title: "Week 7 notes - Automated remediation patterns: EventBridge -> Lambda / SSM / Step Functions (traps, lab, check yourself)", file: "pdfs/Week7_Automated_Remediation.pdf" },
-  { domain: "d5", topics: ["Troubleshooting"], title: "Week 7 notes - Troubleshooting: deployments, ASG launches, CloudFormation, CodeDeploy hooks (traps, lab, check yourself)", file: "pdfs/Week7_Troubleshooting.pdf" }
+  { domain: "d5", topics: ["Troubleshooting"], title: "Week 7 notes - Troubleshooting: deployments, ASG launches, CloudFormation, CodeDeploy hooks (traps, lab, check yourself)", file: "pdfs/Week7_Troubleshooting.pdf" },
+  { domain: "d5", topics: ["DevOps Guru"], title: "Week 7 notes - Amazon DevOps Guru (traps, lab, check yourself)", file: "pdfs/Week7_DevOps_Guru.pdf" }
 ];

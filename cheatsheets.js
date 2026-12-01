@@ -3909,6 +3909,55 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d5", topic: "DevOps Guru",
+  sections: [
+    { h: "What it is", items: [
+      "**ML operational anomaly detection**, no thresholds · **correlates** CloudWatch metrics, **CloudTrail deployment / config events**, Config, Health, **CloudWatch Logs** → **root cause hints + recommendations**",
+      "**Reactive** insight = wrong now (5xx + errors after a deployment) · **Proactive** = predicted (DynamoDB throttling, Lambda concurrency, RDS storage, leaks, SQS backlog)",
+      "Severity **high / medium / low** · needs time to **learn baselines** · complements alarms"
+    ]},
+    { h: "Coverage, notify, automate", table: [
+      ["Item", "Remember"],
+      ["Coverage", "Account · **CloudFormation stacks** · tags with key **`devops-guru-`** (each = application)"],
+      ["Cost", "Per **resource-hour analyzed** → limit coverage"],
+      ["SNS", "Up to **2 topics**, severity filters, **KMS key policy** for encrypted topics, → chat"],
+      ["EventBridge", "**`DevOps Guru New Insight Open`**, severity upgraded, anomaly association, recommendation, closed → Incident Manager / Step Functions / SSM / tickets"],
+      ["OpsCenter", "Auto **OpsItem per insight**"],
+      ["Multi-account", "**Organizations + delegated administrator**"]
+    ]},
+    { h: "RDS, logs, comparisons", items: [
+      "**DevOps Guru for RDS**: **Performance Insights** required · DB load, **top SQL**, **wait events**, recommendations",
+      "**Log anomaly detection**: unusual CloudWatch Logs patterns in insights",
+      "vs **CloudWatch anomaly detection** (one metric band) · **Application Signals** (APM, SLOs) · **GuardDuty** (security) · **Health** (AWS-side) · **CodeGuru** (code)"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["Correlated anomalies, no thresholds", "DevOps Guru"],
+      ["Predicted DynamoDB throttling", "Proactive insight"],
+      ["Errors after a deployment, grouped", "Reactive insight"],
+      ["Data sources", "Metrics, logs, CloudTrail, Config, Health"],
+      ["Only checkout app, low cost", "Stack / devops-guru- tag coverage"],
+      ["app=checkout tag ignored", "Needs devops-guru- prefix"],
+      ["Pricing lever", "Resource-hours → limit coverage"],
+      ["Slack + work items", "SNS → chat + OpsCenter OpsItems"],
+      ["Page on high insight", "EventBridge → Incident Manager"],
+      ["Auto rollback", "EventBridge → Step Functions / SSM"],
+      ["Encrypted SNS silent", "KMS key policy"],
+      ["SNS topics limit", "2"],
+      ["SQL causing DB spikes", "DevOps Guru for RDS"],
+      ["No RDS insights", "Enable Performance Insights"],
+      ["Nothing after 10 minutes", "Baseline learning"],
+      ["All 60 accounts", "Organizations + delegated admin"],
+      ["One metric seasonal alarm", "CloudWatch anomaly detection"],
+      ["Compromised instances", "GuardDuty"],
+      ["SLO per operation", "Application Signals"],
+      ["New error type in logs", "Log anomaly detection"],
+      ["EventBridge new issue", "DevOps Guru New Insight Open"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [

@@ -13,7 +13,7 @@ window.DOMAINS = [
     topics: ["CloudFormation Core", "CloudFormation Change Control", "Nested and Cross-Stack", "Helper Scripts and Policies", "Extending CloudFormation", "Rollback and Troubleshooting","StackSets","AWS CDK","AWS SAM","Systems Manager","AppConfig","AWS Organizations","Control Tower","Service Catalog","AWS Config","Tagging and Resource Groups","AWS RAM","Domain 2 Extras"] },
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
-  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting"] },
+  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting","DevOps Guru"] },
   { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: [] }
 ];
 
@@ -20874,8 +20874,371 @@ window.QUESTIONS = [
     ],
     answer: [0],
     tip: "Named IAM = CAPABILITY_NAMED_IAM · transforms = CAPABILITY_AUTO_EXPAND."
+  },
+  // ───────────────────────────── Domain 5: DevOps Guru ─────────────────────────────
+  {
+    id: "dvg-01", domain: "d5", topic: "DevOps Guru",
+    q: "A serverless application (API Gateway, Lambda, DynamoDB) has intermittent performance problems. The team doesn't want to tune dozens of static alarm thresholds and wants a service that automatically detects abnormal behaviour, correlates related anomalies across resources and suggests likely causes. What should they use?",
+    options: [
+      { t: "Amazon DevOps Guru.",
+        why: "Correct. ML-based correlated operational insights with recommendations." },
+      { t: "CloudWatch anomaly detection on one metric.",
+        why: "Single-metric bands; no cross-resource correlation or recommendations." },
+      { t: "Amazon GuardDuty.",
+        why: "Security threats." },
+      { t: "AWS Trusted Advisor.",
+        why: "Best-practice checks." }
+    ],
+    answer: [0],
+    tip: "Correlated anomalies, no thresholds = DevOps Guru."
+  },
+  {
+    id: "dvg-02", domain: "d5", topic: "DevOps Guru",
+    q: "DevOps Guru reports that DynamoDB consumed capacity is trending toward the table's limit and will likely cause throttling within days. Which type of insight is this?",
+    options: [
+      { t: "A proactive insight.",
+        why: "Correct. Predicts problems before they impact users." },
+      { t: "A reactive insight.",
+        why: "Reactive insights cover problems happening now." },
+      { t: "A GuardDuty finding.",
+        why: "Security service." },
+      { t: "A Health scheduledChange.",
+        why: "AWS maintenance events." }
+    ],
+    answer: [0],
+    tip: "Predicted issue = proactive insight."
+  },
+  {
+    id: "dvg-03", domain: "d5", topic: "DevOps Guru",
+    q: "Right after a deployment, API Gateway 5xx errors, Lambda errors and DynamoDB throttling all increase. DevOps Guru creates an insight grouping these anomalies and lists the CodeDeploy deployment event. Which type of insight is this, and why does it list the deployment?",
+    options: [
+      { t: "A reactive insight; DevOps Guru correlates anomalies with related CloudTrail events such as deployments and configuration changes to suggest a root cause.",
+        why: "Correct." },
+      { t: "A proactive insight based on forecasts.",
+        why: "The problem is happening now." },
+      { t: "A Config compliance finding.",
+        why: "Not Config." },
+      { t: "An X-Ray trace.",
+        why: "Not traces." }
+    ],
+    answer: [0],
+    tip: "Happening now + related deployment event = reactive insight."
+  },
+  {
+    id: "dvg-04", domain: "d5", topic: "DevOps Guru",
+    q: "Which data sources does Amazon DevOps Guru use to generate insights? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Amazon CloudWatch metrics (and CloudWatch Logs for log anomaly detection).",
+        why: "Correct." },
+      { t: "AWS CloudTrail events such as deployments and configuration changes (plus Config and Health events).",
+        why: "Correct." },
+      { t: "Application source code in CodeCommit.",
+        why: "That's CodeGuru." },
+      { t: "VPC packet payloads.",
+        why: "Not analyzed." },
+      { t: "Billing invoices.",
+        why: "Not analyzed." }
+    ],
+    answer: [0, 1],
+    tip: "DevOps Guru = metrics, logs, CloudTrail events, Config, Health."
+  },
+  {
+    id: "dvg-05", domain: "d5", topic: "DevOps Guru",
+    q: "A company wants DevOps Guru to analyze only its production checkout application to keep costs low, and new resources added to that application should be covered automatically. How should coverage be configured?",
+    options: [
+      { t: "Use CloudFormation stack coverage for the checkout stacks, or tag the resources with a tag key starting with devops-guru- (for example devops-guru-app=checkout) and use tag coverage.",
+        why: "Correct. DevOps Guru is billed per resource-hour analyzed." },
+      { t: "Enable coverage for the entire account.",
+        why: "Analyzes everything and costs more." },
+      { t: "Tag resources with app=checkout.",
+        why: "Tag keys must start with devops-guru-." },
+      { t: "Create a CloudWatch dashboard.",
+        why: "Doesn't define DevOps Guru coverage." }
+    ],
+    answer: [0],
+    tip: "Scope DevOps Guru = stacks or devops-guru- tags."
+  },
+  {
+    id: "dvg-06", domain: "d5", topic: "DevOps Guru",
+    q: "An engineer tagged resources with Application=payments and selected tag-based coverage in DevOps Guru, but the resources aren't analyzed. Why?",
+    options: [
+      { t: "For tag-based coverage, the tag key must begin with the devops-guru- prefix (for example devops-guru-application).",
+        why: "Correct." },
+      { t: "DevOps Guru doesn't support tags.",
+        why: "It does, with the prefix." },
+      { t: "Tags must be applied in us-east-1 only.",
+        why: "No." },
+      { t: "Performance Insights must be enabled for all resources.",
+        why: "Only for RDS analysis." }
+    ],
+    answer: [0],
+    tip: "DevOps Guru tag key prefix = devops-guru-."
+  },
+  {
+    id: "dvg-07", domain: "d5", topic: "DevOps Guru",
+    q: "How is Amazon DevOps Guru priced, and what is the main lever to control cost?",
+    options: [
+      { t: "Per AWS resource-hour analyzed (plus API calls); limit coverage to important stacks or tagged applications.",
+        why: "Correct." },
+      { t: "A flat monthly fee per account.",
+        why: "Not the pricing model." },
+      { t: "Per CloudWatch alarm.",
+        why: "Unrelated." },
+      { t: "It's free.",
+        why: "It's charged." }
+    ],
+    answer: [0],
+    tip: "Cost = resource-hours analyzed -> limit coverage."
+  },
+  {
+    id: "dvg-08", domain: "d5", topic: "DevOps Guru",
+    q: "The operations team wants DevOps Guru insights delivered to a Slack channel and also tracked as work items with associated runbooks. What should be configured? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "An SNS notification topic in DevOps Guru, delivered to Slack through Amazon Q Developer in chat applications.",
+        why: "Correct." },
+      { t: "The DevOps Guru option to create OpsItems in Systems Manager OpsCenter for new insights.",
+        why: "Correct." },
+      { t: "A CloudTrail organization trail.",
+        why: "Doesn't deliver insights." },
+      { t: "A Config conformance pack.",
+        why: "Unrelated." },
+      { t: "RUM app monitor.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "Insights -> SNS (chat) + OpsCenter OpsItems."
+  },
+  {
+    id: "dvg-09", domain: "d5", topic: "DevOps Guru",
+    q: "When DevOps Guru opens a high-severity insight, the company wants the on-call engineer paged automatically and an incident started with a runbook. What is the BEST approach?",
+    options: [
+      { t: "An EventBridge rule matching 'DevOps Guru New Insight Open' with insightSeverity high, targeting an Incident Manager response plan.",
+        why: "Correct." },
+      { t: "Poll the DevOps Guru console every hour.",
+        why: "Not automated." },
+      { t: "A CloudWatch alarm on an AWS/DevOpsGuru metric.",
+        why: "Use EventBridge insight events." },
+      { t: "Enable GuardDuty.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "High-severity insight -> EventBridge -> Incident Manager."
+  },
+  {
+    id: "dvg-10", domain: "d5", topic: "DevOps Guru",
+    q: "A team wants to automatically roll back the most recent deployment when DevOps Guru opens a high-severity reactive insight that references that deployment. Which design fits?",
+    options: [
+      { t: "EventBridge rule on the DevOps Guru insight event -> Step Functions (or SSM Automation) that inspects the insight's related events and triggers the rollback (for example stopping the CodeDeploy deployment or redeploying the previous version).",
+        why: "Correct." },
+      { t: "Configure DevOps Guru to roll back deployments natively.",
+        why: "DevOps Guru recommends; automation is built with EventBridge." },
+      { t: "Use an S3 lifecycle rule.",
+        why: "Unrelated." },
+      { t: "Use RUM sampling.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Auto-rollback from insight = EventBridge -> Step Functions / SSM."
+  },
+  {
+    id: "dvg-11", domain: "d5", topic: "DevOps Guru",
+    q: "DevOps Guru is configured to send notifications to an SNS topic encrypted with a customer managed KMS key, but no notifications arrive. What should be fixed?",
+    options: [
+      { t: "Update the KMS key policy (and topic policy if needed) to allow DevOps Guru to publish to the encrypted topic.",
+        why: "Correct." },
+      { t: "Disable the insights.",
+        why: "Wrong direction." },
+      { t: "Change coverage to the whole account.",
+        why: "Unrelated." },
+      { t: "Enable Performance Insights.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Encrypted SNS = KMS key policy for DevOps Guru."
+  },
+  {
+    id: "dvg-12", domain: "d5", topic: "DevOps Guru",
+    q: "How many SNS topics can be configured as DevOps Guru notification channels?",
+    options: [
+      { t: "Up to 2.",
+        why: "Correct." },
+      { t: "Only 1.",
+        why: "Up to 2." },
+      { t: "Unlimited.",
+        why: "Limited." },
+      { t: "None - only EventBridge.",
+        why: "SNS is supported." }
+    ],
+    answer: [0],
+    tip: "DevOps Guru = up to 2 SNS topics."
+  },
+  {
+    id: "dvg-13", domain: "d5", topic: "DevOps Guru",
+    q: "An Aurora PostgreSQL database shows intermittent latency spikes. The team, which has no dedicated DBA, wants to know which SQL statements and wait events caused the problem, with recommendations. What should they use?",
+    options: [
+      { t: "Amazon DevOps Guru for RDS, with Performance Insights enabled on the DB instances.",
+        why: "Correct." },
+      { t: "CloudWatch Synthetics.",
+        why: "Endpoint checks." },
+      { t: "AWS Config.",
+        why: "Configuration history." },
+      { t: "VPC Flow Logs.",
+        why: "Network metadata." }
+    ],
+    answer: [0],
+    tip: "SQL-level DB anomalies = DevOps Guru for RDS (+ Performance Insights)."
+  },
+  {
+    id: "dvg-14", domain: "d5", topic: "DevOps Guru",
+    q: "DevOps Guru for RDS shows no database insights for an RDS for PostgreSQL instance that is included in coverage. What is the MOST likely reason?",
+    options: [
+      { t: "Performance Insights isn't enabled on the instance.",
+        why: "Correct. DevOps Guru for RDS relies on Performance Insights data." },
+      { t: "The instance isn't Multi-AZ.",
+        why: "Not required." },
+      { t: "The tag key lacks the aws: prefix.",
+        why: "Not the issue." },
+      { t: "DevOps Guru only supports DynamoDB.",
+        why: "It supports RDS / Aurora." }
+    ],
+    answer: [0],
+    tip: "No RDS insights = enable Performance Insights."
+  },
+  {
+    id: "dvg-15", domain: "d5", topic: "DevOps Guru",
+    q: "DevOps Guru was enabled 10 minutes ago, and a load test that causes errors produces no insights. What is the MOST likely explanation?",
+    options: [
+      { t: "DevOps Guru needs time (hours to a day or more) to learn baselines of normal behaviour before it can reliably detect anomalies.",
+        why: "Correct." },
+      { t: "DevOps Guru only works in us-east-1.",
+        why: "Available in multiple Regions." },
+      { t: "Load tests are always ignored.",
+        why: "Not a rule." },
+      { t: "Insights require Enterprise Support.",
+        why: "Not required." }
+    ],
+    answer: [0],
+    tip: "New DevOps Guru = baseline learning time."
+  },
+  {
+    id: "dvg-16", domain: "d5", topic: "DevOps Guru",
+    q: "A central operations account must view DevOps Guru insights from all 60 accounts in the organization. What should be configured?",
+    options: [
+      { t: "Integrate DevOps Guru with AWS Organizations and register the operations account as the delegated administrator.",
+        why: "Correct." },
+      { t: "Create IAM users in each account.",
+        why: "No aggregated view." },
+      { t: "Copy insights with a nightly Lambda.",
+        why: "Custom and unnecessary." },
+      { t: "Use AWS Health organizational view.",
+        why: "Health events only." }
+    ],
+    answer: [0],
+    tip: "Org-wide insights = Organizations + delegated admin."
+  },
+  {
+    id: "dvg-17", domain: "d5", topic: "DevOps Guru",
+    q: "Which requirement is BEST met by CloudWatch anomaly detection rather than DevOps Guru?",
+    options: [
+      { t: "Alarm when a single metric (for example request count) goes outside its learned seasonal band.",
+        why: "Correct. Anomaly detection works on one metric / expression for alarms." },
+      { t: "Correlate anomalies across API Gateway, Lambda and DynamoDB with deployment events and recommendations.",
+        why: "That's DevOps Guru." },
+      { t: "Predict that RDS storage will run out next week.",
+        why: "DevOps Guru proactive insight." },
+      { t: "Find the SQL causing database load spikes.",
+        why: "DevOps Guru for RDS." }
+    ],
+    answer: [0],
+    tip: "One metric band alarm = CloudWatch anomaly detection."
+  },
+  {
+    id: "dvg-18", domain: "d5", topic: "DevOps Guru",
+    q: "A security team wants to detect compromised EC2 instances and unusual IAM credential usage. A colleague suggests DevOps Guru. What is the correct service?",
+    options: [
+      { t: "Amazon GuardDuty - DevOps Guru focuses on operational performance and availability, not security threats.",
+        why: "Correct." },
+      { t: "DevOps Guru with log anomaly detection.",
+        why: "Operational, not threat detection." },
+      { t: "CloudWatch RUM.",
+        why: "Browser monitoring." },
+      { t: "AWS Health.",
+        why: "AWS-side events." }
+    ],
+    answer: [0],
+    tip: "Security threats = GuardDuty, not DevOps Guru."
+  },
+  {
+    id: "dvg-19", domain: "d5", topic: "DevOps Guru",
+    q: "Which requirement points to CloudWatch Application Signals rather than DevOps Guru?",
+    options: [
+      { t: "Define a 99.9% availability SLO per API operation with error budget and burn-rate alarms.",
+        why: "Correct. SLOs are an Application Signals feature." },
+      { t: "Predict Lambda concurrency exhaustion.",
+        why: "DevOps Guru proactive insight." },
+      { t: "Correlate anomalies with a recent deployment.",
+        why: "DevOps Guru reactive insight." },
+      { t: "Find abnormal DB wait events.",
+        why: "DevOps Guru for RDS." }
+    ],
+    answer: [0],
+    tip: "SLOs / error budgets = Application Signals."
+  },
+  {
+    id: "dvg-20", domain: "d5", topic: "DevOps Guru",
+    q: "Besides metrics, the team wants DevOps Guru to surface unusual patterns in application log messages, such as a sudden new error type. What feature provides this?",
+    options: [
+      { t: "DevOps Guru log anomaly detection on the CloudWatch Logs groups of covered resources.",
+        why: "Correct." },
+      { t: "CloudTrail Insights.",
+        why: "API call volume, not app logs." },
+      { t: "S3 server access logs.",
+        why: "Unrelated." },
+      { t: "Route 53 Resolver query logs.",
+        why: "DNS queries." }
+    ],
+    answer: [0],
+    tip: "Unusual log patterns in insights = log anomaly detection."
+  },
+  {
+    id: "dvg-21", domain: "d5", topic: "DevOps Guru",
+    q: "Which statements about DevOps Guru are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Insights have severities (high, medium, low) that can be used to filter notifications.",
+        why: "Correct." },
+      { t: "DevOps Guru provides recommendations along with detected anomalies and related events.",
+        why: "Correct." },
+      { t: "DevOps Guru requires you to set static thresholds for each metric.",
+        why: "It uses ML baselines." },
+      { t: "DevOps Guru replaces the need for any CloudWatch alarms.",
+        why: "It complements alarms." },
+      { t: "DevOps Guru analyzes application source code.",
+        why: "That's CodeGuru." }
+    ],
+    answer: [0, 1],
+    tip: "Severities + recommendations; no thresholds; complements alarms."
+  },
+  {
+    id: "dvg-22", domain: "d5", topic: "DevOps Guru",
+    q: "Which EventBridge event should a rule match to react when DevOps Guru first detects a new operational issue?",
+    options: [
+      { t: "source aws.devops-guru with detail-type 'DevOps Guru New Insight Open'.",
+        why: "Correct." },
+      { t: "source aws.health with detail-type 'AWS Health Event'.",
+        why: "Health events." },
+      { t: "source aws.guardduty with detail-type 'GuardDuty Finding'.",
+        why: "Security findings." },
+      { t: "source aws.config with detail-type 'Config Rules Compliance Change'.",
+        why: "Config compliance." }
+    ],
+    answer: [0],
+    tip: "New DevOps Guru insight = 'DevOps Guru New Insight Open'."
   }
 ];
+
 
 
 
