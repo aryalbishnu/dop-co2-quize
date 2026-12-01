@@ -13,7 +13,7 @@ window.DOMAINS = [
     topics: ["CloudFormation Core", "CloudFormation Change Control", "Nested and Cross-Stack", "Helper Scripts and Policies", "Extending CloudFormation", "Rollback and Troubleshooting","StackSets","AWS CDK","AWS SAM","Systems Manager","AppConfig","AWS Organizations","Control Tower","Service Catalog","AWS Config","Tagging and Resource Groups","AWS RAM","Domain 2 Extras"] },
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
-  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health"] },
+  { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation"] },
   { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: [] }
 ];
 
@@ -19773,8 +19773,374 @@ window.QUESTIONS = [
     ],
     answer: [0, 1],
     tip: "Health -> ServiceNow = Service Management Connector / API destination."
+  },
+  // ───────────────────────────── Domain 5: OpsCenter, Incident Manager and Automation ─────────────────────────────
+  {
+    id: "oia-01", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "Operators want a single place to track operational issues raised by CloudWatch alarms, AWS Config non-compliance, AWS Health events and Security Hub findings, see related resources and CloudTrail activity, and run remediation runbooks from the same screen. What should they use?",
+    options: [
+      { t: "AWS Systems Manager OpsCenter (OpsItems).",
+        why: "Correct. OpsCenter aggregates operational issues with investigation and runbooks." },
+      { t: "AWS Trusted Advisor.",
+        why: "Best-practice checks, not issue tracking." },
+      { t: "Amazon Inspector.",
+        why: "Vulnerability scanning." },
+      { t: "AWS Budgets.",
+        why: "Cost tracking." }
+    ],
+    answer: [0],
+    tip: "Track + investigate + runbooks = OpsCenter."
+  },
+  {
+    id: "oia-02", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "An EventBridge rule creates an OpsItem for each failed EC2 status check event. A flapping instance creates dozens of identical OpsItems per hour. How can this be prevented?",
+    options: [
+      { t: "Set an OpsItem deduplication string (for example the instance ID and event type) so repeated events are grouped into the existing OpsItem.",
+        why: "Correct." },
+      { t: "Disable the EventBridge rule.",
+        why: "Loses visibility." },
+      { t: "Lower OpsItem severity.",
+        why: "Doesn't dedupe." },
+      { t: "Create OpsItems in a different Region.",
+        why: "Doesn't dedupe." }
+    ],
+    answer: [0],
+    tip: "Duplicate OpsItems = dedup string."
+  },
+  {
+    id: "oia-03", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "A central operations team needs one dashboard showing OpsItems, AWS Config compliance and patch compliance across all accounts and Regions in the organization. What should be configured?",
+    options: [
+      { t: "Systems Manager Explorer with a resource data sync (aggregating to S3) for the organization, managed from the management account or a delegated administrator.",
+        why: "Correct." },
+      { t: "A CloudWatch dashboard per account.",
+        why: "Not aggregated OpsData." },
+      { t: "AWS Health organizational view.",
+        why: "Only Health events." },
+      { t: "CloudTrail Lake.",
+        why: "API activity." }
+    ],
+    answer: [0],
+    tip: "Multi-account OpsData = Explorer + resource data sync."
+  },
+  {
+    id: "oia-04", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "For critical outages, the company wants the on-call engineer paged automatically by SMS and voice, escalation to the team lead if the page isn't acknowledged in 10 minutes, a Slack channel opened for collaboration, and a diagnostic runbook started. What should be configured?",
+    options: [
+      { t: "An Incident Manager response plan with an escalation plan (on-call stage then team lead stage), a chat channel, and an Automation runbook, triggered by the CloudWatch alarm.",
+        why: "Correct." },
+      { t: "An SNS topic with an SMS subscription.",
+        why: "No acknowledgement, escalation or runbook orchestration." },
+      { t: "An OpsCenter OpsItem.",
+        why: "Tracks but doesn't page / escalate." },
+      { t: "AWS Health organizational view.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Page + escalate + chat + runbook = Incident Manager response plan."
+  },
+  {
+    id: "oia-05", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "When setting up AWS Systems Manager Incident Manager for the first time, what must be created before response plans can be used, and why?",
+    options: [
+      { t: "A replication set, so Incident Manager data is replicated across Regions (encrypted with KMS) and remains available during a Regional problem.",
+        why: "Correct." },
+      { t: "An OpsCenter dedup string.",
+        why: "Unrelated." },
+      { t: "A CloudTrail organization trail.",
+        why: "Not required." },
+      { t: "A Change Calendar.",
+        why: "Not required." }
+    ],
+    answer: [0],
+    tip: "Incident Manager first step = replication set."
+  },
+  {
+    id: "oia-06", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "Which Incident Manager components define who is paged and in what order? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Contacts with engagement plans (email, SMS, voice) and on-call schedules with rotations.",
+        why: "Correct." },
+      { t: "Escalation plans with stages that page the next responders if nobody acknowledges in time.",
+        why: "Correct." },
+      { t: "OpsItem categories.",
+        why: "Classify OpsItems, don't page." },
+      { t: "Change Calendar events.",
+        why: "Block changes." },
+      { t: "Resource data sync.",
+        why: "Aggregates OpsData." }
+    ],
+    answer: [0, 1],
+    tip: "Who and when = contacts / schedules + escalation plans."
+  },
+  {
+    id: "oia-07", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "After each incident, the team must record what happened, answer standard questions, and track follow-up actions to completion. Which Incident Manager capability supports this?",
+    options: [
+      { t: "Post-incident analysis using templates, with action items tracked as OpsItems.",
+        why: "Correct." },
+      { t: "CloudWatch Logs Insights.",
+        why: "Analysis tool, not a review process." },
+      { t: "Automation rate control.",
+        why: "Unrelated." },
+      { t: "Config conformance packs.",
+        why: "Compliance, not incident reviews." }
+    ],
+    answer: [0],
+    tip: "Learn from incidents = post-incident analysis -> OpsItems."
+  },
+  {
+    id: "oia-08", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "A team wants to remediate issues with a multi-step process: snapshot a volume, run a script inside the instance, call an AWS API, and wait for a resource state, with step outputs passed between steps and built-in AWS-owned options. What should they use instead of writing a custom Lambda orchestration?",
+    options: [
+      { t: "An AWS Systems Manager Automation runbook.",
+        why: "Correct. Multi-step runbooks with executeAwsApi, runCommand, executeScript and waits." },
+      { t: "A CloudWatch alarm with an EC2 action.",
+        why: "Single action only." },
+      { t: "An SNS topic.",
+        why: "Notification only." },
+      { t: "AWS Config conformance packs.",
+        why: "Compliance evaluation." }
+    ],
+    answer: [0],
+    tip: "Multi-step remediation = Automation runbook."
+  },
+  {
+    id: "oia-09", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "An Automation runbook triggered by an EventBridge rule fails at an EC2 API step with AccessDenied, although it works when an administrator runs it manually from the console. What is the fix?",
+    options: [
+      { t: "Pass an AutomationAssumeRole with the required permissions (and allow iam:PassRole for the EventBridge role); otherwise the runbook runs with the caller's limited permissions.",
+        why: "Correct." },
+      { t: "Make the runbook public.",
+        why: "Doesn't grant permissions." },
+      { t: "Increase timeoutSeconds.",
+        why: "Not a timeout." },
+      { t: "Use Run Command instead.",
+        why: "Same permission issue." }
+    ],
+    answer: [0],
+    tip: "Automation AccessDenied = AutomationAssumeRole + PassRole."
+  },
+  {
+    id: "oia-10", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "A remediation runbook deletes unused resources. Company policy requires a manager's approval before the deletion step runs. How should this be implemented with the LEAST effort?",
+    options: [
+      { t: "Add an aws:approve step that notifies approvers through SNS and requires the minimum number of approvals before continuing.",
+        why: "Correct. Built-in manual approval." },
+      { t: "Write a Lambda that emails the manager and polls a DynamoDB flag.",
+        why: "Custom code." },
+      { t: "Use aws:sleep for 24 hours.",
+        why: "Not an approval." },
+      { t: "Use Change Calendar.",
+        why: "Blocks time windows, not approvals per execution." }
+    ],
+    answer: [0],
+    tip: "Approval in a runbook = aws:approve."
+  },
+  {
+    id: "oia-11", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "An agent must be restarted on 800 EC2 instances tagged app=web using an Automation runbook. Only 10% should be processed at a time, and the operation must stop if 5 instances fail. How should the runbook be executed?",
+    options: [
+      { t: "Use rate control with targets by tag, concurrency 10% and an error threshold of 5.",
+        why: "Correct." },
+      { t: "Start 800 separate executions at once.",
+        why: "No concurrency or error control." },
+      { t: "Use multi-account execution.",
+        why: "All in one account; rate control is the feature." },
+      { t: "Use an aws:loop step without limits.",
+        why: "No error threshold." }
+    ],
+    answer: [0],
+    tip: "Many targets safely = rate control (concurrency + error threshold)."
+  },
+  {
+    id: "oia-12", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "A security team must run the same remediation runbook in 40 accounts across 3 Regions from a central account. What is required?",
+    options: [
+      { t: "Multi-account / multi-Region Automation from the management or delegated administrator account, with AWS-SystemsManager-AutomationAdministrationRole in the central account and AWS-SystemsManager-AutomationExecutionRole in each target account.",
+        why: "Correct." },
+      { t: "Create IAM users in each account and run the runbook manually.",
+        why: "Manual and insecure." },
+      { t: "Share the runbook publicly.",
+        why: "Sharing doesn't execute across accounts." },
+      { t: "Use Change Calendar.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Central runbook across accounts = Administration + Execution roles."
+  },
+  {
+    id: "oia-13", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "No automated changes may run in production during the end-of-year freeze, but emergency changes need an approval workflow. Which Systems Manager features address this? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Change Calendar with a closed period, which Automation and State Manager check before running.",
+        why: "Correct." },
+      { t: "Change Manager change requests with approval workflows that run runbooks when approved.",
+        why: "Correct." },
+      { t: "OpsCenter dedup strings.",
+        why: "Unrelated." },
+      { t: "Incident Manager replication sets.",
+        why: "Unrelated." },
+      { t: "Explorer resource data sync.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "Freeze windows = Change Calendar; approved changes = Change Manager."
+  },
+  {
+    id: "oia-14", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "What does AWS Config use to automatically fix non-compliant resources, such as security groups allowing unrestricted SSH?",
+    options: [
+      { t: "Systems Manager Automation documents (for example AWSConfigRemediation-RemoveUnrestrictedSourceIngressRules), configured as automatic or manual remediation with retries.",
+        why: "Correct." },
+      { t: "Lambda functions only.",
+        why: "Config remediation actions use SSM Automation." },
+      { t: "CloudFormation drift detection.",
+        why: "Detects drift, doesn't remediate Config findings." },
+      { t: "Trusted Advisor.",
+        why: "No remediation for Config rules." }
+    ],
+    answer: [0],
+    tip: "Config remediation = SSM Automation."
+  },
+  {
+    id: "oia-15", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "Engineers can't connect over SSH to an EC2 instance after a configuration change and want an AWS-provided automated diagnosis and fix. Which runbooks help? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "AWSSupport-TroubleshootSSH",
+        why: "Correct." },
+      { t: "AWSSupport-ExecuteEC2Rescue",
+        why: "Correct. Diagnoses and fixes OS-level issues offline." },
+      { t: "AWS-UpdateLinuxAmi",
+        why: "Builds patched AMIs." },
+      { t: "AWS-CreateImage",
+        why: "Creates an AMI only." },
+      { t: "AWS-DisableS3BucketPublicReadWrite",
+        why: "S3 remediation." }
+    ],
+    answer: [0, 1],
+    tip: "SSH problems = AWSSupport-TroubleshootSSH / ExecuteEC2Rescue."
+  },
+  {
+    id: "oia-16", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "A company wants a monthly patched golden AMI built from the latest Amazon Linux base image with minimal custom code. Which AWS-owned runbook (as an alternative to EC2 Image Builder) fits?",
+    options: [
+      { t: "AWS-UpdateLinuxAmi, run from a Maintenance Window or EventBridge Scheduler.",
+        why: "Correct." },
+      { t: "AWS-RestartEC2Instance.",
+        why: "Only restarts." },
+      { t: "AWSSupport-TroubleshootSSH.",
+        why: "Troubleshooting." },
+      { t: "AWS-StopEC2Instance.",
+        why: "Only stops." }
+    ],
+    answer: [0],
+    tip: "Golden AMI runbook = AWS-UpdateLinuxAmi."
+  },
+  {
+    id: "oia-17", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "Which Automation action type calls any AWS API directly (for example ec2:RevokeSecurityGroupIngress) without a script?",
+    options: [
+      { t: "aws:executeAwsApi",
+        why: "Correct." },
+      { t: "aws:runCommand",
+        why: "Runs commands on instances." },
+      { t: "aws:approve",
+        why: "Manual approval." },
+      { t: "aws:sleep",
+        why: "Waits." }
+    ],
+    answer: [0],
+    tip: "Call an AWS API = aws:executeAwsApi."
+  },
+  {
+    id: "oia-18", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "A runbook must run different steps depending on whether an instance is a Windows or Linux platform, determined in an earlier step. Which action provides this?",
+    options: [
+      { t: "aws:branch, evaluating the previous step's output.",
+        why: "Correct." },
+      { t: "aws:approve",
+        why: "Approval only." },
+      { t: "aws:executeAutomation",
+        why: "Runs a nested runbook but doesn't branch by itself." },
+      { t: "aws:pause",
+        why: "Pauses execution." }
+    ],
+    answer: [0],
+    tip: "Conditional steps = aws:branch."
+  },
+  {
+    id: "oia-19", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "Amazon GuardDuty reports that an EC2 instance is communicating with a known command-and-control server. Security wants the instance isolated automatically (security group swap, snapshot for forensics) and an OpsItem created. Which design fits BEST?",
+    options: [
+      { t: "An EventBridge rule on the GuardDuty finding that starts an Automation runbook (snapshot, replace security group with an isolation group) and creates an OpsItem.",
+        why: "Correct." },
+      { t: "A daily Athena query on GuardDuty findings.",
+        why: "Not timely." },
+      { t: "Terminate the instance immediately with a CloudWatch alarm.",
+        why: "Destroys forensic evidence and alarms don't get GuardDuty findings." },
+      { t: "Email the security team only.",
+        why: "Not automated isolation." }
+    ],
+    answer: [0],
+    tip: "Finding -> EventBridge -> Automation isolate + OpsItem."
+  },
+  {
+    id: "oia-20", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "How can a warning-level OpsItem be escalated when the issue turns into a customer-impacting outage?",
+    options: [
+      { t: "Create an Incident Manager incident directly from the OpsItem (using a response plan).",
+        why: "Correct." },
+      { t: "Change the OpsItem severity to 1 only.",
+        why: "Doesn't page or start incident workflows." },
+      { t: "Delete the OpsItem.",
+        why: "Loses tracking." },
+      { t: "Add a dedup string.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "OpsItem -> incident = start incident from OpsItem."
+  },
+  {
+    id: "oia-21", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "The company uses ServiceNow for IT service management and wants OpsCenter OpsItems and Incident Manager incidents synchronized with it without custom integration code. What should be used?",
+    options: [
+      { t: "AWS Service Management Connector for ServiceNow.",
+        why: "Correct." },
+      { t: "A Lambda calling ServiceNow APIs every minute.",
+        why: "Custom code." },
+      { t: "CloudTrail Lake.",
+        why: "Unrelated." },
+      { t: "AWS Health organizational view.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "OpsCenter / incidents -> ServiceNow = Service Management Connector."
+  },
+  {
+    id: "oia-22", domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+    q: "Which statements about Systems Manager Automation are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Automation runbooks can be started by EventBridge rules, AWS Config remediation, State Manager associations and Maintenance Window tasks.",
+        why: "Correct." },
+      { t: "Step settings such as onFailure, isCritical, timeoutSeconds and maxAttempts control error handling.",
+        why: "Correct." },
+      { t: "Automation runbooks can only run inside EC2 instances.",
+        why: "They orchestrate AWS APIs and services; runCommand targets instances." },
+      { t: "Rate control is only available for Run Command.",
+        why: "Automation supports rate control." },
+      { t: "Runbooks always run with the AWS account root user's permissions.",
+        why: "Caller permissions or AutomationAssumeRole." }
+    ],
+    answer: [0, 1],
+    tip: "Many triggers · onFailure / isCritical / timeout / retries."
   }
 ];
+
 
 
 

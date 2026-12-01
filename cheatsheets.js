@@ -3733,6 +3733,62 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d5", topic: "OpsCenter, Incident Manager and Automation",
+  sections: [
+    { h: "Which one", table: [
+      ["Need", "Use"],
+      ["Track issues (warnings), dedup, related resources, runbooks", "**OpsCenter OpsItems**"],
+      ["Critical outage: page, escalate, chat, runbook, review", "**Incident Manager**"],
+      ["Automated multi-step fix", "**Automation runbook**"],
+      ["Approvals + freeze windows", "**Change Manager + Change Calendar**"]
+    ]},
+    { h: "OpsCenter", items: [
+      "Sources: **alarm action**, **EventBridge target**, **Config**, **Security Hub**, **Health**, **DevOps Guru**, manual",
+      "Severity 1–4, **category** (Availability, Cost, Performance, Recovery, Security), related resources, operational data · **dedup string**",
+      "Investigate with Config history, CloudTrail, metrics · **run runbooks** from the OpsItem · **start an incident** from it",
+      "**Explorer** + **resource data sync** (S3) + delegated admin = multi-account / Region · **Service Management Connector** (ServiceNow / Jira)"
+    ]},
+    { h: "Incident Manager", items: [
+      "**Response plan**: title, **impact 1–5**, **engagements**, **chat channel** (Q Developer in chat apps), **runbook**, PagerDuty",
+      "**Contacts** (email / SMS / voice, engagement plans, acknowledge) · **on-call schedules** (rotations) · **escalation plans** (stages)",
+      "Triggers: **alarm action**, **EventBridge target**, **OpsItem**, manual · **timeline** · **post-incident analysis** (action items → OpsItems)",
+      "**Replication set first** (multi-Region, KMS) · cross-account via **RAM** · closed to new customers (still in exam material)"
+    ]},
+    { h: "Automation runbooks", items: [
+      "`schemaVersion 0.3` · AWS-owned **`AWS-*`**, **`AWSSupport-*`** (TroubleshootSSH, ExecuteEC2Rescue), **`AWSConfigRemediation-*`**, **`AWS-UpdateLinuxAmi`**",
+      "Steps: **executeAwsApi**, **runCommand**, **executeScript**, **approve** (SNS approvers), **branch**, waitFor / assert, **executeAutomation**",
+      "**AutomationAssumeRole** (else caller permissions) + **iam:PassRole** · onFailure, isCritical, timeoutSeconds, maxAttempts",
+      "**Rate control**: tags / resource groups, **concurrency + error threshold** · **multi-account / Region**: **AutomationAdministrationRole** + **AutomationExecutionRole**",
+      "Triggers: **EventBridge**, **Config remediation**, State Manager, Maintenance Windows, OpsCenter, Incident Manager, Change Manager · **Change Calendar** blocks freezes"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["One place for alarms / Config / Health issues", "OpsCenter"],
+      ["Duplicate OpsItems", "Dedup string"],
+      ["OpsData for all accounts", "Explorer + resource data sync"],
+      ["Page, escalate 10 min, Slack, runbook", "Incident Manager response plan"],
+      ["First Incident Manager step", "Replication set"],
+      ["Who / order paged", "Contacts, schedules, escalation plans"],
+      ["Track follow-ups", "Post-incident analysis → OpsItems"],
+      ["Multi-step fix, no Lambda", "Automation runbook"],
+      ["Runbook AccessDenied via EventBridge", "AutomationAssumeRole + PassRole"],
+      ["Manager approval before delete", "aws:approve"],
+      ["800 instances, 10%, stop at 5", "Rate control"],
+      ["40 accounts × 3 Regions", "Administration + Execution roles"],
+      ["Freeze + emergency approvals", "Change Calendar + Change Manager"],
+      ["Config auto-fix", "SSM Automation remediation"],
+      ["SSH broken", "TroubleshootSSH / ExecuteEC2Rescue"],
+      ["Golden AMI runbook", "AWS-UpdateLinuxAmi"],
+      ["Call AWS API in a step", "aws:executeAwsApi"],
+      ["Different steps per platform", "aws:branch"],
+      ["GuardDuty → isolate + track", "EventBridge → Automation + OpsItem"],
+      ["Warning becomes outage", "Start incident from OpsItem"],
+      ["Sync with ServiceNow", "Service Management Connector"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [

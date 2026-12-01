@@ -65,5 +65,6 @@ window.MATERIALS = [
   { domain: "d4", topics: [], title: "Domain 4 master cheat sheet and keyword list (Monitoring and Logging, incl. extras)", file: "pdfs/Domain4_Master_Cheat_Sheet.pdf" },
   { domain: "d4", topics: ["Domain 4 Extras"], title: "Week 6 notes - Domain 4 extras: QuickSight, KDS + Flink, S3-event log processing (traps, lab, check yourself)", file: "pdfs/Week6_Domain4_Extras.pdf" },
   { domain: "d5", topics: ["EventBridge"], title: "Week 7 notes - Amazon EventBridge (traps, lab, check yourself)", file: "pdfs/Week7_EventBridge.pdf" },
-  { domain: "d5", topics: ["AWS Health"], title: "Week 7 notes - AWS Health (traps, lab, check yourself)", file: "pdfs/Week7_AWS_Health.pdf" }
+  { domain: "d5", topics: ["AWS Health"], title: "Week 7 notes - AWS Health (traps, lab, check yourself)", file: "pdfs/Week7_AWS_Health.pdf" },
+  { domain: "d5", topics: ["OpsCenter, Incident Manager and Automation"], title: "Week 7 notes - SSM OpsCenter, Incident Manager and Automation runbooks (traps, lab, check yourself)", file: "pdfs/Week7_OpsCenter_IncidentMgr_Automation.pdf" }
 ];
