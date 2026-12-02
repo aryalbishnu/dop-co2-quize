@@ -14,7 +14,7 @@ window.DOMAINS = [
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
   { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting","DevOps Guru","Domain 5 Extras"] },
-  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: [] }
+  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM"] }
 ];
 
 window.QUESTIONS = [
@@ -21489,8 +21489,374 @@ window.QUESTIONS = [
     ],
     answer: [0, 1],
     tip: "Fan-out = SNS -> SQS · partial batch = ReportBatchItemFailures."
+  },
+  // ───────────────────────────── Domain 6: IAM ─────────────────────────────
+  {
+    id: "iam-01", domain: "d6", topic: "IAM",
+    q: "A developer's identity policy allows s3:* on all resources. The account's SCP explicitly denies s3:DeleteBucket. What happens when the developer tries to delete a bucket?",
+    options: [
+      { t: "The request is denied because an explicit deny in any applicable policy overrides any allow.",
+        why: "Correct." },
+      { t: "The request is allowed because the identity policy allows s3:*.",
+        why: "Explicit deny wins." },
+      { t: "The request is allowed if the bucket policy allows it.",
+        why: "The SCP deny still applies." },
+      { t: "SCPs only apply to the root user.",
+        why: "SCPs apply to all principals in member accounts." }
+    ],
+    answer: [0],
+    tip: "Explicit deny always wins."
+  },
+  {
+    id: "iam-02", domain: "d6", topic: "IAM",
+    q: "An IAM role in account A needs to read objects from an S3 bucket in account B. The bucket policy in account B grants s3:GetObject to the role's ARN, but requests fail with AccessDenied. What is MOST likely missing?",
+    options: [
+      { t: "An identity-based policy on the role in account A that allows s3:GetObject on the account B bucket.",
+        why: "Correct. Cross-account access requires both sides to allow." },
+      { t: "An SCP in account B that grants access.",
+        why: "SCPs never grant permissions." },
+      { t: "A permission boundary on the bucket.",
+        why: "Boundaries apply to principals, not buckets." },
+      { t: "Nothing - the bucket policy alone is enough cross-account.",
+        why: "Both sides must allow." }
+    ],
+    answer: [0],
+    tip: "Cross-account = identity policy (A) AND resource policy (B)."
+  },
+  {
+    id: "iam-03", domain: "d6", topic: "IAM",
+    q: "A role has an identity policy allowing kms:Decrypt on a customer managed key, but decryption fails with AccessDenied. The key policy contains only a statement granting the key administrators access. Why?",
+    options: [
+      { t: "KMS requires the key policy to allow the principal, or to delegate access to the account's IAM policies (for example a statement allowing the account root principal).",
+        why: "Correct." },
+      { t: "KMS doesn't support IAM roles.",
+        why: "It does." },
+      { t: "The role needs a permission boundary.",
+        why: "Boundaries only limit." },
+      { t: "KMS keys can only be used from the console.",
+        why: "No." }
+    ],
+    answer: [0],
+    tip: "KMS access needs the key policy to allow / delegate."
+  },
+  {
+    id: "iam-04", domain: "d6", topic: "IAM",
+    q: "Developers must be able to create IAM roles for their Lambda functions, but those roles must never exceed a standard set of permissions approved by security. What is the BEST approach?",
+    options: [
+      { t: "Allow iam:CreateRole / AttachRolePolicy / PutRolePolicy only when the iam:PermissionsBoundary condition equals the approved boundary policy, and deny removing or changing boundaries.",
+        why: "Correct. Permission boundaries prevent privilege escalation." },
+      { t: "Give developers AdministratorAccess and review roles monthly.",
+        why: "Allows escalation." },
+      { t: "Use an SCP that grants only approved permissions.",
+        why: "SCPs don't grant and apply account-wide." },
+      { t: "Create all roles centrally by the security team.",
+        why: "Works but blocks developer self-service." }
+    ],
+    answer: [0],
+    tip: "Delegated role creation = permission boundary + iam:PermissionsBoundary."
+  },
+  {
+    id: "iam-05", domain: "d6", topic: "IAM",
+    q: "Which statements about permission boundaries are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "A permission boundary sets the maximum permissions an IAM user or role can have; it doesn't grant permissions by itself.",
+        why: "Correct." },
+      { t: "The effective permissions are the intersection of the identity-based policies and the boundary (and any SCPs).",
+        why: "Correct." },
+      { t: "A permission boundary can grant access that the identity policy doesn't.",
+        why: "Boundaries never grant." },
+      { t: "Permission boundaries apply to all principals in an OU.",
+        why: "That's an SCP." },
+      { t: "Permission boundaries can't be used with IAM Identity Center.",
+        why: "Permission sets can include boundaries." }
+    ],
+    answer: [0, 1],
+    tip: "Boundary = maximum; effective = identity AND boundary."
+  },
+  {
+    id: "iam-06", domain: "d6", topic: "IAM",
+    q: "A third-party SaaS monitoring vendor needs read-only access to resources in your AWS account. What is the MOST secure way to grant it?",
+    options: [
+      { t: "Create a cross-account IAM role that trusts the vendor's AWS account with an sts:ExternalId condition and grants least-privilege read permissions.",
+        why: "Correct. ExternalId prevents the confused deputy problem." },
+      { t: "Create an IAM user and send the vendor its access keys.",
+        why: "Long-term keys shared externally." },
+      { t: "Make resources public.",
+        why: "Insecure." },
+      { t: "Share the root user credentials.",
+        why: "Never." }
+    ],
+    answer: [0],
+    tip: "Third-party access = role + ExternalId."
+  },
+  {
+    id: "iam-07", domain: "d6", topic: "IAM",
+    q: "An S3 bucket policy allows the CloudTrail service to write logs. Security wants to make sure only the company's own trail can use this permission, preventing a confused deputy from another account. What should be added?",
+    options: [
+      { t: "Conditions on aws:SourceArn (the trail ARN) and / or aws:SourceAccount in the bucket policy statement.",
+        why: "Correct." },
+      { t: "sts:ExternalId.",
+        why: "Used for role assumption by third parties, not service principals." },
+      { t: "A permission boundary on CloudTrail.",
+        why: "Not applicable to service principals." },
+      { t: "aws:MultiFactorAuthPresent.",
+        why: "Services don't use MFA." }
+    ],
+    answer: [0],
+    tip: "Service confused deputy = aws:SourceArn / aws:SourceAccount."
+  },
+  {
+    id: "iam-08", domain: "d6", topic: "IAM",
+    q: "A GitHub Actions workflow currently deploys to AWS using long-term access keys stored as repository secrets. Security wants to remove these keys. What should be implemented?",
+    options: [
+      { t: "An IAM OIDC identity provider for GitHub and an IAM role assumed with AssumeRoleWithWebIdentity, with trust conditions on the token's sub (repository / branch) and aud.",
+        why: "Correct. Short-lived credentials, no stored keys." },
+      { t: "Rotate the access keys every 90 days.",
+        why: "Still long-term keys." },
+      { t: "Store the keys in Secrets Manager.",
+        why: "Still long-term keys." },
+      { t: "Use IAM Roles Anywhere.",
+        why: "For X.509-based workloads, not GitHub OIDC." }
+    ],
+    answer: [0],
+    tip: "CI without keys = OIDC + AssumeRoleWithWebIdentity."
+  },
+  {
+    id: "iam-09", domain: "d6", topic: "IAM",
+    q: "Servers in an on-premises data center need temporary AWS credentials to upload files to S3, without long-term access keys. They already have certificates from the company's private CA. What should be used?",
+    options: [
+      { t: "IAM Roles Anywhere with a trust anchor for the private CA, a profile and an IAM role.",
+        why: "Correct." },
+      { t: "IAM users with access keys on each server.",
+        why: "Long-term keys." },
+      { t: "Instance profiles.",
+        why: "Only for EC2." },
+      { t: "IAM Identity Center.",
+        why: "Workforce access, not machine workloads." }
+    ],
+    answer: [0],
+    tip: "On-prem workloads = IAM Roles Anywhere."
+  },
+  {
+    id: "iam-10", domain: "d6", topic: "IAM",
+    q: "A user with ec2:RunInstances permissions receives an error when launching an instance with an IAM instance profile attached. What permission is missing?",
+    options: [
+      { t: "iam:PassRole for the instance profile's role (optionally restricted with iam:PassedToService = ec2.amazonaws.com).",
+        why: "Correct." },
+      { t: "sts:AssumeRole on the role.",
+        why: "The user passes, not assumes, the role." },
+      { t: "iam:CreateInstanceProfile.",
+        why: "The profile already exists." },
+      { t: "ec2:AttachVolume.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Give a role to a service = iam:PassRole."
+  },
+  {
+    id: "iam-11", domain: "d6", topic: "IAM",
+    q: "A script assumes role A and then uses those credentials to assume role B, requesting an 8-hour session. The request fails. Why?",
+    options: [
+      { t: "Role chaining limits the session duration to a maximum of 1 hour.",
+        why: "Correct." },
+      { t: "Roles can't assume other roles.",
+        why: "They can (role chaining)." },
+      { t: "Session duration is always 15 minutes.",
+        why: "Default 1 h, max 12 h without chaining." },
+      { t: "Role B needs a permission boundary.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Role chaining = max 1 hour."
+  },
+  {
+    id: "iam-12", domain: "d6", topic: "IAM",
+    q: "A company has 2,000 employees in Microsoft Entra ID and 80 AWS accounts in AWS Organizations. Employees must sign in with corporate credentials and get role-based access to specific accounts, and users must be provisioned and deprovisioned automatically. What should be implemented?",
+    options: [
+      { t: "AWS IAM Identity Center with Entra ID as the external identity provider (SAML 2.0) and SCIM automatic provisioning; assign groups to accounts with permission sets.",
+        why: "Correct." },
+      { t: "IAM users in each account synchronized by a script.",
+        why: "High overhead and long-term credentials." },
+      { t: "One shared IAM user per team.",
+        why: "No individual accountability." },
+      { t: "Cognito user pools for employees.",
+        why: "Customer identity, not workforce multi-account access." }
+    ],
+    answer: [0],
+    tip: "Workforce SSO to many accounts = Identity Center + external IdP + SCIM."
+  },
+  {
+    id: "iam-13", domain: "d6", topic: "IAM",
+    q: "An IAM Identity Center permission set references a customer managed policy named DevOpsBase. Provisioning succeeds in some accounts but fails in others. What is the cause?",
+    options: [
+      { t: "Customer managed policies referenced in a permission set must exist with the same name (and path) in every target account; create them (for example with StackSets).",
+        why: "Correct." },
+      { t: "Permission sets can't use customer managed policies.",
+        why: "They can, by name." },
+      { t: "The accounts need IAM users first.",
+        why: "Not required." },
+      { t: "Identity Center only works in the management account.",
+        why: "It provisions roles into member accounts." }
+    ],
+    answer: [0],
+    tip: "Permission set customer policy must exist in each account."
+  },
+  {
+    id: "iam-14", domain: "d6", topic: "IAM",
+    q: "When a permission set is assigned to a user for an AWS account, what does IAM Identity Center create in that account?",
+    options: [
+      { t: "An IAM role named AWSReservedSSO_<permission set>_<suffix> that federated users assume.",
+        why: "Correct." },
+      { t: "An IAM user with access keys.",
+        why: "No long-term users." },
+      { t: "An SCP.",
+        why: "Permission sets don't create SCPs." },
+      { t: "A new AWS account.",
+        why: "No." }
+    ],
+    answer: [0],
+    tip: "Permission set -> AWSReservedSSO role in each account."
+  },
+  {
+    id: "iam-15", domain: "d6", topic: "IAM",
+    q: "A company with 40 project teams wants each team to start and stop only its own EC2 instances without writing a separate policy per team, and new projects should need no policy changes. What should be implemented? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "ABAC: allow ec2:StartInstances / StopInstances when aws:ResourceTag/Project equals ${aws:PrincipalTag/Project}.",
+        why: "Correct." },
+      { t: "Deny modifying the Project tag (ec2:CreateTags / DeleteTags on that key) for non-administrators, and require aws:RequestTag/Project matching the principal's tag on create.",
+        why: "Correct. Prevents re-tagging to gain access." },
+      { t: "Create one IAM policy per team listing instance IDs.",
+        why: "Doesn't scale; RBAC approach." },
+      { t: "Use an SCP that grants each team access.",
+        why: "SCPs don't grant." },
+      { t: "Give all teams AmazonEC2FullAccess.",
+        why: "No isolation." }
+    ],
+    answer: [0, 1],
+    tip: "ABAC = PrincipalTag = ResourceTag + protect tags."
+  },
+  {
+    id: "iam-16", domain: "d6", topic: "IAM",
+    q: "Employees federate through IAM Identity Center from an IdP that includes a 'department' attribute. The company wants policies to grant access based on that attribute. What should be configured?",
+    options: [
+      { t: "Attributes for access control in IAM Identity Center mapping the IdP attribute, so it's passed as a session tag usable as aws:PrincipalTag/department.",
+        why: "Correct." },
+      { t: "Create an IAM user per department.",
+        why: "Not needed." },
+      { t: "Use aws:SourceIp.",
+        why: "Unrelated." },
+      { t: "Use resource-based policies only.",
+        why: "Doesn't use the IdP attribute." }
+    ],
+    answer: [0],
+    tip: "IdP attribute -> session tag -> aws:PrincipalTag."
+  },
+  {
+    id: "iam-17", domain: "d6", topic: "IAM",
+    q: "Security needs to identify all S3 buckets, KMS keys, IAM role trust policies and Lambda functions that grant access to principals outside the AWS Organization. What should be used?",
+    options: [
+      { t: "IAM Access Analyzer with an external access analyzer whose zone of trust is the Organization.",
+        why: "Correct." },
+      { t: "IAM credential report.",
+        why: "Lists users and credentials." },
+      { t: "AWS Trusted Advisor only.",
+        why: "Limited checks, not comprehensive resource-policy analysis." },
+      { t: "CloudTrail Lake.",
+        why: "API activity, not access exposure analysis." }
+    ],
+    answer: [0],
+    tip: "Find external sharing = Access Analyzer external access."
+  },
+  {
+    id: "iam-18", domain: "d6", topic: "IAM",
+    q: "Access Analyzer reports a finding for a bucket intentionally shared with a trusted partner account. The team wants such expected findings to stop appearing as active while still detecting new unexpected sharing. What should they do?",
+    options: [
+      { t: "Create an archive rule matching the partner account (and resource) so matching findings are archived automatically.",
+        why: "Correct." },
+      { t: "Delete the analyzer.",
+        why: "Loses detection." },
+      { t: "Make the bucket public.",
+        why: "Worse." },
+      { t: "Disable CloudTrail.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Expected external access = archive rule."
+  },
+  {
+    id: "iam-19", domain: "d6", topic: "IAM",
+    q: "A CI/CD pipeline deploys IAM policies through CloudFormation. Security wants the pipeline to fail automatically if a change grants new permissions compared with the current version, or ever allows iam:PassRole. What should be used?",
+    options: [
+      { t: "IAM Access Analyzer custom policy checks: CheckNoNewAccess against the reference policy and CheckAccessNotGranted for iam:PassRole, run in a pipeline stage.",
+        why: "Correct." },
+      { t: "Manual peer review only.",
+        why: "Not automated." },
+      { t: "CloudWatch alarms on IAM API calls.",
+        why: "Detects after deployment." },
+      { t: "AWS Config required-tags rule.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Block risky policy changes in CI = Access Analyzer custom checks."
+  },
+  {
+    id: "iam-20", domain: "d6", topic: "IAM",
+    q: "A legacy application role has broad permissions, but the team doesn't know which actions it actually uses. How can they create a least-privilege policy with the LEAST effort? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Use IAM Access Analyzer policy generation, which builds a policy from the role's CloudTrail activity.",
+        why: "Correct." },
+      { t: "Use the Access Analyzer unused access findings and IAM last accessed (Access Advisor) data to remove unused services and actions.",
+        why: "Correct." },
+      { t: "Guess the permissions and test in production.",
+        why: "Risky." },
+      { t: "Attach AdministratorAccess temporarily.",
+        why: "Opposite of least privilege." },
+      { t: "Use an SCP to grant only the needed actions.",
+        why: "SCPs don't grant." }
+    ],
+    answer: [0, 1],
+    tip: "Least privilege from usage = policy generation + unused access / Access Advisor."
+  },
+  {
+    id: "iam-21", domain: "d6", topic: "IAM",
+    q: "Before applying a new S3 bucket policy, a team wants to see whether it would grant public or cross-account access. Which Access Analyzer capability helps?",
+    options: [
+      { t: "Access preview, which evaluates the proposed policy and shows the resulting findings before it's applied.",
+        why: "Correct." },
+      { t: "Policy generation.",
+        why: "Creates policies from activity." },
+      { t: "Credential report.",
+        why: "Lists credentials." },
+      { t: "Archive rules.",
+        why: "Manage existing findings." }
+    ],
+    answer: [0],
+    tip: "Check a policy before applying = access preview."
+  },
+  {
+    id: "iam-22", domain: "d6", topic: "IAM",
+    q: "Which statements about cross-account access are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "When a principal assumes a cross-account role, it temporarily gives up its own permissions and uses the role's permissions.",
+        why: "Correct." },
+      { t: "With a resource-based policy (for example an S3 bucket policy), the principal keeps its own permissions while accessing the resource.",
+        why: "Correct." },
+      { t: "An SCP in the resource account can grant access to external principals.",
+        why: "SCPs never grant." },
+      { t: "A role's trust policy alone is enough; the caller needs no sts:AssumeRole permission.",
+        why: "The caller also needs permission to assume (unless same-account rules apply)." },
+      { t: "Cross-account access requires sharing IAM user access keys.",
+        why: "Use roles or resource policies." }
+    ],
+    answer: [0, 1],
+    tip: "Role = switch permissions; resource policy = keep permissions."
   }
 ];
+
 
 
 

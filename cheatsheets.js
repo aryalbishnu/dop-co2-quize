@@ -4009,6 +4009,64 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d6", topic: "IAM",
+  sections: [
+    { h: "Policy types and evaluation", items: [
+      "**Grant**: identity-based, **resource-based** (S3, KMS, SQS, SNS, Lambda, trust policy) · **Limit only**: **boundary**, **SCP**, **RCP**, **session policy**, endpoint policy",
+      "Implicit deny → **explicit deny wins** → SCP / RCP allow → resource / identity allow → boundary → session",
+      "Same account: identity **or** resource allow · **cross-account: both sides** · **KMS key policy must allow / delegate** · SCPs skip management account",
+      "Keys: **aws:PrincipalOrgID**, **aws:SourceArn / SourceAccount** (service confused deputy), **sts:ExternalId** (third party), aws:SourceVpce, aws:RequestedRegion, **iam:PassedToService**, iam:PermissionsBoundary"
+    ]},
+    { h: "Boundaries and roles", table: [
+      ["Item", "Remember"],
+      ["**Permission boundary**", "Maximum per user / role · effective = identity ∩ boundary · delegate role creation with **iam:PermissionsBoundary** + deny removal"],
+      ["Role", "Trust + permissions · STS 1 h default, ≤ 12 h · **chaining ≤ 1 h**"],
+      ["Cross-account", "Role (**switch**, caller needs sts:AssumeRole) vs resource policy (**keep** permissions)"],
+      ["Third party", "**Role + ExternalId**, never keys"],
+      ["**iam:PassRole**", "Give roles to EC2 / Lambda / ECS / CFN · restrict with **PassedToService**"],
+      ["CI/CD", "**OIDC provider + AssumeRoleWithWebIdentity** (sub = repo / branch)"],
+      ["On-prem", "**IAM Roles Anywhere** (X.509)"],
+      ["Other", "Revoke sessions (TokenIssueTime) · service-linked roles · root: MFA, no keys, centralized root access"]
+    ]},
+    { h: "Identity Center and ABAC", items: [
+      "**Identity Center**: SSO to many accounts · source = Identity Center directory / **AD (AD Connector)** / **external IdP SAML + SCIM**",
+      "**Permission sets** → **AWSReservedSSO_*** role per account · customer managed policies **must exist by name in each account** · boundary allowed · 1–12 h",
+      "Delegated admin · **attributes for access control** → aws:PrincipalTag · `aws configure sso`",
+      "**ABAC**: `aws:ResourceTag/Project = ${aws:PrincipalTag/Project}` · **aws:RequestTag** + **aws:TagKeys** on create · **protect tags** from changes"
+    ]},
+    { h: "Access Analyzer", items: [
+      "**External access** (zone of trust = account / **Organization**): S3, roles, KMS, Lambda, SQS, SNS, Secrets, snapshots, ECR, EFS · **archive rules** · EventBridge / Security Hub",
+      "**Access preview** before applying · **unused access** (roles, keys, permissions) · **policy validation** (100+ checks)",
+      "**Custom checks**: **CheckNoNewAccess**, **CheckAccessNotGranted**, **CheckNoPublicAccess** in CI/CD · **policy generation from CloudTrail**",
+      "Also: Access Advisor (last accessed), credential report, policy simulator"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["Allow + SCP deny", "Denied (explicit deny)"],
+      ["Cross-account, bucket policy only", "Add identity policy too"],
+      ["IAM allows kms:Decrypt, still denied", "Key policy"],
+      ["Devs create roles safely", "Boundary + iam:PermissionsBoundary"],
+      ["SaaS vendor access", "Role + ExternalId"],
+      ["Service confused deputy", "aws:SourceArn / SourceAccount"],
+      ["GitHub without keys", "OIDC + AssumeRoleWithWebIdentity"],
+      ["On-prem temporary creds", "IAM Roles Anywhere"],
+      ["Can't launch with instance profile", "iam:PassRole"],
+      ["8 h chained session fails", "Chaining ≤ 1 h"],
+      ["Entra ID → 80 accounts", "Identity Center + SAML + SCIM"],
+      ["Permission set fails in some accounts", "Customer policy missing by name"],
+      ["Permission set creates", "AWSReservedSSO role"],
+      ["40 teams, one policy", "ABAC + protect tags"],
+      ["IdP department attribute", "Attributes for access control"],
+      ["Shared outside org", "Access Analyzer external (org)"],
+      ["Expected partner finding", "Archive rule"],
+      ["Pipeline blocks new access / PassRole", "Custom policy checks"],
+      ["Least privilege from usage", "Policy generation + unused access"],
+      ["Check policy before apply", "Access preview"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [
