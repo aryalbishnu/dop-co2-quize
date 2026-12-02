@@ -4067,6 +4067,59 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d6", topic: "SCPs, RCPs and Controls",
+  sections: [
+    { h: "Organization policies", table: [
+      ["Policy", "Remember"],
+      ["**SCP**", "Max for **my principals** in member accounts · FullAWSAccess default (deny-list) · allow-list = allowed at every level · **5 per target, 5,120 chars**"],
+      ["**RCP**", "Max access **to my resources**, even **external principals** · S3, STS, KMS, SQS, Secrets Manager (+) · RCPFullAWSAccess + Deny"],
+      ["Both", "**Never grant** · not management account · not service-linked roles"],
+      ["**Declarative**", "Durable service baseline: EC2 **IMDSv2**, block public AMI / snapshot sharing, VPC BPA"],
+      ["Tag policy", "**Standardizes** only - require tags with **SCP aws:RequestTag**"]
+    ]},
+    { h: "SCP and RCP patterns", items: [
+      "Regions: Deny **NotAction [IAM, Orgs, STS, CloudFront, Route 53, Support…]** when **aws:RequestedRegion** not approved · exceptions **ArnNotLike aws:PrincipalArn** (break-glass, pipeline)",
+      "Protect security: deny CloudTrail StopLogging / DeleteTrail, Config StopConfigurationRecorder, GuardDuty DeleteDetector, Security Hub disable · deny **LeaveOrganization** · restrict member root",
+      "Require IMDSv2 / encryption / tags · keep S3 BPA · deny IAM users / keys · outbound data → **aws:ResourceOrgID**",
+      "RCP: deny when **aws:PrincipalOrgID** ≠ org AND **aws:PrincipalIsAWSService** = false · org-only **sts:AssumeRole** · **aws:SecureTransport** = false deny · aws:SourceOrgID",
+      "Roll out via **test OU** with break-glass exceptions"
+    ]},
+    { h: "Data perimeter and control types", items: [
+      "Perimeters: **identity** (RCP PrincipalOrgID) · **resource** (SCP / endpoint ResourceOrgID) · **network** (SourceVpc / SourceVpce / SourceIp)",
+      "**Preventive**: SCP, RCP, declarative, IAM, boundaries, key / endpoint policies, S3 BPA, EBS encryption default",
+      "**Proactive**: **CloudFormation Hooks**, cfn-guard / cfn-lint, Access Analyzer custom checks",
+      "**Detective**: **Config / conformance packs**, **Security Hub**, GuardDuty, Inspector, Macie, Access Analyzer, **Audit Manager**",
+      "**Responsive**: Config remediation (SSM), EventBridge automation · Control Tower: preventive = SCP / RCP / declarative, detective = Config, proactive = Hooks"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["External account reads my bucket", "RCP PrincipalOrgID"],
+      ["Data to other orgs' buckets", "SCP aws:ResourceOrgID"],
+      ["SCP vs RCP", "Principals vs resources"],
+      ["Region deny broke IAM", "NotAction global services"],
+      ["Exempt break-glass / pipeline", "aws:PrincipalArn condition"],
+      ["Never grant, skip mgmt / SLR", "Both SCP and RCP"],
+      ["Protect CloudTrail / Config / GuardDuty", "SCP deny"],
+      ["RCP broke log delivery", "PrincipalIsAWSService exception"],
+      ["Org-only role assumption", "RCP on STS"],
+      ["IMDSv2 durable", "Declarative policy"],
+      ["Untagged despite tag policy", "SCP aws:RequestTag"],
+      ["Data perimeter", "RCP identity + SCP / endpoint resource"],
+      ["Classify SCP / Config / Hook / remediation", "Preventive / detective / proactive / responsive"],
+      ["Reject before CFN creates", "CloudFormation Hooks"],
+      ["CT control mapping", "SCP·RCP / Config / Hooks"],
+      ["Detective control doesn't fix", "Add remediation"],
+      ["CIS evidence", "Security Hub + Audit Manager"],
+      ["TLS on all buckets", "RCP SecureTransport"],
+      ["Member root / leave org", "SCP deny"],
+      ["Safe SCP rollout", "Test OU + break-glass"],
+      ["No public buckets, depth", "BPA + SCP / RCP + Config"],
+      ["Allow-list nested OU denied", "Allow at every level"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [

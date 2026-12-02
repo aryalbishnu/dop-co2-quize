@@ -14,7 +14,7 @@ window.DOMAINS = [
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
   { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting","DevOps Guru","Domain 5 Extras"] },
-  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM"] }
+  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls"] }
 ];
 
 window.QUESTIONS = [
@@ -21854,8 +21854,374 @@ window.QUESTIONS = [
     ],
     answer: [0, 1],
     tip: "Role = switch permissions; resource policy = keep permissions."
+  },
+  // ───────────────────────────── Domain 6: SCPs, RCPs and Controls ─────────────────────────────
+  {
+    id: "scr-01", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "A developer adds an S3 bucket policy that grants read access to an AWS account outside the company's organization. Security requires that data in member-account buckets can never be read by principals outside the organization, regardless of bucket policies. Which control enforces this?",
+    options: [
+      { t: "A resource control policy (RCP) that denies S3 access when aws:PrincipalOrgID isn't the company's organization (with an exception for AWS service principals).",
+        why: "Correct. RCPs restrict access to resources even by external principals." },
+      { t: "A service control policy (SCP) denying s3:GetObject.",
+        why: "SCPs only affect principals in the org, not external accounts." },
+      { t: "A permission boundary on the developer.",
+        why: "Doesn't stop external principals." },
+      { t: "An AWS Config rule.",
+        why: "Detective only." }
+    ],
+    answer: [0],
+    tip: "Block external access to my resources = RCP."
+  },
+  {
+    id: "scr-02", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "Security wants to prevent employees from copying company data into S3 buckets owned by other organizations. Which control and condition key should be used?",
+    options: [
+      { t: "An SCP (and / or VPC endpoint policy) denying S3 actions when aws:ResourceOrgID doesn't equal the company's organization ID.",
+        why: "Correct. Restricts what my principals can access." },
+      { t: "An RCP with aws:PrincipalOrgID.",
+        why: "RCPs apply to my resources, not external buckets." },
+      { t: "A tag policy.",
+        why: "Standardizes tags only." },
+      { t: "GuardDuty.",
+        why: "Detective threat service." }
+    ],
+    answer: [0],
+    tip: "Stop data going to outside buckets = SCP aws:ResourceOrgID."
+  },
+  {
+    id: "scr-03", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "What is the key difference between SCPs and RCPs?",
+    options: [
+      { t: "SCPs set the maximum permissions for principals in member accounts; RCPs set the maximum access to resources in member accounts, including requests from principals outside the organization.",
+        why: "Correct." },
+      { t: "SCPs grant permissions; RCPs deny them.",
+        why: "Neither grants." },
+      { t: "RCPs apply to the management account; SCPs don't.",
+        why: "Neither applies to the management account." },
+      { t: "SCPs apply only to IAM users; RCPs apply only to roles.",
+        why: "Incorrect." }
+    ],
+    answer: [0],
+    tip: "SCP = my principals · RCP = my resources."
+  },
+  {
+    id: "scr-04", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "A company adds an SCP that denies all actions outside us-east-1 and eu-west-1 using Action '*'. Afterwards, IAM and Route 53 operations fail. What is the correct fix?",
+    options: [
+      { t: "Use NotAction to exclude global services (IAM, Organizations, STS, CloudFront, Route 53, Support, and others) from the Region deny.",
+        why: "Correct. Global services are served outside the allowed Regions." },
+      { t: "Remove the SCP and rely on IAM policies.",
+        why: "Loses the guardrail." },
+      { t: "Add us-west-2 to the allowed list.",
+        why: "Doesn't fix global services." },
+      { t: "Attach the SCP to the management account.",
+        why: "SCPs don't affect it anyway." }
+    ],
+    answer: [0],
+    tip: "Region-deny SCP = NotAction for global services."
+  },
+  {
+    id: "scr-05", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "An SCP restricting Regions must not apply to a break-glass administrator role and the deployment pipeline role. How should the SCP be written?",
+    options: [
+      { t: "Add a condition such as ArnNotLike aws:PrincipalArn matching the break-glass and pipeline role ARNs to the Deny statement.",
+        why: "Correct." },
+      { t: "Attach FullAWSAccess to those roles.",
+        why: "SCPs attach to OUs / accounts, and a deny still applies." },
+      { t: "Create IAM users for exceptions.",
+        why: "Doesn't bypass the deny." },
+      { t: "Use a permission boundary.",
+        why: "Boundaries can't override an SCP deny." }
+    ],
+    answer: [0],
+    tip: "SCP exceptions = aws:PrincipalArn condition."
+  },
+  {
+    id: "scr-06", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "Which statements about SCPs and RCPs are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Neither SCPs nor RCPs apply to the management account or to service-linked roles.",
+        why: "Correct." },
+      { t: "Neither SCPs nor RCPs grant permissions; they only define maximum allowed access.",
+        why: "Correct." },
+      { t: "SCPs can stop principals in other organizations from accessing your resources.",
+        why: "That's RCPs." },
+      { t: "An OU can have unlimited SCPs attached.",
+        why: "Max 5 per target." },
+      { t: "Removing FullAWSAccess with no other allow SCPs keeps all actions allowed.",
+        why: "Everything becomes denied." }
+    ],
+    answer: [0, 1],
+    tip: "SCP / RCP: never grant, skip management account and SLRs."
+  },
+  {
+    id: "scr-07", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "Member-account administrators must never be able to stop CloudTrail, disable AWS Config or delete GuardDuty detectors. What is the BEST preventive control?",
+    options: [
+      { t: "An SCP denying cloudtrail:StopLogging / DeleteTrail, config:StopConfigurationRecorder / DeleteDeliveryChannel and guardduty:DeleteDetector, with an exception for a security admin role.",
+        why: "Correct." },
+      { t: "A Config rule that detects stopped recorders.",
+        why: "Detective, not preventive." },
+      { t: "An email policy to administrators.",
+        why: "Not enforced." },
+      { t: "An RCP on CloudTrail.",
+        why: "SCP restricts principals' actions here." }
+    ],
+    answer: [0],
+    tip: "Protect security services = SCP deny."
+  },
+  {
+    id: "scr-08", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "After attaching an RCP that denies S3 access to principals outside the organization, CloudTrail can no longer deliver logs to the central bucket. What should be changed?",
+    options: [
+      { t: "Add an exception so requests from AWS service principals aren't denied (for example a condition on aws:PrincipalIsAWSService = false, optionally with aws:SourceOrgID / aws:SourceAccount checks).",
+        why: "Correct." },
+      { t: "Remove encryption from the bucket.",
+        why: "Unrelated." },
+      { t: "Attach the RCP to the management account.",
+        why: "RCPs don't apply there." },
+      { t: "Disable CloudTrail log file validation.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "RCP blocks AWS service delivery = PrincipalIsAWSService exception."
+  },
+  {
+    id: "scr-09", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "Security wants to make sure only principals from the organization can assume IAM roles in member accounts, except for a few third-party roles that use ExternalId. Which control is BEST?",
+    options: [
+      { t: "An RCP on STS that denies sts:AssumeRole when aws:PrincipalOrgID isn't the organization, with exceptions for the approved third-party roles.",
+        why: "Correct. RCPs support STS." },
+      { t: "An SCP denying sts:AssumeRole.",
+        why: "Would block your own principals, not external ones." },
+      { t: "A Config rule on trust policies.",
+        why: "Detective only." },
+      { t: "A tag policy.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Org-only role assumption = RCP on STS."
+  },
+  {
+    id: "scr-10", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "Every EC2 instance across the organization must use IMDSv2, and the requirement must stay enforced even when new EC2 APIs or launch paths are introduced. Which control is the BEST fit?",
+    options: [
+      { t: "An EC2 declarative policy in AWS Organizations requiring IMDSv2.",
+        why: "Correct. Declarative policies enforce a service configuration baseline." },
+      { t: "A Config rule ec2-imdsv2-check only.",
+        why: "Detective." },
+      { t: "A tag policy.",
+        why: "Unrelated." },
+      { t: "A CloudWatch alarm.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Durable service baseline = declarative policy."
+  },
+  {
+    id: "scr-11", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "A company uses a tag policy defining an allowed CostCenter tag. Developers still create untagged EC2 instances. How can creation of untagged instances be prevented?",
+    options: [
+      { t: "An SCP denying ec2:RunInstances when the aws:RequestTag/CostCenter key is null.",
+        why: "Correct. Tag policies standardize but don't require tags." },
+      { t: "Make the tag policy stricter.",
+        why: "Tag policies don't block untagged creation." },
+      { t: "Use a Config required-tags rule.",
+        why: "Detective." },
+      { t: "Use Resource Groups.",
+        why: "Grouping only." }
+    ],
+    answer: [0],
+    tip: "Require tags on create = SCP aws:RequestTag."
+  },
+  {
+    id: "scr-12", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "Which combination implements an AWS data perimeter? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Identity perimeter: RCPs / resource policies allowing only principals with aws:PrincipalOrgID of the organization (plus AWS services).",
+        why: "Correct." },
+      { t: "Resource perimeter: SCPs / VPC endpoint policies allowing access only to resources with aws:ResourceOrgID of the organization.",
+        why: "Correct." },
+      { t: "Using tag policies to block external principals.",
+        why: "Tag policies don't control access." },
+      { t: "Using Trusted Advisor as the network perimeter.",
+        why: "Not a control." },
+      { t: "Granting access with SCPs.",
+        why: "SCPs don't grant." }
+    ],
+    answer: [0, 1],
+    tip: "Identity = RCP PrincipalOrgID · resource = SCP / endpoint ResourceOrgID."
+  },
+  {
+    id: "scr-13", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "How are these controls classified? SCP denying a risky action; AWS Config rule flagging non-compliance; CloudFormation Hook rejecting a non-compliant template resource; Config rule with automatic SSM remediation.",
+    options: [
+      { t: "Preventive; detective; proactive; responsive (corrective).",
+        why: "Correct." },
+      { t: "Detective; preventive; responsive; proactive.",
+        why: "Mixed up." },
+      { t: "All preventive.",
+        why: "No." },
+      { t: "Proactive; proactive; detective; preventive.",
+        why: "No." }
+    ],
+    answer: [0],
+    tip: "SCP preventive · Config detective · Hook proactive · remediation responsive."
+  },
+  {
+    id: "scr-14", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "Platform teams deploy infrastructure with CloudFormation. Security requires that unencrypted S3 buckets are rejected during provisioning, before they exist, rather than being reported afterwards. What should be used?",
+    options: [
+      { t: "CloudFormation Hooks (for example Control Tower proactive controls) that evaluate resources before creation; optionally cfn-guard checks in the pipeline.",
+        why: "Correct." },
+      { t: "A Config rule.",
+        why: "Detects after creation." },
+      { t: "GuardDuty S3 protection.",
+        why: "Threat detection." },
+      { t: "A tag policy.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Reject before provisioning = CloudFormation Hooks (proactive)."
+  },
+  {
+    id: "scr-15", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "In AWS Control Tower, how are preventive, detective and proactive controls implemented?",
+    options: [
+      { t: "Preventive with SCPs / RCPs / declarative policies, detective with AWS Config rules, and proactive with CloudFormation Hooks.",
+        why: "Correct." },
+      { t: "Preventive with Config rules, detective with SCPs, proactive with GuardDuty.",
+        why: "Wrong mapping." },
+      { t: "All controls use Lambda functions.",
+        why: "No." },
+      { t: "Detective controls automatically remediate.",
+        why: "They only report." }
+    ],
+    answer: [0],
+    tip: "CT: preventive = SCP / RCP / declarative · detective = Config · proactive = Hooks."
+  },
+  {
+    id: "scr-16", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "A Control Tower detective control reports S3 buckets without encryption, but nothing is fixed automatically. What should be added to remediate them?",
+    options: [
+      { t: "AWS Config remediation (SSM Automation) or an EventBridge rule on Config compliance changes triggering an automation.",
+        why: "Correct. Detective controls only report." },
+      { t: "Nothing - detective controls fix issues after 24 hours.",
+        why: "They don't fix." },
+      { t: "A tag policy.",
+        why: "Unrelated." },
+      { t: "Enable more detective controls.",
+        why: "Still only reporting." }
+    ],
+    answer: [0],
+    tip: "Detective + fix = Config remediation / EventBridge."
+  },
+  {
+    id: "scr-17", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "Auditors require continuous evidence that all accounts comply with the CIS AWS Foundations Benchmark, with findings aggregated centrally. Which services fit BEST? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "AWS Security Hub with the CIS standard enabled across the organization (delegated administrator, aggregation).",
+        why: "Correct." },
+      { t: "AWS Audit Manager to collect evidence and generate assessment reports (or Config conformance packs).",
+        why: "Correct." },
+      { t: "SCPs alone.",
+        why: "Preventive, not evidence of compliance." },
+      { t: "CloudFormation Hooks alone.",
+        why: "Proactive checks for CFN only." },
+      { t: "Tag policies.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "Compliance evidence = Security Hub standards + Audit Manager / conformance packs."
+  },
+  {
+    id: "scr-18", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "A company wants every S3 request to its member-account buckets to use TLS, even if individual bucket policies forget the rule. Which control is the MOST scalable?",
+    options: [
+      { t: "An RCP denying S3 actions when aws:SecureTransport is false.",
+        why: "Correct. Applies to all buckets in the OU." },
+      { t: "Add a statement to every bucket policy manually.",
+        why: "Doesn't scale and can be forgotten." },
+      { t: "Enable S3 Versioning.",
+        why: "Unrelated." },
+      { t: "Use a Config rule only.",
+        why: "Detective." }
+    ],
+    answer: [0],
+    tip: "Org-wide TLS on resources = RCP aws:SecureTransport."
+  },
+  {
+    id: "scr-19", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "Member account root users should not be usable for daily operations, and member accounts must not be able to leave the organization. Which SCP statements help? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Deny actions when aws:PrincipalArn matches arn:aws:iam::*:root (or use centralized root access management to remove member root credentials).",
+        why: "Correct." },
+      { t: "Deny organizations:LeaveOrganization.",
+        why: "Correct." },
+      { t: "Grant root users only read access.",
+        why: "SCPs don't grant." },
+      { t: "Apply the SCP to the management account root.",
+        why: "SCPs don't apply to the management account." },
+      { t: "Use a tag policy on root users.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "Restrict member root + deny LeaveOrganization."
+  },
+  {
+    id: "scr-20", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "An engineer wants to apply a new restrictive SCP to the Production OU. What is the safest approach?",
+    options: [
+      { t: "Test the SCP on a sandbox / test OU first, include break-glass exceptions, then roll it out to production OUs.",
+        why: "Correct. A bad SCP can lock out an entire OU." },
+      { t: "Attach it directly to the organization root.",
+        why: "Widest blast radius." },
+      { t: "Attach it to the management account to test.",
+        why: "SCPs don't apply there - no test value." },
+      { t: "Remove FullAWSAccess first.",
+        why: "Would deny everything." }
+    ],
+    answer: [0],
+    tip: "Roll out SCPs via a test OU with break-glass exceptions."
+  },
+  {
+    id: "scr-21", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "A security architect wants defense in depth for the requirement 'no publicly readable S3 buckets'. Which combination BEST provides prevention plus visibility?",
+    options: [
+      { t: "Account-level S3 Block Public Access protected by an SCP (and an RCP limiting access to the organization) plus a Config rule / Security Hub control to detect any exceptions.",
+        why: "Correct. Preventive and detective layers." },
+      { t: "Only a Config rule.",
+        why: "Detective only." },
+      { t: "Only a tag policy.",
+        why: "Doesn't control access." },
+      { t: "Only CloudTrail.",
+        why: "Logs, no prevention." }
+    ],
+    answer: [0],
+    tip: "Defense in depth = preventive + detective."
+  },
+  {
+    id: "scr-22", domain: "d6", topic: "SCPs, RCPs and Controls",
+    q: "A company uses an allow-list SCP strategy and replaced FullAWSAccess with SCPs allowing specific services at the root. A member account in a nested OU can't use a service that's allowed at the root. Why?",
+    options: [
+      { t: "With an allow-list strategy, the action must be allowed by an SCP at every level from the root down through each OU to the account.",
+        why: "Correct." },
+      { t: "Allow SCPs at the root override all lower levels.",
+        why: "Every level must allow." },
+      { t: "The account needs a permission boundary.",
+        why: "Unrelated." },
+      { t: "SCPs don't support allow statements.",
+        why: "They do (allow-list)." }
+    ],
+    answer: [0],
+    tip: "Allow-list SCPs = allowed at every level."
   }
 ];
+
 
 
 
