@@ -14,7 +14,7 @@ window.DOMAINS = [
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
   { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting","DevOps Guru","Domain 5 Extras"] },
-  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls","KMS and Encryption"] }
+  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls","KMS and Encryption","Secrets Manager vs Parameter Store"] }
 ];
 
 window.QUESTIONS = [
@@ -22584,8 +22584,374 @@ window.QUESTIONS = [
     ],
     answer: [0],
     tip: "Single-tenant HSM + KMS integration = CloudHSM custom key store."
+  },
+  // ───────────────────────────── Domain 6: Secrets Manager vs Parameter Store ─────────────────────────────
+  {
+    id: "smp-01", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "A company stores Amazon RDS for MySQL credentials in a configuration file. Security requires the password to rotate automatically every 30 days with minimal operational overhead. What should be used?",
+    options: [
+      { t: "AWS Secrets Manager with automatic rotation (for example the RDS managed master user password or the AWS-provided rotation template).",
+        why: "Correct. Secrets Manager provides built-in rotation." },
+      { t: "Parameter Store SecureString with a parameter policy.",
+        why: "Parameter policies expire / notify, they don't rotate." },
+      { t: "An S3 object encrypted with SSE-KMS.",
+        why: "No rotation." },
+      { t: "Lambda environment variables.",
+        why: "No rotation; exposed in configuration." }
+    ],
+    answer: [0],
+    tip: "Automatic credential rotation = Secrets Manager."
+  },
+  {
+    id: "smp-02", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "An application stores about 3,000 non-sensitive configuration values and a handful of encrypted values in a hierarchy per environment. Rotation isn't required and cost must be minimal. What should be used?",
+    options: [
+      { t: "Systems Manager Parameter Store standard tier with String parameters and SecureString for the encrypted values.",
+        why: "Correct. Standard tier is free and supports hierarchies." },
+      { t: "Secrets Manager for all values.",
+        why: "Costs per secret per month." },
+      { t: "DynamoDB with client-side encryption.",
+        why: "More effort than needed." },
+      { t: "Hard-code values in the AMI.",
+        why: "Not manageable or secure." }
+    ],
+    answer: [0],
+    tip: "Cheap hierarchical config = Parameter Store standard."
+  },
+  {
+    id: "smp-03", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "Applications sometimes fail to log in to the database for a few seconds each time Secrets Manager rotates the credentials. How can rotation happen without downtime?",
+    options: [
+      { t: "Use the alternating users rotation strategy (with a superuser secret) and have applications cache the secret and re-fetch it on authentication failure.",
+        why: "Correct. Alternating users keeps one valid user while the other changes." },
+      { t: "Disable rotation.",
+        why: "Violates security requirements." },
+      { t: "Increase the rotation frequency to every hour.",
+        why: "More rotations, more failures." },
+      { t: "Store the password in Parameter Store instead.",
+        why: "No rotation." }
+    ],
+    answer: [0],
+    tip: "Rotation without downtime = alternating users + retry."
+  },
+  {
+    id: "smp-04", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "What do the Secrets Manager staging labels AWSCURRENT, AWSPREVIOUS and AWSPENDING represent?",
+    options: [
+      { t: "The version currently in use, the last good version, and the new version being created during rotation.",
+        why: "Correct." },
+      { t: "Three different secrets in three Regions.",
+        why: "They're versions of one secret." },
+      { t: "Encryption keys for the secret.",
+        why: "Not keys." },
+      { t: "IAM roles for rotation.",
+        why: "Not roles." }
+    ],
+    answer: [0],
+    tip: "AWSCURRENT / AWSPREVIOUS / AWSPENDING = in use / last good / rotating in."
+  },
+  {
+    id: "smp-05", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "What is the correct order of steps a Secrets Manager rotation Lambda function performs?",
+    options: [
+      { t: "createSecret, setSecret, testSecret, finishSecret.",
+        why: "Correct." },
+      { t: "setSecret, createSecret, finishSecret, testSecret.",
+        why: "Wrong order." },
+      { t: "testSecret, createSecret, setSecret, finishSecret.",
+        why: "Wrong order." },
+      { t: "createSecret, finishSecret only.",
+        why: "Missing steps." }
+    ],
+    answer: [0],
+    tip: "Rotation = create -> set -> test -> finish."
+  },
+  {
+    id: "smp-06", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "A rotation Lambda function for an RDS database runs in private subnets without a NAT gateway and times out every time. The database security group allows the Lambda. What is the MOST likely fix?",
+    options: [
+      { t: "Create an interface VPC endpoint for Secrets Manager in the VPC so the function can call the Secrets Manager API.",
+        why: "Correct. The function must reach both the DB and Secrets Manager." },
+      { t: "Increase the database instance size.",
+        why: "Not a connectivity fix." },
+      { t: "Move the secret to Parameter Store.",
+        why: "Loses rotation." },
+      { t: "Disable KMS encryption on the secret.",
+        why: "Secrets are always encrypted." }
+    ],
+    answer: [0],
+    tip: "Rotation Lambda timeout in private subnet = Secrets Manager endpoint / NAT."
+  },
+  {
+    id: "smp-07", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "Rotation for a secret fails. The rotation Lambda logs show AccessDenied when calling PutSecretValue and kms:GenerateDataKey. The secret uses a customer managed key. What should be fixed? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Grant the rotation function's role the required Secrets Manager actions (GetSecretValue, PutSecretValue, DescribeSecret, UpdateSecretVersionStage).",
+        why: "Correct." },
+      { t: "Allow the rotation role to use the customer managed key (kms:Decrypt, kms:GenerateDataKey) in the key policy / IAM.",
+        why: "Correct." },
+      { t: "Make the secret public.",
+        why: "Never." },
+      { t: "Switch to Parameter Store.",
+        why: "Loses rotation." },
+      { t: "Delete AWSPREVIOUS.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "Rotation AccessDenied = Secrets Manager + KMS permissions."
+  },
+  {
+    id: "smp-08", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "What is the simplest way to rotate an Amazon RDS master user password automatically without deploying or maintaining a rotation Lambda function?",
+    options: [
+      { t: "Enable RDS management of the master user password in Secrets Manager (ManageMasterUserPassword), which creates and rotates the secret.",
+        why: "Correct." },
+      { t: "Write a custom Lambda for rotation.",
+        why: "More effort." },
+      { t: "Use a Parameter Store parameter policy.",
+        why: "Doesn't rotate." },
+      { t: "Change the password manually every month.",
+        why: "Not automated." }
+    ],
+    answer: [0],
+    tip: "RDS master password rotation, no Lambda = ManageMasterUserPassword."
+  },
+  {
+    id: "smp-09", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "A team uses Parameter Store SecureString for an API key and wants it to rotate automatically every 90 days. A colleague suggests an Expiration parameter policy. What is correct?",
+    options: [
+      { t: "Parameter policies can expire parameters and send expiration / no-change notifications, but they don't rotate values; use Secrets Manager rotation (or build a scheduled Lambda).",
+        why: "Correct." },
+      { t: "Expiration policies generate a new value automatically.",
+        why: "They don't generate values." },
+      { t: "SecureString rotates automatically every 90 days.",
+        why: "No built-in rotation." },
+      { t: "Parameter policies are available on the standard tier.",
+        why: "Advanced tier only." }
+    ],
+    answer: [0],
+    tip: "Parameter policies = expire / notify, not rotate."
+  },
+  {
+    id: "smp-10", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "A role can call ssm:GetParameter for a SecureString parameter, but requests using --with-decryption fail with AccessDenied. What is missing?",
+    options: [
+      { t: "kms:Decrypt permission on the KMS key used to encrypt the SecureString.",
+        why: "Correct." },
+      { t: "ssm:PutParameter.",
+        why: "Write permission isn't needed." },
+      { t: "Advanced tier.",
+        why: "Not required." },
+      { t: "A parameter policy.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "SecureString decrypt = kms:Decrypt."
+  },
+  {
+    id: "smp-11", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "Applications in account B must read a database secret stored in Secrets Manager in account A. What is required? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "A resource-based policy on the secret allowing the account B principals, and an IAM policy in account B allowing secretsmanager:GetSecretValue on the secret ARN.",
+        why: "Correct." },
+      { t: "The secret encrypted with a customer managed KMS key whose key policy allows account B to decrypt (the aws/secretsmanager key can't be shared).",
+        why: "Correct." },
+      { t: "Replicate the secret to account B.",
+        why: "Replicas are cross-Region, not cross-account." },
+      { t: "Use the AWS managed key aws/secretsmanager.",
+        why: "Can't be used cross-account." },
+      { t: "Make the secret public with BlockPublicPolicy disabled.",
+        why: "Insecure." }
+    ],
+    answer: [0, 1],
+    tip: "Cross-account secret = resource policy + CMK + IAM."
+  },
+  {
+    id: "smp-12", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "A multi-Region application needs its database credentials available and in sync in a disaster recovery Region so it can start immediately during failover. What should be configured?",
+    options: [
+      { t: "Secrets Manager replica secrets in the DR Region (promote the replica if needed).",
+        why: "Correct." },
+      { t: "Copy the secret manually each month.",
+        why: "Drifts and manual." },
+      { t: "Parameter Store automatic cross-Region replication.",
+        why: "Not built in." },
+      { t: "Store the password in the AMI.",
+        why: "Insecure." }
+    ],
+    answer: [0],
+    tip: "Secrets in DR Region = replica secrets."
+  },
+  {
+    id: "smp-13", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "An ECS task definition references a Secrets Manager secret in the secrets section. Tasks fail to start with ResourceInitializationError: unable to pull secrets. What should be checked?",
+    options: [
+      { t: "The task execution role has secretsmanager:GetSecretValue (and kms:Decrypt for a CMK), and the tasks have a network path to Secrets Manager (NAT or VPC endpoint).",
+        why: "Correct. Secrets are injected using the execution role." },
+      { t: "Only the task role's permissions.",
+        why: "The execution role injects secrets." },
+      { t: "The container image size.",
+        why: "Unrelated." },
+      { t: "The ALB listener rules.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "ECS secret injection = execution role + network path."
+  },
+  {
+    id: "smp-14", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "A high-traffic Lambda function reads a database secret on every invocation, increasing latency and Secrets Manager API costs. Secrets must not be stored in plain environment variables. What is the BEST approach?",
+    options: [
+      { t: "Use the AWS Parameters and Secrets Lambda Extension (or an SDK caching library) to cache the secret with a TTL.",
+        why: "Correct." },
+      { t: "Put the password in an environment variable.",
+        why: "Not allowed by requirement." },
+      { t: "Embed the password in the deployment package.",
+        why: "Insecure." },
+      { t: "Disable rotation to reduce calls.",
+        why: "Weakens security." }
+    ],
+    answer: [0],
+    tip: "Efficient secret reads in Lambda = Parameters and Secrets extension / caching."
+  },
+  {
+    id: "smp-15", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "A CloudFormation template creates an RDS instance. The master password must not appear in the template or in stack parameters and must be rotatable. Which approaches meet this? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Set ManageMasterUserPassword to true so RDS manages the password in Secrets Manager.",
+        why: "Correct." },
+      { t: "Create an AWS::SecretsManager::Secret with GenerateSecretString and reference it with {{resolve:secretsmanager:...:SecretString:password}} (plus SecretTargetAttachment / RotationSchedule).",
+        why: "Correct." },
+      { t: "Use a NoEcho parameter with the password typed at deploy time.",
+        why: "Still entered manually and not rotated." },
+      { t: "Hard-code the password in the template.",
+        why: "Exposed." },
+      { t: "Use a String parameter in Parameter Store.",
+        why: "Not encrypted." }
+    ],
+    answer: [0, 1],
+    tip: "CFN DB password = ManageMasterUserPassword / resolve:secretsmanager."
+  },
+  {
+    id: "smp-16", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "Pods on Amazon EKS must read secrets from Secrets Manager as mounted files, with least-privilege access per workload. What should be used?",
+    options: [
+      { t: "The Secrets Store CSI Driver with the AWS Secrets and Configuration Provider (ASCP), using IRSA or EKS Pod Identity for permissions.",
+        why: "Correct." },
+      { t: "Store secrets in Kubernetes ConfigMaps.",
+        why: "Not encrypted secret management." },
+      { t: "Grant the node role access to all secrets.",
+        why: "Not least privilege." },
+      { t: "Bake secrets into container images.",
+        why: "Insecure." }
+    ],
+    answer: [0],
+    tip: "EKS secrets = CSI driver + ASCP + IRSA / Pod Identity."
+  },
+  {
+    id: "smp-17", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "A CodeBuild project needs a database password and a configuration URL during the build. Which buildspec approach keeps them out of the source repository?",
+    options: [
+      { t: "Use env secrets-manager for the password and env parameter-store for the URL, with the CodeBuild service role allowed to read them (and KMS decrypt).",
+        why: "Correct." },
+      { t: "Commit them in buildspec.yml as plaintext variables.",
+        why: "Exposed in source." },
+      { t: "Pass them as build badges.",
+        why: "Unrelated." },
+      { t: "Store them in the artifact bucket as plain text.",
+        why: "Insecure." }
+    ],
+    answer: [0],
+    tip: "CodeBuild secrets = env secrets-manager / parameter-store."
+  },
+  {
+    id: "smp-18", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "A team needs a parameter value of about 6 KB and wants parameter policies for expiration notifications. What should they use?",
+    options: [
+      { t: "Parameter Store advanced tier (up to 8 KB values and parameter policies).",
+        why: "Correct." },
+      { t: "Parameter Store standard tier.",
+        why: "Limited to 4 KB and no policies." },
+      { t: "Split the value across two standard parameters.",
+        why: "Workaround, no policies." },
+      { t: "CloudFormation outputs.",
+        why: "Not a parameter store." }
+    ],
+    answer: [0],
+    tip: "> 4 KB or policies = advanced tier."
+  },
+  {
+    id: "smp-19", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "A CloudFormation template must always launch the latest Amazon Linux 2023 AMI without editing the template. What should be used?",
+    options: [
+      { t: "A parameter of type AWS::SSM::Parameter::Value<AWS::EC2::Image::Id> defaulting to the public parameter /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.1-x86_64.",
+        why: "Correct." },
+      { t: "A Mappings section with AMI IDs updated monthly.",
+        why: "Manual updates." },
+      { t: "A Secrets Manager secret containing the AMI ID.",
+        why: "Not a secret; public parameters exist." },
+      { t: "A hard-coded AMI ID.",
+        why: "Goes stale." }
+    ],
+    answer: [0],
+    tip: "Latest AMI = SSM public parameter."
+  },
+  {
+    id: "smp-20", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "Auditors require proof that all secrets have rotation enabled and that scheduled rotations succeed. What should be configured?",
+    options: [
+      { t: "AWS Config managed rules secretsmanager-rotation-enabled-check and secretsmanager-scheduled-rotation-success-check (aggregated / in Security Hub).",
+        why: "Correct." },
+      { t: "CloudWatch dashboards only.",
+        why: "Not compliance evidence." },
+      { t: "Trusted Advisor cost checks.",
+        why: "Unrelated." },
+      { t: "Parameter Store change events.",
+        why: "For parameters, not secrets rotation." }
+    ],
+    answer: [0],
+    tip: "Rotation compliance = Config secretsmanager rules."
+  },
+  {
+    id: "smp-21", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "An engineer deletes a Secrets Manager secret by mistake. What is true by default?",
+    options: [
+      { t: "The secret enters a recovery window (7-30 days, default 30) during which it can be restored with RestoreSecret.",
+        why: "Correct." },
+      { t: "The secret is deleted immediately and can't be recovered.",
+        why: "Only with force delete via API / CLI." },
+      { t: "AWS keeps deleted secrets forever.",
+        why: "Deleted after the window." },
+      { t: "The secret moves to Parameter Store.",
+        why: "No." }
+    ],
+    answer: [0],
+    tip: "Secret deletion = 7-30 day recovery window."
+  },
+  {
+    id: "smp-22", domain: "d6", topic: "Secrets Manager vs Parameter Store",
+    q: "Which statements about Secrets Manager and Parameter Store are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Secrets Manager supports resource-based policies on secrets and can block public policies.",
+        why: "Correct." },
+      { t: "Parameter Store advanced parameters can be shared with other accounts using AWS RAM.",
+        why: "Correct." },
+      { t: "Parameter Store provides built-in automatic rotation for SecureString.",
+        why: "No built-in rotation." },
+      { t: "Secrets Manager secrets can be up to 1 MB.",
+        why: "Up to 64 KB." },
+      { t: "Secrets Manager is free for unlimited secrets.",
+        why: "Charged per secret per month." }
+    ],
+    answer: [0, 1],
+    tip: "SM resource policies · PS advanced sharing via RAM."
   }
 ];
+
 
 
 

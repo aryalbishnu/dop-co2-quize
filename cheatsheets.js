@@ -4179,6 +4179,64 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d6", topic: "Secrets Manager vs Parameter Store",
+  sections: [
+    { h: "Which one", table: [
+      ["Need", "Choose"],
+      ["**Automatic rotation**, DB credentials", "**Secrets Manager**"],
+      ["Cross-account **resource policy**", "**Secrets Manager**"],
+      ["Replicate to other Regions", "**Secrets Manager replica secrets**"],
+      ["Random passwords", "GetRandomPassword / GenerateSecretString"],
+      ["Config, hierarchy, cheap / free", "**Parameter Store** (String / StringList)"],
+      ["Encrypted config, no rotation", "**Parameter Store SecureString**"],
+      ["Latest AMI ID", "**SSM public parameters**"],
+      ["Feature flags", "**AppConfig**"]
+    ]},
+    { h: "Secrets Manager and rotation", items: [
+      "KMS always (`aws/secretsmanager` or **CMK** for cross-account) · **64 KB** · **AWSCURRENT / AWSPREVIOUS / AWSPENDING** · resource policy + **BlockPublicPolicy** · replicas · deletion **7–30 days** · ~$0.40 / secret",
+      "**RDS ManageMasterUserPassword** (no Lambda) or **Lambda templates**: **create → set → test → finish** · every **4 h** minimum · rotates immediately when enabled",
+      "**Single user** (brief failures) vs **alternating users** (no downtime, superuser secret)",
+      "Failures: **no Secrets Manager endpoint / NAT**, DB SG, IAM / **KMS**, Lambda resource policy, JSON fields · detect: EventBridge + Config rules"
+    ]},
+    { h: "Parameter Store", items: [
+      "String / StringList / **SecureString** (`aws/ssm` or CMK, **kms:Decrypt** + `--with-decryption`) · **hierarchy** + IAM per path · GetParametersByPath",
+      "**Standard**: free, 10k, **4 KB**, no policies · **Advanced**: 100k, **8 KB**, **policies** (Expiration, ExpirationNotification, NoChangeNotification), **RAM sharing**",
+      "**No rotation** (policies only expire / notify) · versions + labels · public parameters · EventBridge change events · `/aws/reference/secretsmanager/…`"
+    ]},
+    { h: "Using secrets", items: [
+      "CloudFormation **`{{resolve:secretsmanager:…}}`**, `{{resolve:ssm:…}}`, `{{resolve:ssm-secure:…}}` (limited props), `AWS::SSM::Parameter::Value<…>`",
+      "**ECS** `valueFrom` → **task execution role** (+ KMS, NAT / endpoint) · **EKS** CSI driver + **ASCP** + IRSA / Pod Identity",
+      "**Lambda Parameters and Secrets Extension** (cache) - never plain env vars · **CodeBuild** env `secrets-manager:` / `parameter-store:`",
+      "Cross-account: SM = **resource policy + CMK + IAM** · PS = advanced + RAM · cross-Region: SM **replicas**"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["RDS password rotate every 30 days", "Secrets Manager rotation"],
+      ["3,000 config values, cheap", "Parameter Store standard"],
+      ["Login failures during rotation", "Alternating users + retry"],
+      ["Staging labels", "Current / previous / pending"],
+      ["Rotation steps", "create → set → test → finish"],
+      ["Rotation Lambda timeout private", "Secrets Manager endpoint / NAT"],
+      ["Rotation AccessDenied", "SM + KMS permissions"],
+      ["RDS rotation without Lambda", "ManageMasterUserPassword"],
+      ["Parameter policy rotates?", "No - expire / notify"],
+      ["SecureString decrypt denied", "kms:Decrypt"],
+      ["Account B reads secret", "Resource policy + CMK + IAM"],
+      ["Secret in DR Region", "Replica secrets"],
+      ["ECS ResourceInitializationError", "Execution role + network"],
+      ["Lambda reads every call", "Parameters and Secrets extension"],
+      ["CFN DB password", "ManageMasterUserPassword / resolve:secretsmanager"],
+      ["EKS secrets as files", "CSI driver + ASCP + IRSA"],
+      ["CodeBuild secrets", "env secrets-manager / parameter-store"],
+      ["6 KB parameter + policies", "Advanced tier"],
+      ["Latest AMI in CFN", "SSM public parameter type"],
+      ["Rotation compliance evidence", "Config secretsmanager rules"],
+      ["Deleted secret by mistake", "Restore within 7–30 days"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [
