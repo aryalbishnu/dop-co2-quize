@@ -14,7 +14,7 @@ window.DOMAINS = [
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
   { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting","DevOps Guru","Domain 5 Extras"] },
-  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls"] }
+  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls","KMS and Encryption"] }
 ];
 
 window.QUESTIONS = [
@@ -22219,8 +22219,374 @@ window.QUESTIONS = [
     ],
     answer: [0],
     tip: "Allow-list SCPs = allowed at every level."
+  },
+  // ───────────────────────────── Domain 6: KMS and Encryption ─────────────────────────────
+  {
+    id: "kms-01", domain: "d6", topic: "KMS and Encryption",
+    q: "A team must share an AMI with another AWS account. The AMI's EBS snapshots are encrypted with the AWS managed key aws/ebs, and sharing fails. What should they do?",
+    options: [
+      { t: "Copy the AMI re-encrypting it with a customer managed key, allow the target account in that key's policy, then share the new AMI.",
+        why: "Correct. AWS managed keys can't be shared cross-account." },
+      { t: "Edit the aws/ebs key policy to allow the other account.",
+        why: "AWS managed key policies can't be edited." },
+      { t: "Make the AMI public.",
+        why: "Still encrypted with an unshareable key, and insecure." },
+      { t: "Disable encryption on the snapshot.",
+        why: "Encryption can't be removed from a snapshot this way." }
+    ],
+    answer: [0],
+    tip: "Share encrypted snapshot / AMI = re-encrypt with CMK + key policy."
+  },
+  {
+    id: "kms-02", domain: "d6", topic: "KMS and Encryption",
+    q: "A role's IAM policy allows kms:Decrypt on a customer managed key, but decryption fails with AccessDenied. The key policy lists only the key administrators. What is the cause?",
+    options: [
+      { t: "The key policy doesn't allow the role and lacks the statement that delegates access to the account root principal, so IAM policies have no effect for this key.",
+        why: "Correct. The key policy is the primary access control." },
+      { t: "KMS doesn't support IAM roles.",
+        why: "It does." },
+      { t: "The key must be an AWS managed key.",
+        why: "No." },
+      { t: "Decrypt requires a grant in all cases.",
+        why: "Key policy / IAM can allow it." }
+    ],
+    answer: [0],
+    tip: "IAM allows but denied = key policy / missing root delegation."
+  },
+  {
+    id: "kms-03", domain: "d6", topic: "KMS and Encryption",
+    q: "Applications in account B must use a customer managed key that lives in account A. What must be configured? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "The key policy in account A allows the account B principals (or account B).",
+        why: "Correct." },
+      { t: "IAM policies in account B allow the required kms actions on the key's ARN in account A.",
+        why: "Correct. Cross-account needs both sides." },
+      { t: "An SCP in account A granting access to account B.",
+        why: "SCPs never grant." },
+      { t: "Copy the key to account B.",
+        why: "Keys can't be copied between accounts." },
+      { t: "Use the AWS managed key aws/s3 instead.",
+        why: "AWS managed keys can't be used cross-account." }
+    ],
+    answer: [0, 1],
+    tip: "Cross-account KMS = key policy + IAM policy."
+  },
+  {
+    id: "kms-04", domain: "d6", topic: "KMS and Encryption",
+    q: "A workflow needs to give a Lambda function's role temporary permission to decrypt with a key for one job, without editing the key policy, and remove it afterwards. What should be used?",
+    options: [
+      { t: "A KMS grant for the role with the Decrypt operation, retired or revoked when the job finishes.",
+        why: "Correct." },
+      { t: "Modify the key policy and revert it later.",
+        why: "The requirement is to avoid policy edits." },
+      { t: "Create a new key for each job.",
+        why: "Unnecessary." },
+      { t: "Use the AWS owned key.",
+        why: "Not controllable." }
+    ],
+    answer: [0],
+    tip: "Temporary, programmatic KMS access = grant."
+  },
+  {
+    id: "kms-05", domain: "d6", topic: "KMS and Encryption",
+    q: "An application calls the KMS Encrypt API to encrypt 5 MB files and receives errors. What is the correct approach?",
+    options: [
+      { t: "Use envelope encryption: call GenerateDataKey, encrypt the file locally with the plaintext data key, and store the encrypted data key with the file (for example via the AWS Encryption SDK).",
+        why: "Correct. Encrypt accepts at most 4 KB." },
+      { t: "Split the file into 4 KB chunks and call Encrypt for each.",
+        why: "Inefficient and expensive; envelope encryption is the design." },
+      { t: "Use an asymmetric key.",
+        why: "Still size limits." },
+      { t: "Increase the KMS quota.",
+        why: "Doesn't change the 4 KB limit." }
+    ],
+    answer: [0],
+    tip: "Large data = envelope encryption (GenerateDataKey)."
+  },
+  {
+    id: "kms-06", domain: "d6", topic: "KMS and Encryption",
+    q: "A high-throughput application uploading millions of objects to an S3 bucket encrypted with SSE-KMS receives KMS ThrottlingException errors and high KMS costs. What should be done FIRST?",
+    options: [
+      { t: "Enable S3 Bucket Keys on the bucket to greatly reduce the number of KMS requests.",
+        why: "Correct. Bucket Keys can reduce KMS calls by up to 99%." },
+      { t: "Switch to a new KMS key every hour.",
+        why: "Doesn't fix throttling." },
+      { t: "Disable encryption.",
+        why: "Violates requirements." },
+      { t: "Use SSE-C.",
+        why: "Changes key management model; not the first fix." }
+    ],
+    answer: [0],
+    tip: "SSE-KMS throttling / cost = S3 Bucket Keys."
+  },
+  {
+    id: "kms-07", domain: "d6", topic: "KMS and Encryption",
+    q: "A decryption call fails although the caller has permission and uses the correct key. The data was encrypted with the encryption context {\"app\":\"billing\"}. What is the likely cause?",
+    options: [
+      { t: "The Decrypt request didn't supply the same encryption context used during encryption.",
+        why: "Correct. Encryption context is additional authenticated data that must match." },
+      { t: "Encryption context is secret and must be stored in Secrets Manager.",
+        why: "It's not secret." },
+      { t: "The key was rotated, making old data unreadable.",
+        why: "Rotation keeps old material." },
+      { t: "The key needs to be asymmetric.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Encryption context must match on decrypt."
+  },
+  {
+    id: "kms-08", domain: "d6", topic: "KMS and Encryption",
+    q: "Compliance requires yearly rotation of a customer managed key that encrypts years of data. Applications reference the key ARN directly. What happens when automatic rotation is enabled?",
+    options: [
+      { t: "KMS creates new key material yearly but keeps the same key ID and ARN and retains old material for decrypting existing data; no re-encryption or code change is required.",
+        why: "Correct." },
+      { t: "The ARN changes, so applications must be updated.",
+        why: "Same ARN." },
+      { t: "All existing data must be re-encrypted.",
+        why: "Not required." },
+      { t: "Old data becomes unreadable.",
+        why: "Old material is kept." }
+    ],
+    answer: [0],
+    tip: "Automatic rotation = same ARN, no re-encryption."
+  },
+  {
+    id: "kms-09", domain: "d6", topic: "KMS and Encryption",
+    q: "A company uses a KMS key with imported key material and must rotate it annually. How should rotation be done?",
+    options: [
+      { t: "Create a new KMS key with new imported material and update the alias to point to it, keeping the old key for decrypting old data.",
+        why: "Correct. Automatic rotation isn't supported for imported material." },
+      { t: "Enable automatic rotation.",
+        why: "Not supported for imported material." },
+      { t: "Re-import the same material.",
+        why: "Not a rotation." },
+      { t: "Delete the old key immediately.",
+        why: "Old data would be unrecoverable." }
+    ],
+    answer: [0],
+    tip: "Imported material rotation = new key + alias."
+  },
+  {
+    id: "kms-10", domain: "d6", topic: "KMS and Encryption",
+    q: "An engineer schedules a customer managed key for deletion. Which statements are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "There's a waiting period of 7 to 30 days (default 30) during which the deletion can be cancelled and the key can't be used.",
+        why: "Correct." },
+      { t: "Once the key is deleted, data encrypted under it can't be decrypted; disabling the key is a safer, reversible alternative.",
+        why: "Correct." },
+      { t: "The key is deleted immediately with no recovery option.",
+        why: "Waiting period applies." },
+      { t: "AWS can recover deleted key material on request.",
+        why: "No." },
+      { t: "Deletion automatically re-encrypts data with a new key.",
+        why: "No." }
+    ],
+    answer: [0, 1],
+    tip: "Deletion = 7-30 day wait; deleted = data lost; prefer disable."
+  },
+  {
+    id: "kms-11", domain: "d6", topic: "KMS and Encryption",
+    q: "Security wants an alert if anyone attempts to use a KMS key that is pending deletion, so the deletion can be cancelled before data becomes unrecoverable. What should be configured?",
+    options: [
+      { t: "A CloudTrail-based CloudWatch metric filter (or EventBridge rule) that matches KMS requests failing because the key is pending deletion, with an alarm / notification.",
+        why: "Correct." },
+      { t: "KMS automatic rotation.",
+        why: "Unrelated." },
+      { t: "An S3 lifecycle rule.",
+        why: "Unrelated." },
+      { t: "A permission boundary on KMS.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Detect use of pending-deletion key = CloudTrail metric filter / EventBridge."
+  },
+  {
+    id: "kms-12", domain: "d6", topic: "KMS and Encryption",
+    q: "An application encrypts records client-side in us-east-1 and replicates them to eu-west-1 for disaster recovery. In a failover, eu-west-1 must decrypt the data locally without calling us-east-1 or re-encrypting. What should be used?",
+    options: [
+      { t: "KMS multi-Region keys: a primary key in us-east-1 with a replica key in eu-west-1 sharing the same key ID and material.",
+        why: "Correct." },
+      { t: "A separate unrelated key in each Region.",
+        why: "Would require re-encryption." },
+      { t: "The AWS managed key aws/dynamodb.",
+        why: "Region-specific and not for this client-side pattern." },
+      { t: "Copy the key material manually to another key.",
+        why: "Not possible for KMS-generated material." }
+    ],
+    answer: [0],
+    tip: "Decrypt in another Region without re-encrypting = multi-Region key."
+  },
+  {
+    id: "kms-13", domain: "d6", topic: "KMS and Encryption",
+    q: "Which statement about KMS multi-Region keys is correct?",
+    options: [
+      { t: "Primary and replica keys share key ID and key material, but each has its own key policy, grants and aliases and is managed as a separate regional resource.",
+        why: "Correct." },
+      { t: "A multi-Region key is a single global resource with one key policy.",
+        why: "Each replica has its own policy." },
+      { t: "Multi-Region keys are required to copy EBS snapshots across Regions.",
+        why: "Snapshot copies re-encrypt with a destination key." },
+      { t: "Each replica rotates on its own schedule.",
+        why: "Rotation is managed from the primary." }
+    ],
+    answer: [0],
+    tip: "MRK = shared material / ID, separate policies."
+  },
+  {
+    id: "kms-14", domain: "d6", topic: "KMS and Encryption",
+    q: "A production Amazon RDS for PostgreSQL instance was created without encryption. Compliance now requires encryption at rest. What is the correct approach?",
+    options: [
+      { t: "Take a snapshot, copy it with encryption enabled using a KMS key, restore a new encrypted instance from the copy, and cut over.",
+        why: "Correct. RDS encryption can't be enabled in place." },
+      { t: "Modify the instance to enable encryption.",
+        why: "Not supported in place." },
+      { t: "Create an encrypted read replica of the unencrypted instance and promote it.",
+        why: "Read replicas of unencrypted instances can't be encrypted." },
+      { t: "Enable EBS encryption by default.",
+        why: "Doesn't affect existing RDS." }
+    ],
+    answer: [0],
+    tip: "Encrypt existing RDS / EBS = snapshot -> encrypted copy -> restore."
+  },
+  {
+    id: "kms-15", domain: "d6", topic: "KMS and Encryption",
+    q: "A company wants every new EBS volume in an account and Region to be encrypted automatically with a specific customer managed key, without relying on each team. What should be configured?",
+    options: [
+      { t: "Enable EBS encryption by default for the account and Region and set the default KMS key to the customer managed key.",
+        why: "Correct." },
+      { t: "A Config rule only.",
+        why: "Detects, doesn't encrypt." },
+      { t: "An S3 bucket policy.",
+        why: "Unrelated." },
+      { t: "Encrypt volumes manually after creation.",
+        why: "Can't encrypt in place." }
+    ],
+    answer: [0],
+    tip: "Auto-encrypt new EBS = encryption by default."
+  },
+  {
+    id: "kms-16", domain: "d6", topic: "KMS and Encryption",
+    q: "S3 event notifications and an EventBridge rule fail to deliver messages to an SQS queue encrypted with the AWS managed key aws/sqs. What is the fix?",
+    options: [
+      { t: "Encrypt the queue with a customer managed key whose key policy allows the S3 and EventBridge service principals to use it (kms:GenerateDataKey, kms:Decrypt).",
+        why: "Correct. The aws/sqs key policy can't be changed to allow these services." },
+      { t: "Disable SQS encryption permanently.",
+        why: "Avoid weakening security." },
+      { t: "Add the services to the queue's access policy only.",
+        why: "KMS key access is also required." },
+      { t: "Use an SQS FIFO queue.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "AWS services -> encrypted SQS / SNS = CMK key policy for service principal."
+  },
+  {
+    id: "kms-17", domain: "d6", topic: "KMS and Encryption",
+    q: "Auto Scaling launches fail with 'Client.InternalError: Client error on launch' after the launch template switched to an AMI encrypted with a customer managed key. What is required?",
+    options: [
+      { t: "Give the Auto Scaling service-linked role permission to use the key, through the key policy or a KMS grant.",
+        why: "Correct." },
+      { t: "Use the aws/ebs key instead.",
+        why: "Doesn't fix CMK-encrypted AMI access." },
+      { t: "Increase the vCPU quota.",
+        why: "Unrelated." },
+      { t: "Disable instance metadata.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "ASG + CMK AMI = SLR key access."
+  },
+  {
+    id: "kms-18", domain: "d6", topic: "KMS and Encryption",
+    q: "A key policy should allow a role to use a key only for operations made through Amazon S3 in us-east-1, not through direct KMS API calls. Which condition key fits?",
+    options: [
+      { t: "kms:ViaService with the value s3.us-east-1.amazonaws.com.",
+        why: "Correct." },
+      { t: "aws:SourceIp.",
+        why: "Network-based, not service-based." },
+      { t: "kms:EncryptionAlgorithm.",
+        why: "Unrelated to the calling service." },
+      { t: "aws:RequestedRegion alone.",
+        why: "Doesn't restrict to S3." }
+    ],
+    answer: [0],
+    tip: "Only through a service = kms:ViaService."
+  },
+  {
+    id: "kms-19", domain: "d6", topic: "KMS and Encryption",
+    q: "Objects in an S3 bucket encrypted with SSE-KMS aren't being replicated by Cross-Region Replication. What must be configured? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Enable replication of KMS-encrypted objects in the replication rule and specify a destination KMS key in the destination Region.",
+        why: "Correct." },
+      { t: "Grant the replication IAM role kms:Decrypt on the source key and kms:Encrypt on the destination key.",
+        why: "Correct." },
+      { t: "Use a multi-Region key; otherwise replication of KMS objects is impossible.",
+        why: "Not required - replication re-encrypts with the destination key." },
+      { t: "Disable versioning.",
+        why: "Versioning is required for replication." },
+      { t: "Switch to SSE-C.",
+        why: "SSE-C objects aren't replicated." }
+    ],
+    answer: [0, 1],
+    tip: "S3 CRR with SSE-KMS = enable KMS replication + destination key + role KMS perms."
+  },
+  {
+    id: "kms-20", domain: "d6", topic: "KMS and Encryption",
+    q: "Security requires that all access to an S3 bucket uses TLS. What is the simplest enforceable control?",
+    options: [
+      { t: "A bucket policy statement (or an RCP across accounts) that denies all S3 actions when aws:SecureTransport is false.",
+        why: "Correct." },
+      { t: "Enable SSE-KMS.",
+        why: "Encryption at rest, not in transit." },
+      { t: "Enable S3 Versioning.",
+        why: "Unrelated." },
+      { t: "Use a Config rule only.",
+        why: "Detects but doesn't enforce." }
+    ],
+    answer: [0],
+    tip: "Enforce TLS on S3 = deny aws:SecureTransport false."
+  },
+  {
+    id: "kms-21", domain: "d6", topic: "KMS and Encryption",
+    q: "A company needs HTTPS for a CloudFront distribution with a custom domain and for an ALB behind it, with certificates renewed automatically and traffic encrypted end to end. What should be configured? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "An ACM public certificate in us-east-1 for CloudFront, with a viewer protocol policy that redirects HTTP to HTTPS.",
+        why: "Correct. CloudFront uses certificates from us-east-1." },
+      { t: "An ACM certificate in the ALB's Region on an HTTPS listener, with the CloudFront origin protocol policy set to HTTPS only.",
+        why: "Correct. End-to-end encryption." },
+      { t: "Upload a self-signed certificate to CloudFront in eu-west-1.",
+        why: "CloudFront needs us-east-1 and trusted certificates." },
+      { t: "Use HTTP between CloudFront and the ALB to save cost.",
+        why: "Not end to end." },
+      { t: "Store the private key in an S3 bucket.",
+        why: "ACM manages keys." }
+    ],
+    answer: [0, 1],
+    tip: "CloudFront cert in us-east-1 + HTTPS origin = end to end."
+  },
+  {
+    id: "kms-22", domain: "d6", topic: "KMS and Encryption",
+    q: "A regulator requires that encryption keys be stored in dedicated, single-tenant hardware security modules under the company's exclusive control, while still using KMS integration with AWS services. What should be used?",
+    options: [
+      { t: "A KMS custom key store backed by an AWS CloudHSM cluster.",
+        why: "Correct. Single-tenant HSMs with KMS integration." },
+      { t: "AWS managed keys.",
+        why: "Multi-tenant KMS, AWS controlled." },
+      { t: "SSE-S3.",
+        why: "AWS managed encryption." },
+      { t: "Secrets Manager.",
+        why: "Stores secrets, not an HSM." }
+    ],
+    answer: [0],
+    tip: "Single-tenant HSM + KMS integration = CloudHSM custom key store."
   }
 ];
+
 
 
 

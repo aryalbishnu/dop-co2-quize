@@ -73,5 +73,6 @@ window.MATERIALS = [
   { domain: "d5", topics: [], title: "Domain 5 master cheat sheet and keyword list (Incident and Event Response, incl. extras)", file: "pdfs/Domain5_Master_Cheat_Sheet.pdf" },
   { domain: "d5", topics: ["Domain 5 Extras"], title: "Week 7 notes - Domain 5 extras: EKS troubleshooting, drift, scaling-event configuration (traps, lab, check yourself)", file: "pdfs/Week7_Domain5_Extras.pdf" },
   { domain: "d6", topics: ["IAM"], title: "Week 7 notes - IAM: evaluation logic, boundaries, roles, Identity Center, ABAC, Access Analyzer (traps, lab, check yourself)", file: "pdfs/Week7_IAM.pdf" },
-  { domain: "d6", topics: ["SCPs, RCPs and Controls"], title: "Week 7 notes - SCPs, RCPs, declarative policies, preventive vs detective controls (traps, lab, check yourself)", file: "pdfs/Week7_SCPs_RCPs_Controls.pdf" }
+  { domain: "d6", topics: ["SCPs, RCPs and Controls"], title: "Week 7 notes - SCPs, RCPs, declarative policies, preventive vs detective controls (traps, lab, check yourself)", file: "pdfs/Week7_SCPs_RCPs_Controls.pdf" },
+  { domain: "d6", topics: ["KMS and Encryption"], title: "Week 7 notes - AWS KMS and encryption at rest / in transit (traps, lab, check yourself)", file: "pdfs/Week7_KMS.pdf" }
 ];

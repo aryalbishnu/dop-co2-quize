@@ -4120,6 +4120,65 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d6", topic: "KMS and Encryption",
+  sections: [
+    { h: "Keys and envelope encryption", items: [
+      "**AWS owned** (invisible) · **AWS managed `aws/*`** (policy fixed, yearly rotation, **not shareable**) · **customer managed** (policy, grants, rotation, **cross-account**, deletion)",
+      "Symmetric default (never leaves KMS) · asymmetric (public key out, sign / verify) · HMAC · **imported** (no auto rotation) · CloudHSM / external key stores",
+      "`Encrypt` ≤ **4 KB** → **GenerateDataKey** envelope encryption · Encryption SDK caching · **encryption context must match**",
+      "**ThrottlingException** → **S3 Bucket Keys**, caching, backoff, quota increase"
+    ]},
+    { h: "Policies, grants, rotation", table: [
+      ["Item", "Remember"],
+      ["**Key policy**", "Required, one per key · **root statement enables IAM** · admins vs users"],
+      ["Cross-account", "**Key policy (owner) + IAM policy (caller)**"],
+      ["Conditions", "**kms:ViaService**, kms:CallerAccount, **kms:EncryptionContext**, **kms:GrantIsForAWSResource**"],
+      ["Service principals", "CloudTrail, Logs, **S3 / EventBridge → SQS / SNS**, **ASG SLR** need key access"],
+      ["**Grants**", "Temporary, programmatic, **no policy change** · AWS services · grant tokens · retire / revoke"],
+      ["**Rotation**", "CMK 90–2,560 days (default 1 yr) / on demand · **same ARN**, no re-encrypt · imported → **new key + alias**"],
+      ["**Deletion**", "**7–30 days** (default 30), cancel possible · deleted = data lost · prefer **disable** · alarm on use"],
+      ["**Multi-Region keys**", "Same ID / material (`mrk-`) · separate policies · client-side DR decrypt"]
+    ]},
+    { h: "Sharing and at rest", items: [
+      "Snapshots / AMIs / RDS cross-account need a **CMK** → copy from `aws/*` re-encrypted · cross-Region copies use **destination key**",
+      "S3 CRR SSE-KMS: enable KMS replication + **destination key** + role Decrypt / Encrypt",
+      "S3: SSE-S3 default, **SSE-KMS**, DSSE-KMS, SSE-C, Bucket Keys · **EBS encryption by default** · **RDS / EFS at creation** (snapshot → encrypted copy → restore) · DynamoDB always",
+      "SQS / SNS: AWS publishers need **CMK** key policy (not aws/sqs) · Logs key policy `logs.<region>.amazonaws.com`"
+    ]},
+    { h: "In transit", items: [
+      "**ACM** free, auto-renew · **CloudFront certs in us-east-1** · **Private CA** for internal / mTLS",
+      "**Deny `aws:SecureTransport` = false** (bucket policy / RCP) · `s3:TlsVersion`",
+      "CloudFront viewer + origin protocol HTTPS · ALB HTTPS + 80→443 + TLS policy + re-encrypt · NLB TLS / pass-through",
+      "RDS `rds.force_ssl` / `require_secure_transport` · EFS TLS mount · VPN / DX MACsec · **CloudHSM** single tenant"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["Share AMI encrypted with aws/ebs", "Copy with CMK + key policy"],
+      ["IAM allows, still denied", "Key policy / root delegation"],
+      ["Account B uses A's key", "Key policy + IAM"],
+      ["Temporary decrypt, no policy edit", "Grant"],
+      ["Encrypt 5 MB", "GenerateDataKey envelope"],
+      ["SSE-KMS throttling", "S3 Bucket Keys"],
+      ["Decrypt fails, right key", "Encryption context mismatch"],
+      ["Yearly rotation impact", "Same ARN, no re-encrypt"],
+      ["Rotate imported material", "New key + alias"],
+      ["Key deletion facts", "7–30 days; data lost; disable"],
+      ["Use of pending-deletion key", "CloudTrail metric filter alarm"],
+      ["DR decrypt without re-encrypt", "Multi-Region key"],
+      ["Encrypt existing RDS", "Snapshot → encrypted copy → restore"],
+      ["All new EBS encrypted", "Encryption by default"],
+      ["S3 / EventBridge → encrypted SQS fail", "CMK key policy for services"],
+      ["ASG Client.InternalError", "SLR key access"],
+      ["Only via S3", "kms:ViaService"],
+      ["CRR SSE-KMS not replicating", "KMS replication + dest key + role"],
+      ["TLS only to S3", "Deny SecureTransport false"],
+      ["CloudFront + ALB HTTPS", "ACM us-east-1 + HTTPS origin"],
+      ["Single-tenant HSM", "CloudHSM custom key store"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [
