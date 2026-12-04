@@ -4985,3 +4985,103 @@ window.CHEATSHEETS.push({
   const i = list.findIndex(c => c.domain === "d5");
   if (i < 0) list.push(sheet); else list.splice(i, 0, sheet);
 })();
+
+// Domain 6 master sheet: placed first among the Domain 6 cheat sheets.
+(function () {
+  const sheet = {
+  domain: "d6", topic: "Domain 6 Master Sheet",
+  sections: [
+    { h: "How to pick the answer", items: [
+      "Domain 6 = **17%** · **6.1** IAM at scale · **6.2** automate security controls + data protection · **6.3** security monitoring + auditing",
+      "Must never happen → **preventive** (SCP / RCP, boundary, Hooks, proactive controls) · find and fix → **detective** (Config, Security Hub, GuardDuty) + **remediation** (SSM / Lambda)",
+      "One account → IAM / boundary · whole OU → **SCP** (principals) / **RCP** (resources) · never grant · not the management account",
+      "Many accounts → **delegated admin + auto-enable** (GuardDuty, Security Hub, Inspector, Macie, Detective, Config, Firewall Manager, Access Analyzer)",
+      "Who can use the key → **key policy** · other Region → **multi-Region key** · rotate DB password → **Secrets Manager** · cheap config → **Parameter Store**",
+      "Who did it → **CloudTrail** · what it looked like → **Config history** · evidence → **Audit Manager** · AWS's reports / BAA → **Artifact**"
+    ]},
+    { h: "Services in one line", table: [
+      ["Service", "Remember"],
+      ["**IAM**", "Explicit deny wins · cross-account = both sides allow · boundary = max, no grant · ExternalId · Identity Center permission sets · ABAC PrincipalTag = ResourceTag · Roles Anywhere · IRSA / Pod Identity"],
+      ["**Access Analyzer**", "External access · unused access · policy validation · custom policy checks (CheckNoNewAccess) in CI · policy generation from CloudTrail"],
+      ["**SCP / RCP**", "SCP limits principals, RCP limits resources · deny CloudTrail / GuardDuty disable, Region restriction, leave org · data perimeter PrincipalOrgID / ResourceOrgID / SourceVpc · ViaAWSService"],
+      ["**KMS**", "AWS owned / managed / customer managed · key policy primary · grants · ViaService, EncryptionContext · 4 KB direct · rotation 90–2560 d · multi-Region keys · delete 7–30 d · re-encrypt on cross-account copy"],
+      ["**Secrets Manager**", "Rotation (create → set → test → finish) · RDS managed password · replicas · resource policy + CMK cross-account · 64 KB"],
+      ["**Parameter Store**", "Hierarchies, SecureString, 4 KB / 8 KB advanced, no built-in rotation, public AMI params · dynamic references"],
+      ["**GuardDuty**", "Threats from CloudTrail / Flow Logs / DNS + S3, EKS, Runtime, Malware, RDS, Lambda · auto-enable · EventBridge"],
+      ["**Inspector**", "CVEs in EC2 (SSM / agentless), ECR images, Lambda · network reachability · SBOM"],
+      ["**Macie / Detective**", "Macie = PII in S3 · Detective = investigate behavior graph, root cause"],
+      ["**Security Hub**", "Aggregated findings + standards (FSBP, CIS, PCI, NIST) on Config · central configuration · automation rules · custom actions"],
+      ["**WAF / Shield**", "WAF L7 on CloudFront (us-east-1), ALB, API GW, AppSync, Cognito – not NLB · rate-based, Bot Control, ATP · Shield Advanced SRT, cost protection"],
+      ["**Firewall Manager / Network Firewall**", "FMS org-wide WAF / Shield / SG / NFW / DNS FW + auto-remediation (needs Config) · NFW domain lists, Suricata, route tables, TGW appliance mode"],
+      ["**Config / Audit Manager**", "Rules, proactive, SSM remediation, org conformance packs, aggregator read-only, advanced query · Audit Manager evidence → framework reports, no fixing"],
+      ["**Artifact / Trusted Advisor**", "Artifact = AWS reports + BAA · TA core vs Business+ (all checks, API, EventBridge us-east-1), service limits, org view"],
+      ["**VPC security**", "SG stateful allow · NACL stateless allow / deny, ephemeral · gateway endpoint S3 / DDB free · interface endpoint ENI + SG + private DNS · endpoint policy restricts · PrivateLink NLB, overlapping CIDRs"]
+    ]},
+    { h: "Keywords: identity, org, data", table: [
+      ["The question says", "Answer"],
+      ["Cross-account access denied", "Trust / resource policy AND identity policy"],
+      ["Developers create roles safely", "Permission boundary + condition"],
+      ["Third-party assumes role", "ExternalId"],
+      ["SSO to 50 accounts", "Identity Center permission sets"],
+      ["Access follows tags", "ABAC"],
+      ["Shared outside org / unused roles", "Access Analyzer"],
+      ["Over-permissive policy in CI", "Custom policy checks"],
+      ["On-prem needs AWS creds", "IAM Roles Anywhere"],
+      ["No one disables CloudTrail", "SCP deny"],
+      ["Only approved Regions", "SCP aws:RequestedRegion"],
+      ["Resources never accessed outside org", "RCP aws:PrincipalOrgID"],
+      ["SCP no effect on admin", "Management account exempt"],
+      ["IAM allows Decrypt but denied", "Key policy"],
+      ["Share encrypted snapshot", "Customer managed key + policy"],
+      ["Decrypt in DR Region", "Multi-Region key"],
+      ["Key only via S3", "kms:ViaService"],
+      ["Unencrypted RDS → encrypted", "Snapshot → encrypted copy → restore"],
+      ["Deny HTTP to bucket", "aws:SecureTransport"],
+      ["Rotate DB password", "Secrets Manager"],
+      ["ECS can't read secret", "Execution role + kms:Decrypt"],
+      ["Rotation Lambda timeout", "Network to DB + Secrets Manager"]
+    ]},
+    { h: "Keywords: detect, network, compliance", table: [
+      ["The question says", "Answer"],
+      ["Crypto-mining / odd API calls", "GuardDuty"],
+      ["CVEs in images / EC2 / Lambda", "Inspector"],
+      ["PII in S3", "Macie"],
+      ["All findings + score", "Security Hub"],
+      ["Root cause / blast radius", "Detective"],
+      ["All accounts incl. new", "Delegated admin + auto-enable"],
+      ["Compromised instance", "Snapshot + isolate first"],
+      ["Leaked creds in use", "Deactivate / TokenIssueTime deny"],
+      ["SQLi / XSS / rate", "WAF"],
+      ["DDoS + SRT + cost", "Shield Advanced"],
+      ["Baseline WAF / SG org-wide", "Firewall Manager"],
+      ["Egress to approved domains", "Network Firewall"],
+      ["Malicious DNS lookups", "DNS Firewall"],
+      ["Deny attacker CIDR", "NACL"],
+      ["ACCEPT in, REJECT out", "NACL ephemeral"],
+      ["S3 private free / from on-prem", "Gateway / interface endpoint"],
+      ["Fargate ECR private fails", "S3 gateway endpoint"],
+      ["Copy to personal buckets", "Endpoint policy"],
+      ["SaaS overlapping CIDRs", "PrivateLink"],
+      ["PCI rules 80 accounts", "Org conformance pack"],
+      ["Security Hub no data", "Config not recording"],
+      ["Auditor evidence", "Audit Manager"],
+      ["AWS SOC report / BAA", "Artifact"],
+      ["TA events never fire", "us-east-1"]
+    ]},
+    { h: "Numbers to remember", items: [
+      "Domain **17%** · KMS direct **4 KB** · delete **7–30 d** · rotation **90–2560 d** (default 365)",
+      "Secrets **64 KB** · rotation ≥ **4 h** · Parameter Store **4 KB / 8 KB** · SCP **5,120** chars, **5** per target",
+      "NACL ephemeral **1024–65535** · SG ~**60** rules · Shield Advanced ~**$3k** / month · WAF rate windows **1/2/5/10 min** · CloudFront WAF / ACM and TA events **us-east-1**"
+    ]},
+    { h: "Classic wrong answers", items: [
+      "SCP grants ✗ · SCP limits management account ✗ · boundary grants ✗ · IAM alone for cross-account KMS ✗ · share AWS managed key ✗",
+      "Parameter Store rotation ✗ · task role for ECS secrets ✗ · Inspector for threats ✗ · Macie for EC2 ✗ · Detective remediates ✗ · terminate first ✗",
+      "WAF on NLB ✗ · CloudFront ACL outside us-east-1 ✗ · SG deny ✗ · gateway endpoint from on-prem ✗ · SourceIp via endpoint ✗ · endpoint policy grants ✗ · PrivateLink on ALB ✗",
+      "Aggregator remediates ✗ · Audit Manager = compliant ✗ · Artifact collects evidence ✗ · Config blocks API calls ✗"
+    ]}
+  ]
+  };
+  const list = window.CHEATSHEETS;
+  const i = list.findIndex(c => c.domain === "d6");
+  if (i < 0) list.push(sheet); else list.splice(i, 0, sheet);
+})();
