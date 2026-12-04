@@ -14,7 +14,7 @@ window.DOMAINS = [
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
   { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting","DevOps Guru","Domain 5 Extras"] },
-  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls","KMS and Encryption","Secrets Manager vs Parameter Store","Security Services","WAF, Shield and Firewalls"] }
+  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls","KMS and Encryption","Secrets Manager vs Parameter Store","Security Services","WAF, Shield and Firewalls","Compliance and Auditing"] }
 ];
 
 window.QUESTIONS = [
@@ -23676,8 +23676,377 @@ window.QUESTIONS = [
     ],
     answer: [0],
     tip: "Deny an IP range at subnet = NACL."
+  },
+  // ───────────────────────────── Domain 6: Compliance and Auditing ─────────────────────────────
+  {
+    id: "cmp-01", domain: "d6", topic: "Compliance and Auditing",
+    q: "A company must deploy a standard set of AWS Config rules aligned to PCI DSS, with remediation actions, to all 80 accounts in its organization, including accounts created later. What is the MOST operationally efficient approach?",
+    options: [
+      { t: "Deploy an organization conformance pack (based on the AWS sample 'Operational Best Practices for PCI DSS' template) from the management or delegated administrator account.",
+        why: "Correct. Organization conformance packs apply to all member accounts, including new ones." },
+      { t: "Create the rules manually in each account.",
+        why: "High effort and misses new accounts." },
+      { t: "Use a Config aggregator to push rules to accounts.",
+        why: "Aggregators are read-only." },
+      { t: "Use Trusted Advisor.",
+        why: "Not configurable compliance rules." }
+    ],
+    answer: [0],
+    tip: "Rules + remediation to all accounts = organization conformance pack."
+  },
+  {
+    id: "cmp-02", domain: "d6", topic: "Compliance and Auditing",
+    q: "A compliance team needs a single view of AWS Config rule compliance and resource inventory across all accounts and Regions in the organization. What should be configured?",
+    options: [
+      { t: "An AWS Config organization aggregator in the audit / security account.",
+        why: "Correct. Aggregates compliance and configuration data across accounts and Regions." },
+      { t: "One CloudWatch dashboard per account.",
+        why: "No Config compliance aggregation." },
+      { t: "A Config rule in the management account only.",
+        why: "Evaluates only that account." },
+      { t: "AWS Artifact.",
+        why: "AWS compliance reports, not your resources." }
+    ],
+    answer: [0],
+    tip: "Org-wide Config compliance view = organization aggregator."
+  },
+  {
+    id: "cmp-03", domain: "d6", topic: "Compliance and Auditing",
+    q: "An engineer expects an AWS Config aggregator to automatically remediate non-compliant resources in member accounts. What is correct?",
+    options: [
+      { t: "Aggregators are read-only; remediation must be configured on rules or conformance packs in each account (for example via organization conformance packs).",
+        why: "Correct." },
+      { t: "Aggregators remediate automatically once enabled.",
+        why: "They don't remediate." },
+      { t: "Aggregators deploy rules to member accounts.",
+        why: "They don't deploy." },
+      { t: "Aggregators require Audit Manager to remediate.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Aggregator = read-only."
+  },
+  {
+    id: "cmp-04", domain: "d6", topic: "Compliance and Auditing",
+    q: "Security wants an SQL-style query listing all unencrypted EBS volumes across every account in the organization. What should be used?",
+    options: [
+      { t: "AWS Config advanced query run against the organization aggregator.",
+        why: "Correct." },
+      { t: "CloudTrail Lake.",
+        why: "API activity, not current configuration state." },
+      { t: "Athena on VPC Flow Logs.",
+        why: "Network data." },
+      { t: "Trusted Advisor.",
+        why: "Fixed checks, not custom queries." }
+    ],
+    answer: [0],
+    tip: "SQL inventory across accounts = Config advanced query."
+  },
+  {
+    id: "cmp-05", domain: "d6", topic: "Compliance and Auditing",
+    q: "A Config rule detects S3 buckets that allow public read access. The company wants these fixed automatically. What should be configured?",
+    options: [
+      { t: "Automatic remediation on the rule using an SSM Automation document such as AWSConfigRemediation-ConfigureS3BucketPublicAccessBlock, with an AutomationAssumeRole and retries.",
+        why: "Correct." },
+      { t: "An aggregator.",
+        why: "Read-only." },
+      { t: "Audit Manager.",
+        why: "Collects evidence only." },
+      { t: "Trusted Advisor refresh.",
+        why: "Doesn't remediate." }
+    ],
+    answer: [0],
+    tip: "Config auto-fix = SSM remediation."
+  },
+  {
+    id: "cmp-06", domain: "d6", topic: "Compliance and Auditing",
+    q: "AWS Config costs are high because some resource types change many times per hour. The compliance team only needs daily evidence for those types. What can reduce cost? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Use daily (periodic) recording for those resource types instead of continuous recording.",
+        why: "Correct." },
+      { t: "Exclude resource types that aren't required from recording.",
+        why: "Correct." },
+      { t: "Delete the delivery channel bucket.",
+        why: "Breaks history delivery." },
+      { t: "Disable all Config rules.",
+        why: "Loses compliance." },
+      { t: "Move Config to the management account only.",
+        why: "Loses member coverage." }
+    ],
+    answer: [0, 1],
+    tip: "Config cost = daily recording + exclude types."
+  },
+  {
+    id: "cmp-07", domain: "d6", topic: "Compliance and Auditing",
+    q: "Auditors ask who modified a security group last week and what its rules were before and after the change. Which services provide this? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "AWS CloudTrail for the identity and API call that made the change.",
+        why: "Correct." },
+      { t: "AWS Config configuration history / timeline for the before and after state.",
+        why: "Correct." },
+      { t: "Trusted Advisor.",
+        why: "Best-practice checks." },
+      { t: "AWS Artifact.",
+        why: "AWS's compliance reports." },
+      { t: "Amazon Macie.",
+        why: "S3 data." }
+    ],
+    answer: [0, 1],
+    tip: "Who = CloudTrail · what state = Config history."
+  },
+  {
+    id: "cmp-08", domain: "d6", topic: "Compliance and Auditing",
+    q: "A company enabled Security Hub with the CIS AWS Foundations Benchmark in a new account, but most controls show 'No data'. What is the cause?",
+    options: [
+      { t: "AWS Config isn't enabled or recording; Security Hub controls are implemented as service-linked Config rules.",
+        why: "Correct." },
+      { t: "Security Hub requires GuardDuty for CIS.",
+        why: "Not required." },
+      { t: "CIS isn't supported in that Region.",
+        why: "Not the usual cause." },
+      { t: "Audit Manager must be enabled first.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Security Hub no data = Config not recording."
+  },
+  {
+    id: "cmp-09", domain: "d6", topic: "Compliance and Auditing",
+    q: "Which statement BEST describes the relationship between AWS Config conformance packs and Security Hub standards?",
+    options: [
+      { t: "Conformance packs deploy any chosen Config rules with remediation (including sample framework packs), while Security Hub standards provide curated security controls with a security score and aggregate findings; Security Hub controls themselves run on Config.",
+        why: "Correct." },
+      { t: "They're identical features with different names.",
+        why: "Different purposes." },
+      { t: "Security Hub replaces AWS Config entirely.",
+        why: "It depends on Config." },
+      { t: "Conformance packs only work in the management account.",
+        why: "Organization packs deploy to members." }
+    ],
+    answer: [0],
+    tip: "Conformance packs = rules + remediation · Security Hub = curated standards + score."
+  },
+  {
+    id: "cmp-10", domain: "d6", topic: "Compliance and Auditing",
+    q: "A central security team wants Security Hub and specific standards and controls enabled consistently in all accounts and Regions of the organization, with different settings for the sandbox OU. What should be used?",
+    options: [
+      { t: "Security Hub central configuration from the delegated administrator, with configuration policies associated to OUs / accounts.",
+        why: "Correct." },
+      { t: "Enable Security Hub manually per account.",
+        why: "Inconsistent and high effort." },
+      { t: "A Config aggregator.",
+        why: "Read-only view, doesn't configure Security Hub." },
+      { t: "AWS Artifact.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Org-wide Security Hub settings = central configuration policies."
+  },
+  {
+    id: "cmp-11", domain: "d6", topic: "Compliance and Auditing",
+    q: "One Security Hub control doesn't apply to the company's architecture and the risk has been formally accepted. How should it be handled?",
+    options: [
+      { t: "Disable the control (with a documented reason) or use an automation rule to suppress its findings.",
+        why: "Correct." },
+      { t: "Disable Security Hub.",
+        why: "Loses all controls." },
+      { t: "Delete AWS Config.",
+        why: "Breaks all controls." },
+      { t: "Ignore it forever in reports.",
+        why: "Keeps noise and lowers the score." }
+    ],
+    answer: [0],
+    tip: "Accepted risk = disable control / automation rule."
+  },
+  {
+    id: "cmp-12", domain: "d6", topic: "Compliance and Auditing",
+    q: "External auditors require evidence for SOC 2 controls across AWS accounts, collected continuously, reviewed by control owners and delivered as a report, with minimal manual screenshot work. What should be used?",
+    options: [
+      { t: "AWS Audit Manager with an assessment based on the SOC 2 framework, generating an assessment report to S3.",
+        why: "Correct." },
+      { t: "AWS Artifact.",
+        why: "Provides AWS's reports, not your evidence." },
+      { t: "AWS Config aggregator only.",
+        why: "No framework mapping or reports." },
+      { t: "Trusted Advisor.",
+        why: "Best-practice checks." }
+    ],
+    answer: [0],
+    tip: "Evidence mapped to frameworks = Audit Manager."
+  },
+  {
+    id: "cmp-13", domain: "d6", topic: "Compliance and Auditing",
+    q: "Which evidence sources can AWS Audit Manager collect automatically or accept? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "AWS Config rule evaluations and Security Hub control findings.",
+        why: "Correct." },
+      { t: "CloudTrail user activity, AWS API configuration snapshots and manually uploaded evidence such as policy documents.",
+        why: "Correct." },
+      { t: "Raw packet captures from Traffic Mirroring.",
+        why: "Not an evidence source." },
+      { t: "Third-party bank statements automatically.",
+        why: "No." },
+      { t: "Trusted Advisor cost reports as the only source.",
+        why: "Not the main sources." }
+    ],
+    answer: [0, 1],
+    tip: "Audit Manager evidence = Config, Security Hub, CloudTrail, API snapshots, manual."
+  },
+  {
+    id: "cmp-14", domain: "d6", topic: "Compliance and Auditing",
+    q: "After running an Audit Manager assessment, a manager says the account is now 'PCI compliant'. What is correct?",
+    options: [
+      { t: "Audit Manager only collects and organizes evidence; it doesn't make an environment compliant or remediate failed controls.",
+        why: "Correct." },
+      { t: "Audit Manager certifies compliance.",
+        why: "No." },
+      { t: "Audit Manager automatically fixes non-compliant controls.",
+        why: "No remediation." },
+      { t: "Audit Manager replaces the external auditor.",
+        why: "No." }
+    ],
+    answer: [0],
+    tip: "Audit Manager = evidence, not compliance."
+  },
+  {
+    id: "cmp-15", domain: "d6", topic: "Compliance and Auditing",
+    q: "An auditor asks for AWS's own SOC 2 Type II report and PCI DSS attestation of compliance for the AWS infrastructure. Where can the team get them?",
+    options: [
+      { t: "AWS Artifact (reports).",
+        why: "Correct." },
+      { t: "AWS Audit Manager.",
+        why: "Your evidence, not AWS's reports." },
+      { t: "Security Hub.",
+        why: "Your posture." },
+      { t: "Trusted Advisor.",
+        why: "Best-practice checks." }
+    ],
+    answer: [0],
+    tip: "AWS's compliance reports = Artifact."
+  },
+  {
+    id: "cmp-16", domain: "d6", topic: "Compliance and Auditing",
+    q: "A healthcare company must accept the AWS Business Associate Addendum (BAA) for all accounts in its organization before storing PHI. Where is this done?",
+    options: [
+      { t: "AWS Artifact agreements (at the organization level from the management account).",
+        why: "Correct." },
+      { t: "AWS Audit Manager.",
+        why: "Evidence collection." },
+      { t: "AWS Config.",
+        why: "Configuration compliance." },
+      { t: "IAM Identity Center.",
+        why: "Access management." }
+    ],
+    answer: [0],
+    tip: "Accept BAA = Artifact agreements."
+  },
+  {
+    id: "cmp-17", domain: "d6", topic: "Compliance and Auditing",
+    q: "A company on the Developer support plan wants access to all Trusted Advisor checks, the Trusted Advisor API, and EventBridge events when check statuses change. What is required?",
+    options: [
+      { t: "Upgrade to Business Support (or Enterprise On-Ramp / Enterprise).",
+        why: "Correct. Basic / Developer get core checks only." },
+      { t: "Enable AWS Config.",
+        why: "Not the requirement." },
+      { t: "Enable Security Hub.",
+        why: "Unrelated." },
+      { t: "Nothing - all checks are free on every plan.",
+        why: "Only core checks." }
+    ],
+    answer: [0],
+    tip: "Full Trusted Advisor + API + events = Business support+."
+  },
+  {
+    id: "cmp-18", domain: "d6", topic: "Compliance and Auditing",
+    q: "An EventBridge rule in eu-west-1 is meant to notify the team when Trusted Advisor checks change to WARN or ERROR, but it never fires. The account has Business Support. What is the fix?",
+    options: [
+      { t: "Create the rule in us-east-1, where Trusted Advisor events are delivered.",
+        why: "Correct." },
+      { t: "Enable Trusted Advisor in eu-west-1.",
+        why: "Not a Regional service setting." },
+      { t: "Use a custom event bus.",
+        why: "Events go to the default bus in us-east-1." },
+      { t: "Downgrade to Developer support.",
+        why: "Removes events." }
+    ],
+    answer: [0],
+    tip: "Trusted Advisor events = us-east-1."
+  },
+  {
+    id: "cmp-19", domain: "d6", topic: "Compliance and Auditing",
+    q: "Leadership wants Trusted Advisor results for all accounts in the organization in one report. What should be used?",
+    options: [
+      { t: "Trusted Advisor organizational view, enabled from the management account with trusted access, generating aggregated reports.",
+        why: "Correct." },
+      { t: "Log in to each account and export manually.",
+        why: "High effort." },
+      { t: "A Config aggregator.",
+        why: "Config, not Trusted Advisor." },
+      { t: "AWS Artifact.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Org-wide Trusted Advisor = organizational view."
+  },
+  {
+    id: "cmp-20", domain: "d6", topic: "Compliance and Auditing",
+    q: "An operations team wants an early warning before the account reaches its VPC and Elastic IP quotas, so launches don't fail during a migration. Which options help? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Trusted Advisor service limits checks.",
+        why: "Correct." },
+      { t: "CloudWatch alarms on Service Quotas usage metrics, with quota increase requests ahead of time.",
+        why: "Correct." },
+      { t: "AWS Artifact reports.",
+        why: "Unrelated." },
+      { t: "Audit Manager assessments.",
+        why: "Evidence collection." },
+      { t: "Macie discovery jobs.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "Approaching limits = Trusted Advisor limits + Service Quotas alarms."
+  },
+  {
+    id: "cmp-21", domain: "d6", topic: "Compliance and Auditing",
+    q: "Which combination provides continuous compliance detection, a security posture score, automated fixes and audit-ready evidence across an organization? ",
+    options: [
+      { t: "AWS Config in all accounts with organization conformance packs and SSM remediation, Security Hub standards with a delegated administrator, a Config aggregator for the central view, and Audit Manager assessments for evidence.",
+        why: "Correct." },
+      { t: "Trusted Advisor alone.",
+        why: "Limited checks, no evidence mapping." },
+      { t: "AWS Artifact alone.",
+        why: "AWS reports only." },
+      { t: "CloudTrail alone.",
+        why: "Activity logs only." }
+    ],
+    answer: [0],
+    tip: "Compliance stack = Config + packs + Security Hub + aggregator + Audit Manager."
+  },
+  {
+    id: "cmp-22", domain: "d6", topic: "Compliance and Auditing",
+    q: "Which statements are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "AWS Config rules are detective by default; some rules support proactive evaluation of configurations before provisioning.",
+        why: "Correct." },
+      { t: "Security Hub findings can be routed through EventBridge for notification and remediation.",
+        why: "Correct." },
+      { t: "Config rules block API calls that would create non-compliant resources.",
+        why: "Use SCPs / Hooks to prevent." },
+      { t: "Trusted Advisor's full set of checks is available on the Basic support plan.",
+        why: "Core checks only." },
+      { t: "AWS Artifact collects evidence from your accounts.",
+        why: "Artifact provides AWS's reports and agreements." }
+    ],
+    answer: [0, 1],
+    tip: "Config detective (+ proactive) · Security Hub -> EventBridge."
   }
 ];
+
 
 
 

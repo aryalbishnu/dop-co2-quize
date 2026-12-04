@@ -4350,6 +4350,58 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d6", topic: "Compliance and Auditing",
+  sections: [
+    { h: "Which one", table: [
+      ["Need", "Answer"],
+      ["Resource configured correctly + history", "**AWS Config rules / timeline**"],
+      ["Rules + remediation to all accounts", "**Organization conformance pack**"],
+      ["Org-wide compliance view", "**Config aggregator** (read-only) / Security Hub"],
+      ["Security score vs CIS / FSBP / PCI / NIST", "**Security Hub**"],
+      ["Audit evidence mapped to frameworks", "**Audit Manager**"],
+      ["AWS's SOC / PCI reports, BAA", "**AWS Artifact**"],
+      ["Best practices, cost, limits", "**Trusted Advisor**"],
+      ["Who changed it", "**CloudTrail**"]
+    ]},
+    { h: "AWS Config and Security Hub", items: [
+      "Recorder **continuous or daily**, exclude types · managed / **Lambda / Guard** rules · change / periodic · **proactive evaluation**",
+      "**SSM remediation** (auto / manual, retries, AssumeRole) · **conformance packs** (sample PCI / HIPAA / NIST / CIS) + **org packs** · delegated admin / Control Tower",
+      "**Aggregator = read-only** · **advanced queries (SQL)** · timeline / compliance history · EventBridge compliance change",
+      "**Security Hub**: FSBP, CIS, PCI DSS, NIST + score · controls = **Config rules** (Config must record) · consolidated findings · **central configuration** · aggregation Region · automation rules · disable control with reason"
+    ]},
+    { h: "Audit Manager, Artifact, Trusted Advisor", items: [
+      "**Audit Manager**: continuous evidence (Config, Security Hub, CloudTrail, API snapshots, **manual**) → frameworks (PCI, HIPAA, SOC 2, GDPR, NIST, ISO) · assessments, delegation, **reports to S3**, evidence finder · **doesn't fix / certify**",
+      "**Artifact**: **AWS's** reports (SOC, PCI AOC, ISO) + **agreements (BAA)**",
+      "**Trusted Advisor**: cost, performance, security, fault tolerance, **service limits**, ops · **core checks** on Basic / Developer · **full + API + EventBridge** on **Business+** · Priority on Enterprise",
+      "Events in **us-east-1** · **organizational view** from management account · Service Quotas alarms for limits"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["PCI rules in 80 accounts incl. new", "Org conformance pack"],
+      ["Single compliance view", "Org aggregator"],
+      ["Aggregator remediates?", "No - read-only"],
+      ["SQL unencrypted volumes all accounts", "Advanced query"],
+      ["Auto-fix public buckets", "Config SSM remediation"],
+      ["Config cost high", "Daily recording + exclude"],
+      ["Who changed SG + before / after", "CloudTrail + Config history"],
+      ["Security Hub no data", "Config not recording"],
+      ["Packs vs standards", "Rules+remediation vs curated score"],
+      ["Consistent Security Hub org-wide", "Central configuration"],
+      ["Accepted-risk control", "Disable / automation rule"],
+      ["SOC 2 evidence + report", "Audit Manager"],
+      ["Audit Manager sources", "Config, SH, CloudTrail, API, manual"],
+      ["Audit Manager = compliant?", "No - evidence only"],
+      ["AWS SOC 2 report", "Artifact"],
+      ["Accept BAA", "Artifact agreements"],
+      ["All TA checks + events", "Business support+"],
+      ["TA rule never fires", "us-east-1"],
+      ["TA all accounts", "Organizational view"],
+      ["Near VPC / EIP quota", "TA limits + Service Quotas alarms"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [
