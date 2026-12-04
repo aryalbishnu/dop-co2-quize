@@ -4402,6 +4402,65 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d6", topic: "VPC Security",
+  sections: [
+    { h: "Which one", table: [
+      ["Need", "Answer"],
+      ["Tier-to-tier allow", "**Security group** referencing SG"],
+      ["Deny an IP / CIDR", "**NACL deny** (SGs can't deny)"],
+      ["Private S3 / DynamoDB, free", "**Gateway endpoint**"],
+      ["Private SSM / Secrets / KMS / ECR / Logs", "**Interface endpoint**"],
+      ["Only our buckets via endpoint", "**Endpoint policy**"],
+      ["Bucket only from our VPC", "**aws:SourceVpce / aws:SourceVpc**"],
+      ["One service to many VPCs, overlapping CIDRs", "**PrivateLink** (NLB / GWLB)"],
+      ["Which component blocks the path", "**Reachability Analyzer**"]
+    ]},
+    { h: "Security groups and NACLs", items: [
+      "**SG**: ENI level, **stateful**, **allow only**, all rules together · reference SGs (same-Region peering) · prefix lists · new SG = no inbound, all outbound",
+      "**NACL**: subnet level, **stateless**, **allow + deny**, **numbered, first match** · outbound **ephemeral 1024-65535** · **custom NACL denies all**, default allows all",
+      "Not evaluated by NACLs: Amazon DNS, metadata 169.254.169.254, Time Sync",
+      "Troubleshoot: route → NACL both ways → SG → OS → DNS / policies · **Flow Logs ACCEPT in + REJECT out = NACL** · Reachability / Network Access Analyzer"
+    ]},
+    { h: "Endpoints and policies", items: [
+      "**Gateway**: S3 / DynamoDB, **free**, route table, same VPC only - **not on-prem / peering / TGW**, no SG",
+      "**Interface**: ENI per AZ + **SG (443)** + **private DNS** (VPC DNS support + hostnames) · paid · reachable from on-prem / TGW · hub VPC + private hosted zones to share",
+      "ECR = `ecr.api` + `ecr.dkr` + **S3 gateway** + logs · Session Manager = **ssm + ssmmessages + ec2messages** · private API = `execute-api` + resource policy",
+      "**Endpoint policy restricts, never grants** (IAM ∩ endpoint ∩ resource) · anti-exfiltration = allow org buckets / `aws:ResourceOrgID`",
+      "Bucket deny unless `aws:SourceVpce` / `aws:SourceVpc` (+ break-glass) · **`aws:SourceIp` doesn't work via endpoints** → `aws:VpcSourceIp`"
+    ]},
+    { h: "PrivateLink", items: [
+      "Provider: **NLB or GWLB** → endpoint service · **allowed principals** · **acceptance required** · private DNS (TXT verify) · Proxy Protocol v2 for client IP",
+      "Consumer: interface endpoint · **one-way**, **overlapping CIDRs OK**, no routes / peering",
+      "vs peering (two-way, no overlap, non-transitive) · TGW (transitive hub) · **VPC Lattice** (app-layer, auth policies) · GWLB (inline appliances)"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["Block attacker CIDR", "NACL deny, low rule number"],
+      ["ACCEPT in, REJECT out", "NACL ephemeral 1024-65535"],
+      ["Custom NACL broke everything", "Custom NACL denies all"],
+      ["DB only from app servers", "SG source = app SG"],
+      ["S3 private, cheapest", "Gateway endpoint"],
+      ["S3 from on-prem over DX", "S3 interface endpoint"],
+      ["Fargate ECR pull fails", "S3 gateway endpoint missing"],
+      ["Session Manager no NAT", "ssm + ssmmessages + ec2messages"],
+      ["Interface endpoint ignored", "Private DNS off"],
+      ["Stop copy to personal buckets", "Endpoint policy / ResourceOrgID"],
+      ["Bucket only via VPC", "Deny unless aws:SourceVpce"],
+      ["SourceIp VPC CIDR denied", "Use SourceVpc / VpcSourceIp"],
+      ["Endpoint policy allows but denied", "IAM must allow too"],
+      ["SaaS, overlapping CIDRs", "PrivateLink"],
+      ["Endpoint service on ALB", "Needs NLB (ALB as target)"],
+      ["Approve consumers", "Allowed principals + acceptance"],
+      ["ALB only from CloudFront", "Origin-facing prefix list + header"],
+      ["No open SSH org-wide", "Firewall Manager SG policy"],
+      ["Find blocking component", "Reachability Analyzer"],
+      ["Endpoints for 40 VPCs", "Hub VPC + private hosted zones"],
+      ["Private API Gateway", "execute-api endpoint + SourceVpce"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [

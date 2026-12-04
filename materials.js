@@ -78,5 +78,6 @@ window.MATERIALS = [
   { domain: "d6", topics: ["Secrets Manager vs Parameter Store"], title: "Week 7 notes - Secrets Manager rotation vs Parameter Store SecureString (traps, lab, check yourself)", file: "pdfs/Week7_Secrets_vs_Parameters.pdf" },
   { domain: "d6", topics: ["Security Services"], title: "Week 7 notes - GuardDuty, Inspector, Macie, Security Hub, Detective (traps, lab, check yourself)", file: "pdfs/Week7_Security_Services.pdf" },
   { domain: "d6", topics: ["WAF, Shield and Firewalls"], title: "Week 7 notes - AWS WAF, Shield, Firewall Manager, Network Firewall (traps, lab, check yourself)", file: "pdfs/Week7_WAF_Shield_Firewalls.pdf" },
-  { domain: "d6", topics: ["Compliance and Auditing"], title: "Week 7 notes - AWS Config + Security Hub compliance, Audit Manager, Trusted Advisor (traps, lab, check yourself)", file: "pdfs/Week7_Compliance_Auditing.pdf" }
+  { domain: "d6", topics: ["Compliance and Auditing"], title: "Week 7 notes - AWS Config + Security Hub compliance, Audit Manager, Trusted Advisor (traps, lab, check yourself)", file: "pdfs/Week7_Compliance_Auditing.pdf" },
+  { domain: "d6", topics: ["VPC Security"], title: "Week 7 notes - VPC security: security groups, NACLs, VPC endpoints and policies, PrivateLink (traps, lab, check yourself)", file: "pdfs/Week7_VPC_Security.pdf" }
 ];

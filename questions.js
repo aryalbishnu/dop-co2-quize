@@ -14,7 +14,7 @@ window.DOMAINS = [
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
   { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting","DevOps Guru","Domain 5 Extras"] },
-  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls","KMS and Encryption","Secrets Manager vs Parameter Store","Security Services","WAF, Shield and Firewalls","Compliance and Auditing"] }
+  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls","KMS and Encryption","Secrets Manager vs Parameter Store","Security Services","WAF, Shield and Firewalls","Compliance and Auditing","VPC Security"] }
 ];
 
 window.QUESTIONS = [
@@ -24044,8 +24044,377 @@ window.QUESTIONS = [
     ],
     answer: [0, 1],
     tip: "Config detective (+ proactive) · Security Hub -> EventBridge."
+  },
+  // ───────────────────────────── Domain 6: VPC Security ─────────────────────────────
+  {
+    id: "vps-01", domain: "d6", topic: "VPC Security",
+    q: "A web application in a public subnet is being attacked from the CIDR range 203.0.113.0/24. The security team must block this range immediately for all instances in the subnet. What should they do?",
+    options: [
+      { t: "Add a deny rule for 203.0.113.0/24 to the subnet's network ACL with a rule number lower than the allow rules.",
+        why: "Correct. NACLs support deny rules and are evaluated in order, lowest first." },
+      { t: "Add a deny rule to the instances' security group.",
+        why: "Security groups support allow rules only." },
+      { t: "Remove the 0.0.0.0/0 route from the route table.",
+        why: "Breaks all internet access, not just the attacker." },
+      { t: "Create a gateway VPC endpoint.",
+        why: "Unrelated to inbound blocking." }
+    ],
+    answer: [0],
+    tip: "Deny an IP range = NACL (SGs can't deny)."
+  },
+  {
+    id: "vps-02", domain: "d6", topic: "VPC Security",
+    q: "An engineer created a custom network ACL allowing inbound TCP 443 from 0.0.0.0/0 and associated it with a web subnet. The security group allows inbound 443. Clients now time out. VPC Flow Logs show inbound ACCEPT and outbound REJECT. What is the fix?",
+    options: [
+      { t: "Add an outbound NACL rule allowing TCP ephemeral ports 1024-65535 to 0.0.0.0/0.",
+        why: "Correct. NACLs are stateless, so return traffic needs an explicit rule." },
+      { t: "Add an outbound rule to the security group for ports 1024-65535.",
+        why: "SGs are stateful; return traffic is already allowed." },
+      { t: "Enable DNS hostnames on the VPC.",
+        why: "Unrelated." },
+      { t: "Attach an internet gateway.",
+        why: "Inbound ACCEPT shows traffic already arrives." }
+    ],
+    answer: [0],
+    tip: "ACCEPT in + REJECT out = NACL ephemeral ports."
+  },
+  {
+    id: "vps-03", domain: "d6", topic: "VPC Security",
+    q: "Which statements about security groups and network ACLs are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Security groups are stateful and support only allow rules.",
+        why: "Correct." },
+      { t: "Network ACL rules are evaluated in order by rule number, and the first match applies.",
+        why: "Correct." },
+      { t: "A newly created custom network ACL allows all traffic by default.",
+        why: "A custom NACL denies all traffic until you add rules; the default NACL allows all." },
+      { t: "Security group rules are evaluated in priority order.",
+        why: "All SG rules are evaluated together." },
+      { t: "A subnet can be associated with multiple network ACLs at the same time.",
+        why: "One NACL per subnet." }
+    ],
+    answer: [0, 1],
+    tip: "SG stateful allow-only · NACL ordered, first match · custom NACL denies all."
+  },
+  {
+    id: "vps-04", domain: "d6", topic: "VPC Security",
+    q: "A three-tier application has web servers behind an ALB, app servers and an RDS database. Instances scale in and out frequently. The database must accept connections on 3306 only from app servers. What is the BEST way to configure this?",
+    options: [
+      { t: "Allow inbound 3306 on the database security group with the app tier's security group as the source.",
+        why: "Correct. SG referencing follows instances as they scale, with no IP management." },
+      { t: "Allow inbound 3306 from the app subnet CIDR in a NACL only.",
+        why: "Coarse; allows anything in the subnet." },
+      { t: "Allow inbound 3306 from 0.0.0.0/0 and rely on database passwords.",
+        why: "Insecure." },
+      { t: "Update the database SG with each app instance's IP using a Lambda function.",
+        why: "Unnecessary complexity." }
+    ],
+    answer: [0],
+    tip: "Tier-to-tier = SG references SG."
+  },
+  {
+    id: "vps-05", domain: "d6", topic: "VPC Security",
+    q: "EC2 instances in private subnets with no NAT gateway must read and write objects in Amazon S3 buckets in the same Region. The company wants the lowest cost. What should be configured?",
+    options: [
+      { t: "An S3 gateway VPC endpoint associated with the private subnets' route tables.",
+        why: "Correct. Gateway endpoints for S3 and DynamoDB are free." },
+      { t: "An S3 interface endpoint in each AZ.",
+        why: "Works but costs per hour and per GB." },
+      { t: "A NAT gateway.",
+        why: "Costs more and sends traffic through the public endpoint." },
+      { t: "VPC peering with S3.",
+        why: "Not possible." }
+    ],
+    answer: [0],
+    tip: "Private S3 / DynamoDB, cheapest = gateway endpoint."
+  },
+  {
+    id: "vps-06", domain: "d6", topic: "VPC Security",
+    q: "Servers in an on-premises data center connect to AWS over Direct Connect. They must access Amazon S3 privately without traversing the internet. A gateway endpoint already exists in the VPC but on-premises traffic can't use it. What should be done?",
+    options: [
+      { t: "Create an S3 interface endpoint in the VPC and have on-premises clients use it (endpoint-specific DNS names or Route 53 Resolver inbound endpoint).",
+        why: "Correct. Interface endpoints are reachable over VPN / Direct Connect; gateway endpoints aren't." },
+      { t: "Add the on-premises CIDR to the gateway endpoint policy.",
+        why: "Gateway endpoints can't be reached from on-premises." },
+      { t: "Add a route in the on-premises router to the gateway endpoint prefix list.",
+        why: "Not supported." },
+      { t: "Use VPC peering.",
+        why: "Unrelated to on-premises access." }
+    ],
+    answer: [0],
+    tip: "S3 from on-prem / peered / TGW = interface endpoint."
+  },
+  {
+    id: "vps-07", domain: "d6", topic: "VPC Security",
+    q: "Amazon ECS tasks on Fargate run in private subnets with no internet access. Interface endpoints exist for ecr.api and ecr.dkr, but image pulls still fail. What is MOST likely missing?",
+    options: [
+      { t: "An S3 gateway endpoint, because ECR stores image layers in Amazon S3.",
+        why: "Correct. Also add a logs endpoint for awslogs." },
+      { t: "An interface endpoint for EC2.",
+        why: "Not required for pulls." },
+      { t: "An internet gateway.",
+        why: "The goal is no internet access." },
+      { t: "A NACL deny rule.",
+        why: "Would block more traffic." }
+    ],
+    answer: [0],
+    tip: "Private ECR = ecr.api + ecr.dkr + S3 gateway (+ logs)."
+  },
+  {
+    id: "vps-08", domain: "d6", topic: "VPC Security",
+    q: "A company wants to manage EC2 instances in private subnets with Session Manager. The subnets have no NAT gateway or internet gateway. Which interface VPC endpoints are required? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "com.amazonaws.<region>.ssm and com.amazonaws.<region>.ssmmessages",
+        why: "Correct." },
+      { t: "com.amazonaws.<region>.ec2messages",
+        why: "Correct. The three SSM endpoints are required together." },
+      { t: "com.amazonaws.<region>.codecommit",
+        why: "Not needed." },
+      { t: "com.amazonaws.<region>.sns",
+        why: "Not needed." },
+      { t: "com.amazonaws.<region>.cloudformation",
+        why: "Not needed." }
+    ],
+    answer: [0, 1],
+    tip: "Session Manager private = ssm + ssmmessages + ec2messages."
+  },
+  {
+    id: "vps-09", domain: "d6", topic: "VPC Security",
+    q: "A Secrets Manager interface endpoint was created in a VPC, but Lambda functions in the VPC still try to reach the public Secrets Manager endpoint and time out. The endpoint security group allows 443 from the Lambda security group. What is the MOST likely cause?",
+    options: [
+      { t: "Private DNS isn't enabled on the endpoint (or the VPC's DNS support / DNS hostnames attributes are disabled).",
+        why: "Correct. With private DNS, the default hostname resolves to the endpoint's private IPs." },
+      { t: "Secrets Manager doesn't support interface endpoints.",
+        why: "It does." },
+      { t: "A gateway endpoint is required for Secrets Manager.",
+        why: "Gateway endpoints are only for S3 and DynamoDB." },
+      { t: "The Lambda function needs a public IP.",
+        why: "Lambda in a VPC doesn't get public IPs." }
+    ],
+    answer: [0],
+    tip: "Interface endpoint ignored = private DNS / VPC DNS attributes."
+  },
+  {
+    id: "vps-10", domain: "d6", topic: "VPC Security",
+    q: "Security requires that users in a VPC can't copy data from corporate S3 buckets to personal S3 buckets through the VPC's S3 gateway endpoint. What should be implemented?",
+    options: [
+      { t: "An endpoint policy on the S3 gateway endpoint that allows access only to the corporate buckets (or uses aws:ResourceOrgID for the organization).",
+        why: "Correct. Endpoint policies restrict what passes through the endpoint." },
+      { t: "A security group on the gateway endpoint.",
+        why: "Gateway endpoints don't support SGs." },
+      { t: "A NACL blocking the S3 prefix list.",
+        why: "Blocks all S3 access." },
+      { t: "Enable S3 Block Public Access.",
+        why: "Doesn't stop writes to other accounts' buckets." }
+    ],
+    answer: [0],
+    tip: "Anti-exfiltration via endpoint = endpoint policy (ResourceOrgID)."
+  },
+  {
+    id: "vps-11", domain: "d6", topic: "VPC Security",
+    q: "An S3 bucket containing sensitive data must be accessible only from a specific VPC through its VPC endpoint. What should be configured on the bucket?",
+    options: [
+      { t: "A bucket policy that denies all S3 actions unless aws:SourceVpce equals the endpoint ID, with an exception for a break-glass admin role.",
+        why: "Correct." },
+      { t: "A bucket policy allowing only aws:SourceIp of the VPC CIDR.",
+        why: "aws:SourceIp doesn't match traffic through VPC endpoints." },
+      { t: "An ACL granting the VPC access.",
+        why: "ACLs can't reference VPCs." },
+      { t: "Enable default encryption.",
+        why: "Doesn't restrict network origin." }
+    ],
+    answer: [0],
+    tip: "Bucket only via VPC = aws:SourceVpce / aws:SourceVpc deny."
+  },
+  {
+    id: "vps-12", domain: "d6", topic: "VPC Security",
+    q: "A bucket policy allows access only when aws:SourceIp matches 10.0.0.0/16, the VPC CIDR. EC2 instances accessing the bucket through an S3 gateway endpoint receive AccessDenied. Why?",
+    options: [
+      { t: "aws:SourceIp evaluates public IPs only; through VPC endpoints use aws:SourceVpc, aws:SourceVpce or aws:VpcSourceIp.",
+        why: "Correct." },
+      { t: "The gateway endpoint needs a security group.",
+        why: "Not supported." },
+      { t: "The instances need public IPs.",
+        why: "Doesn't apply." },
+      { t: "S3 doesn't support bucket policies with conditions.",
+        why: "It does." }
+    ],
+    answer: [0],
+    tip: "aws:SourceIp ≠ endpoint traffic."
+  },
+  {
+    id: "vps-13", domain: "d6", topic: "VPC Security",
+    q: "An administrator added a restrictive VPC endpoint policy that allows s3:GetObject on a bucket. A role whose IAM policy doesn't grant any S3 permissions still can't read the bucket. What explains this?",
+    options: [
+      { t: "Endpoint policies only restrict access; they never grant it. The IAM (or resource) policy must also allow the action.",
+        why: "Correct." },
+      { t: "Endpoint policies override IAM policies.",
+        why: "They intersect, not override." },
+      { t: "The endpoint policy must use Principal = the role ARN to grant access.",
+        why: "Still doesn't grant." },
+      { t: "Gateway endpoints don't support policies.",
+        why: "They do." }
+    ],
+    answer: [0],
+    tip: "Effective = IAM ∩ endpoint ∩ resource policy."
+  },
+  {
+    id: "vps-14", domain: "d6", topic: "VPC Security",
+    q: "A SaaS provider must expose a single TCP service to hundreds of customer VPCs in different accounts. Many customers use CIDR ranges that overlap with the provider's VPC. Customers must not be able to reach other provider resources, and the provider must not reach into customer VPCs. What should the provider use?",
+    options: [
+      { t: "AWS PrivateLink: put the service behind a Network Load Balancer, create a VPC endpoint service, allowlist customer accounts; customers create interface endpoints.",
+        why: "Correct. One-way, supports overlapping CIDRs, scales to many consumers." },
+      { t: "VPC peering with each customer.",
+        why: "Overlapping CIDRs aren't allowed and access is two-way." },
+      { t: "A Transit Gateway shared to all customers.",
+        why: "Network-level connectivity; overlapping CIDRs are a problem." },
+      { t: "A public ALB with security groups.",
+        why: "Not private." }
+    ],
+    answer: [0],
+    tip: "One service, many consumers, overlapping CIDRs = PrivateLink."
+  },
+  {
+    id: "vps-15", domain: "d6", topic: "VPC Security",
+    q: "A team tries to create a VPC endpoint service directly in front of an Application Load Balancer and finds it isn't supported. What should they do?",
+    options: [
+      { t: "Use a Network Load Balancer for the endpoint service, optionally with the ALB registered as an ALB-type target of the NLB.",
+        why: "Correct. Endpoint services require an NLB (or GWLB)." },
+      { t: "Use a Classic Load Balancer.",
+        why: "Not supported." },
+      { t: "Use VPC peering instead.",
+        why: "Changes the design and can't handle overlapping CIDRs." },
+      { t: "Attach the ALB to a gateway endpoint.",
+        why: "Not possible." }
+    ],
+    answer: [0],
+    tip: "PrivateLink provider = NLB or GWLB."
+  },
+  {
+    id: "vps-16", domain: "d6", topic: "VPC Security",
+    q: "A PrivateLink provider wants to review and approve each consumer before traffic flows, and limit which AWS accounts may request connections. Which settings should be used? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Enable 'acceptance required' on the VPC endpoint service.",
+        why: "Correct." },
+      { t: "Add allowed principals (account IDs or role ARNs) to the endpoint service permissions.",
+        why: "Correct." },
+      { t: "Add consumer CIDRs to the NLB security group only.",
+        why: "Doesn't control who can create endpoints." },
+      { t: "Create VPC peering with each consumer.",
+        why: "Unrelated." },
+      { t: "Use an S3 gateway endpoint policy.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "Endpoint service control = allowed principals + acceptance required."
+  },
+  {
+    id: "vps-17", domain: "d6", topic: "VPC Security",
+    q: "An ALB serves as the origin for a CloudFront distribution. The company wants the ALB to accept traffic only from CloudFront. What should be configured? ",
+    options: [
+      { t: "Allow inbound on the ALB security group only from the AWS-managed prefix list com.amazonaws.global.cloudfront.origin-facing, and verify a secret custom header with AWS WAF.",
+        why: "Correct." },
+      { t: "Hard-code CloudFront IP ranges in a NACL.",
+        why: "Ranges change and NACL limits are small." },
+      { t: "Place the ALB in a private subnet without CloudFront access.",
+        why: "CloudFront couldn't reach it (unless using VPC origins)." },
+      { t: "Use aws:SourceVpce in a bucket policy.",
+        why: "Unrelated to ALBs." }
+    ],
+    answer: [0],
+    tip: "ALB only from CloudFront = origin-facing prefix list + custom header."
+  },
+  {
+    id: "vps-18", domain: "d6", topic: "VPC Security",
+    q: "A company must ensure that no security group in any of its 150 accounts allows SSH from 0.0.0.0/0, including accounts created later, and that violations are fixed automatically. What is the MOST operationally efficient solution?",
+    options: [
+      { t: "AWS Firewall Manager security group audit policy with auto-remediation, scoped to the organization.",
+        why: "Correct." },
+      { t: "Manually review security groups each week.",
+        why: "Not automated." },
+      { t: "A NACL in each VPC denying port 22.",
+        why: "Doesn't fix SGs and must be managed per VPC." },
+      { t: "Trusted Advisor checks.",
+        why: "Detects only; doesn't enforce org-wide." }
+    ],
+    answer: [0],
+    tip: "Org-wide SG enforcement = Firewall Manager."
+  },
+  {
+    id: "vps-19", domain: "d6", topic: "VPC Security",
+    q: "An engineer can't connect from an EC2 instance to an RDS instance in another subnet and wants AWS to identify exactly which component (route table, NACL or security group) is blocking the path. What should they use?",
+    options: [
+      { t: "VPC Reachability Analyzer.",
+        why: "Correct. It analyzes the path and names the blocking component." },
+      { t: "AWS Trusted Advisor.",
+        why: "Doesn't analyze paths." },
+      { t: "Amazon Inspector agent scan.",
+        why: "Software vulnerabilities." },
+      { t: "AWS Artifact.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Which component blocks the path = Reachability Analyzer."
+  },
+  {
+    id: "vps-20", domain: "d6", topic: "VPC Security",
+    q: "A company has 40 VPCs connected through a Transit Gateway. Instead of creating interface endpoints for 10 AWS services in every VPC, it wants to reduce cost and management. What is a recommended design?",
+    options: [
+      { t: "Create the interface endpoints once in a shared services VPC with private DNS disabled, create Route 53 private hosted zones for the service names pointing at the endpoints, and associate the zones with the spoke VPCs.",
+        why: "Correct. A centralized hub-and-spoke interface endpoint pattern." },
+      { t: "Share gateway endpoints through the Transit Gateway.",
+        why: "Gateway endpoints can't be used across a TGW." },
+      { t: "Use NAT gateways in every VPC.",
+        why: "Traffic goes to public endpoints and costs more." },
+      { t: "Peer every VPC with every other VPC.",
+        why: "Unmanageable and doesn't share endpoints." }
+    ],
+    answer: [0],
+    tip: "Shared interface endpoints = hub VPC + PHZs associated to spokes."
+  },
+  {
+    id: "vps-21", domain: "d6", topic: "VPC Security",
+    q: "A private API Gateway REST API must be callable only from a specific VPC. What is required? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "An interface VPC endpoint for execute-api in the VPC.",
+        why: "Correct." },
+      { t: "An API resource policy that allows invocation only when aws:SourceVpce (or aws:SourceVpc) matches.",
+        why: "Correct." },
+      { t: "A gateway endpoint for API Gateway.",
+        why: "Gateway endpoints are only for S3 and DynamoDB." },
+      { t: "A public custom domain name.",
+        why: "Not for private APIs." },
+      { t: "VPC peering with API Gateway.",
+        why: "Not possible." }
+    ],
+    answer: [0, 1],
+    tip: "Private API = execute-api endpoint + resource policy SourceVpce."
+  },
+  {
+    id: "vps-22", domain: "d6", topic: "VPC Security",
+    q: "Which statements about VPC endpoints are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Gateway endpoints are free, support only S3 and DynamoDB, and work through route table entries.",
+        why: "Correct." },
+      { t: "Interface endpoints create ENIs in your subnets, and security groups attached to them control access.",
+        why: "Correct." },
+      { t: "Gateway endpoints can be used from peered VPCs and over Transit Gateway.",
+        why: "Only within the same VPC." },
+      { t: "Endpoint policies can grant permissions that IAM policies don't.",
+        why: "They only restrict." },
+      { t: "PrivateLink requires non-overlapping CIDR ranges between provider and consumer.",
+        why: "Overlapping CIDRs are fine." }
+    ],
+    answer: [0, 1],
+    tip: "Gateway = free route, S3/DDB · interface = ENI + SG."
   }
 ];
+
 
 
 
