@@ -14,7 +14,7 @@ window.DOMAINS = [
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
   { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting","DevOps Guru","Domain 5 Extras"] },
-  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls","KMS and Encryption","Secrets Manager vs Parameter Store","Security Services","WAF, Shield and Firewalls","Compliance and Auditing","VPC Security"] }
+  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls","KMS and Encryption","Secrets Manager vs Parameter Store","Security Services","WAF, Shield and Firewalls","Compliance and Auditing","VPC Security","Domain 6 Extras"] }
 ];
 
 window.QUESTIONS = [
@@ -24412,8 +24412,259 @@ window.QUESTIONS = [
     ],
     answer: [0, 1],
     tip: "Gateway = free route, S3/DDB · interface = ENI + SG."
+  },
+  // ───────────────────────────── Domain 6: Domain 6 Extras ─────────────────────────────
+  {
+    id: "d6x-01", domain: "d6", topic: "Domain 6 Extras",
+    q: "A company uses a certificate from a third-party CA, imported into ACM and attached to an Application Load Balancer. Last year the certificate expired unnoticed and caused an outage. What should the company do to get warned before expiry with the LEAST effort?",
+    options: [
+      { t: "Create an EventBridge rule for the ACM 'ACM Certificate Approaching Expiration' event (or a CloudWatch alarm on DaysToExpiry) that notifies an SNS topic.",
+        why: "Correct. ACM doesn't renew imported certificates, but it emits daily expiry events and the DaysToExpiry metric." },
+      { t: "Rely on ACM managed renewal.",
+        why: "Managed renewal doesn't apply to imported certificates." },
+      { t: "Enable AWS Shield Advanced.",
+        why: "Unrelated." },
+      { t: "Write a cron job on an EC2 instance that checks the certificate with OpenSSL.",
+        why: "Works but needs much more effort." }
+    ],
+    answer: [0],
+    tip: "Imported cert = no auto-renew → expiry event / DaysToExpiry alarm."
+  },
+  {
+    id: "d6x-02", domain: "d6", topic: "Domain 6 Extras",
+    q: "ACM managed renewal keeps failing for a public certificate, and the team must click approval emails every year. How should they make renewal fully automatic?",
+    options: [
+      { t: "Request a new certificate with DNS validation and keep the validation CNAME record in DNS.",
+        why: "Correct. DNS-validated certificates renew automatically while the CNAME exists." },
+      { t: "Import the certificate into ACM.",
+        why: "Imported certificates never auto-renew." },
+      { t: "Move the certificate to us-east-1.",
+        why: "Region doesn't affect validation." },
+      { t: "Increase the certificate validity period.",
+        why: "Not configurable for public ACM certificates." }
+    ],
+    answer: [0],
+    tip: "Auto-renewal = DNS validation + keep CNAME."
+  },
+  {
+    id: "d6x-03", domain: "d6", topic: "Domain 6 Extras",
+    q: "An engineer requested an ACM certificate in eu-west-1 for an application, but it doesn't appear when configuring a CloudFront distribution. What is the reason?",
+    options: [
+      { t: "CloudFront can only use ACM certificates from the us-east-1 Region.",
+        why: "Correct. Request (or import) the certificate in us-east-1." },
+      { t: "CloudFront doesn't support ACM certificates.",
+        why: "It does." },
+      { t: "The certificate must be email validated.",
+        why: "Validation method doesn't matter." },
+      { t: "The certificate must be exported first.",
+        why: "Not required for integrated services." }
+    ],
+    answer: [0],
+    tip: "CloudFront cert = us-east-1."
+  },
+  {
+    id: "d6x-04", domain: "d6", topic: "Domain 6 Extras",
+    q: "A CloudFormation stack that creates an AWS::CertificateManager::Certificate with ValidationMethod DNS stays in CREATE_IN_PROGRESS for hours. The domain is hosted in Route 53 in the same account. What is the MOST likely fix?",
+    options: [
+      { t: "Add DomainValidationOptions with the HostedZoneId so CloudFormation creates the validation CNAME automatically.",
+        why: "Correct. Without it, the stack waits until someone creates the record." },
+      { t: "Change ValidationMethod to EMAIL.",
+        why: "Still needs manual approval." },
+      { t: "Add a DependsOn to the load balancer.",
+        why: "Doesn't create the validation record." },
+      { t: "Increase the stack timeout.",
+        why: "The certificate will never validate without the record." }
+    ],
+    answer: [0],
+    tip: "Cert stack hangs = add HostedZoneId."
+  },
+  {
+    id: "d6x-05", domain: "d6", topic: "Domain 6 Extras",
+    q: "An organization with 25 accounts needs private certificates for internal services using mutual TLS. It wants central control and the lowest cost. What should it do?",
+    options: [
+      { t: "Create one AWS Private CA in a central security account, share it with the other accounts using AWS RAM, and have each account request private certificates through ACM.",
+        why: "Correct. Private CA is billed per CA, so share one; ACM handles managed renewal of private certificates." },
+      { t: "Create an AWS Private CA in every account.",
+        why: "Multiplies cost and management." },
+      { t: "Use public ACM certificates for internal names.",
+        why: "Public certs need publicly resolvable domains and don't fit mTLS client certs." },
+      { t: "Use self-signed certificates on each instance.",
+        why: "No central control or rotation." }
+    ],
+    answer: [0],
+    tip: "Private certs org-wide = one Private CA shared via RAM."
+  },
+  {
+    id: "d6x-06", domain: "d6", topic: "Domain 6 Extras",
+    q: "A mobile app lets users sign in with email or Google. After signing in, each user must upload photos directly to Amazon S3, only into their own prefix, without long-term credentials in the app. Which combination meets this? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "An Amazon Cognito user pool for sign-in, federated with Google.",
+        why: "Correct. Handles authentication and issues JWTs." },
+      { t: "An Amazon Cognito identity pool whose authenticated role allows s3:PutObject on bucket/${cognito-identity.amazonaws.com:sub}/*.",
+        why: "Correct. Exchanges tokens for temporary, per-user scoped AWS credentials." },
+      { t: "An IAM user per app user with access keys stored in the app.",
+        why: "Long-term keys; doesn't scale." },
+      { t: "IAM Identity Center permission sets for app users.",
+        why: "Identity Center is for the workforce, not customers." },
+      { t: "An S3 bucket policy allowing public writes.",
+        why: "Insecure." }
+    ],
+    answer: [0, 1],
+    tip: "User pool = login · identity pool = AWS credentials."
+  },
+  {
+    id: "d6x-07", domain: "d6", topic: "Domain 6 Extras",
+    q: "A REST API in Amazon API Gateway must be callable only by users signed in to the company's Cognito user pool. The team doesn't want to write authorization code. What should they configure?",
+    options: [
+      { t: "A Cognito user pool authorizer on the API methods; clients send the ID or access token in the Authorization header.",
+        why: "Correct." },
+      { t: "An API key and usage plan.",
+        why: "API keys identify clients for throttling; they aren't user authentication." },
+      { t: "A resource policy allowing aws:SourceVpce.",
+        why: "Network restriction, not user auth." },
+      { t: "AWS WAF rate-based rule.",
+        why: "Doesn't authenticate users." }
+    ],
+    answer: [0],
+    tip: "Signed-in users only on REST API = user pool authorizer."
+  },
+  {
+    id: "d6x-08", domain: "d6", topic: "Domain 6 Extras",
+    q: "A legacy web application behind an Application Load Balancer has no login functionality. The company must require users to authenticate through its corporate OIDC identity provider before reaching the app, without changing application code. What should be done?",
+    options: [
+      { t: "Add an authenticate-oidc (or authenticate-cognito) action to the ALB listener rule before forwarding to the target group.",
+        why: "Correct." },
+      { t: "Place an identity pool in front of the ALB.",
+        why: "Identity pools issue AWS credentials, not app login." },
+      { t: "Enable IAM authorization on the ALB.",
+        why: "ALBs don't do SigV4 auth." },
+      { t: "Use a NACL to allow corporate IPs only.",
+        why: "Not user authentication." }
+    ],
+    answer: [0],
+    tip: "Login at the ALB, no code = authenticate-oidc / authenticate-cognito."
+  },
+  {
+    id: "d6x-09", domain: "d6", topic: "Domain 6 Extras",
+    q: "After enforcing IMDSv2 (HttpTokens=required) on EC2 instances that run Docker containers, applications in the containers can no longer obtain IAM role credentials, while processes on the host work. What should be changed?",
+    options: [
+      { t: "Increase the instance metadata HttpPutResponseHopLimit to 2.",
+        why: "Correct. The container network adds a hop, so the token response is dropped at hop limit 1." },
+      { t: "Revert to IMDSv1.",
+        why: "Removes the security benefit." },
+      { t: "Attach access keys to the containers.",
+        why: "Long-term credentials." },
+      { t: "Disable the instance metadata service.",
+        why: "Removes credentials entirely." }
+    ],
+    answer: [0],
+    tip: "Containers + IMDSv2 = hop limit 2."
+  },
+  {
+    id: "d6x-10", domain: "d6", topic: "Domain 6 Extras",
+    q: "A security team must ensure every EC2 instance launched in any account of the organization requires IMDSv2, and must first find workloads still using IMDSv1. Which actions should it take? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Use the CloudWatch MetadataNoToken metric and the AWS Config ec2-imdsv2-check rule to find instances still using IMDSv1.",
+        why: "Correct." },
+      { t: "Attach an SCP that denies ec2:RunInstances unless ec2:MetadataHttpTokens equals required (plus set the account-level IMDS defaults).",
+        why: "Correct." },
+      { t: "Enable GuardDuty Malware Protection.",
+        why: "Doesn't enforce IMDSv2." },
+      { t: "Add a NACL rule blocking 169.254.169.254.",
+        why: "NACLs don't evaluate metadata traffic, and blocking it would break credentials anyway." },
+      { t: "Use Trusted Advisor to enforce IMDSv2.",
+        why: "Can't enforce settings." }
+    ],
+    answer: [0, 1],
+    tip: "IMDSv2 rollout = MetadataNoToken / Config → SCP ec2:MetadataHttpTokens."
+  },
+  {
+    id: "d6x-11", domain: "d6", topic: "Domain 6 Extras",
+    q: "Policy requires that no IAM user access key is older than 90 days. Some legacy integrations still use IAM users. What is the MOST operationally efficient way to enforce this?",
+    options: [
+      { t: "Deploy the AWS Config managed rule access-keys-rotated (maxAccessKeyAge=90) with an automatic remediation that deactivates old keys and notifies the owner.",
+        why: "Correct. The rule detects; remediation deactivates first (delete later)." },
+      { t: "Download the credential report every quarter and review it manually.",
+        why: "Manual and slow." },
+      { t: "Use an SCP to block keys older than 90 days.",
+        why: "SCPs can't evaluate key age." },
+      { t: "Delete all IAM users immediately.",
+        why: "Breaks integrations without planning." }
+    ],
+    answer: [0],
+    tip: "Old keys = access-keys-rotated + deactivate remediation."
+  },
+  {
+    id: "d6x-12", domain: "d6", topic: "Domain 6 Extras",
+    q: "A GitHub Actions workflow deploys to AWS using an IAM user's access keys stored as repository secrets. What is the MOST secure improvement?",
+    options: [
+      { t: "Configure GitHub as an OIDC identity provider in IAM and let the workflow assume a role whose trust policy restricts the repository and branch, giving short-lived credentials.",
+        why: "Correct. Removes long-term keys entirely." },
+      { t: "Rotate the access keys every 30 days.",
+        why: "Better than nothing, but still long-term keys." },
+      { t: "Store the keys in Parameter Store.",
+        why: "Still long-term keys." },
+      { t: "Grant the IAM user AdministratorAccess so deployments never fail.",
+        why: "Violates least privilege." }
+    ],
+    answer: [0],
+    tip: "CI/CD credentials = OIDC federation, not keys."
+  },
+  {
+    id: "d6x-13", domain: "d6", topic: "Domain 6 Extras",
+    q: "A financial regulator requires that encryption keys be stored in dedicated, single-tenant FIPS 140-3 Level 3 HSMs under the company's exclusive control. The company still wants to use native S3 and EBS encryption integrations. What should it use?",
+    options: [
+      { t: "An AWS CloudHSM cluster configured as an AWS KMS custom key store.",
+        why: "Correct. KMS integrations with key material in your dedicated HSMs." },
+      { t: "AWS managed KMS keys.",
+        why: "Not single-tenant and not under exclusive control." },
+      { t: "Secrets Manager.",
+        why: "Stores secrets, not HSM keys." },
+      { t: "KMS customer managed keys with automatic rotation.",
+        why: "Still multi-tenant KMS HSMs." }
+    ],
+    answer: [0],
+    tip: "Dedicated HSM + KMS integrations = CloudHSM custom key store."
+  },
+  {
+    id: "d6x-14", domain: "d6", topic: "Domain 6 Extras",
+    q: "A company's policy states that key material must never be stored inside AWS, but data in S3 must still be encrypted with KMS. What should be used?",
+    options: [
+      { t: "AWS KMS external key store (XKS) backed by the company's own HSM outside AWS.",
+        why: "Correct." },
+      { t: "AWS CloudHSM.",
+        why: "CloudHSM is still inside AWS." },
+      { t: "KMS keys with imported key material.",
+        why: "The imported material is stored in AWS." },
+      { t: "SSE-S3.",
+        why: "AWS-managed keys." }
+    ],
+    answer: [0],
+    tip: "Keys never in AWS = XKS."
+  },
+  {
+    id: "d6x-15", domain: "d6", topic: "Domain 6 Extras",
+    q: "Which statements about AWS directory options are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "AWS Managed Microsoft AD supports trust relationships with on-premises Active Directory and integrates with FSx for Windows File Server and RDS for SQL Server.",
+        why: "Correct." },
+      { t: "AD Connector proxies authentication to on-premises AD without storing directory data in AWS, and needs network connectivity to on-premises.",
+        why: "Correct." },
+      { t: "Simple AD supports trusts with on-premises AD.",
+        why: "Simple AD doesn't support trusts." },
+      { t: "AD Connector keeps working if the on-premises domain controllers are unreachable.",
+        why: "No caching; logins fail." },
+      { t: "IAM Identity Center can use several identity sources at the same time.",
+        why: "One identity source at a time." }
+    ],
+    answer: [0, 1],
+    tip: "Managed AD = trusts · AD Connector = proxy · Simple AD = no trusts."
   }
 ];
+
 
 
 

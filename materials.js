@@ -80,5 +80,6 @@ window.MATERIALS = [
   { domain: "d6", topics: ["WAF, Shield and Firewalls"], title: "Week 7 notes - AWS WAF, Shield, Firewall Manager, Network Firewall (traps, lab, check yourself)", file: "pdfs/Week7_WAF_Shield_Firewalls.pdf" },
   { domain: "d6", topics: ["Compliance and Auditing"], title: "Week 7 notes - AWS Config + Security Hub compliance, Audit Manager, Trusted Advisor (traps, lab, check yourself)", file: "pdfs/Week7_Compliance_Auditing.pdf" },
   { domain: "d6", topics: ["VPC Security"], title: "Week 7 notes - VPC security: security groups, NACLs, VPC endpoints and policies, PrivateLink (traps, lab, check yourself)", file: "pdfs/Week7_VPC_Security.pdf" },
-  { domain: "d6", topics: [], title: "Domain 6 master cheat sheet and keyword list (Security and Compliance)", file: "pdfs/Domain6_Master_Cheat_Sheet.pdf" }
+  { domain: "d6", topics: [], title: "Domain 6 master cheat sheet and keyword list (Security and Compliance, incl. extras)", file: "pdfs/Domain6_Master_Cheat_Sheet.pdf" },
+  { domain: "d6", topics: ["Domain 6 Extras"], title: "Week 7 notes - Domain 6 extras: ACM, Cognito, IMDSv2 and access keys, CloudHSM, Directory Service (traps, lab, check yourself)", file: "pdfs/Week7_Domain6_Extras.pdf" }
 ];

@@ -4461,6 +4461,48 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d6", topic: "Domain 6 Extras",
+  sections: [
+    { h: "ACM and Private CA", items: [
+      "Public certs free + **managed renewal** (starts 60 d before) · **DNS validation = auto-renew** while CNAME stays · email = human each renewal",
+      "**Imported certs never renew** → EventBridge **ACM Certificate Approaching Expiration** (from 45 d) / **DaysToExpiry** alarm / Config `acm-certificate-expiration-check`",
+      "**CloudFront / edge API = us-east-1** · regional ALB / API = same Region · not on EC2 directly · standard public certs: no key export",
+      "CFN cert hangs → add **HostedZoneId** in DomainValidationOptions · wildcard = one level, add apex SAN",
+      "**Private CA**: internal TLS, **mTLS**, IoT, Roles Anywhere · paid per CA → **share via RAM** · short-lived mode"
+    ]},
+    { h: "Cognito", items: [
+      "**User pool** = login + **JWT**, MFA, SAML / OIDC / social, Lambda triggers, threat protection",
+      "**Identity pool** = **temporary AWS credentials** via IAM roles, guest role, role mapping, `${cognito-identity.amazonaws.com:sub}` per-user policies",
+      "API GW REST **user pool authorizer** · HTTP API JWT authorizer · ALB **authenticate-cognito / oidc** · customers → Cognito, staff → Identity Center"
+    ]},
+    { h: "IMDSv2, access keys, HSM, directories", items: [
+      "IMDSv2 `HttpTokens=required`, **hop limit 2 for containers** · account default · **SCP `ec2:MetadataHttpTokens`** · detect **MetadataNoToken** / `ec2-imdsv2-check`",
+      "Keys: best = **roles / OIDC federation / Roles Anywhere** · else `access-keys-rotated` + remediation (**deactivate first**) · credential report · exposed → deactivate + CloudTrail",
+      "**CloudHSM** single-tenant FIPS 140-3 L3, you own keys, SSL offload, Oracle TDE · **KMS custom key store** · never in AWS → **XKS**",
+      "**Managed Microsoft AD** (trusts, FSx / RDS / WorkSpaces) · **AD Connector** (proxy, needs VPN / DX) · **Simple AD** (no trusts) · Identity Center = one source"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["Imported cert expired", "Expiry event / DaysToExpiry alarm"],
+      ["Renewal needs email clicks", "DNS validation"],
+      ["CloudFront can't see cert", "us-east-1"],
+      ["Cert stack hangs", "HostedZoneId"],
+      ["Private certs 25 accounts", "One Private CA via RAM"],
+      ["App users upload to own S3 prefix", "User pool + identity pool"],
+      ["Signed-in users only on REST API", "User pool authorizer"],
+      ["Login at ALB, no code", "authenticate-oidc / cognito"],
+      ["Containers fail after IMDSv2", "Hop limit 2"],
+      ["IMDSv2 org-wide", "SCP ec2:MetadataHttpTokens"],
+      ["Keys older than 90 days", "access-keys-rotated + remediation"],
+      ["CI/CD with stored keys", "OIDC federation role"],
+      ["Dedicated HSM + S3 / EBS", "CloudHSM custom key store"],
+      ["Keys never in AWS", "XKS"],
+      ["AD trust with on-prem", "Managed Microsoft AD"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [
@@ -5015,7 +5057,8 @@ window.CHEATSHEETS.push({
       ["**Firewall Manager / Network Firewall**", "FMS org-wide WAF / Shield / SG / NFW / DNS FW + auto-remediation (needs Config) · NFW domain lists, Suricata, route tables, TGW appliance mode"],
       ["**Config / Audit Manager**", "Rules, proactive, SSM remediation, org conformance packs, aggregator read-only, advanced query · Audit Manager evidence → framework reports, no fixing"],
       ["**Artifact / Trusted Advisor**", "Artifact = AWS reports + BAA · TA core vs Business+ (all checks, API, EventBridge us-east-1), service limits, org view"],
-      ["**VPC security**", "SG stateful allow · NACL stateless allow / deny, ephemeral · gateway endpoint S3 / DDB free · interface endpoint ENI + SG + private DNS · endpoint policy restricts · PrivateLink NLB, overlapping CIDRs"]
+      ["**VPC security**", "SG stateful allow · NACL stateless allow / deny, ephemeral · gateway endpoint S3 / DDB free · interface endpoint ENI + SG + private DNS · endpoint policy restricts · PrivateLink NLB, overlapping CIDRs"],
+      ["**Extras**", "ACM DNS validation auto-renew, imported certs never renew (expiry event / DaysToExpiry), CloudFront us-east-1 · Private CA via RAM · Cognito user pool = login, identity pool = AWS creds · IMDSv2 hop limit 2, SCP ec2:MetadataHttpTokens · keys → OIDC / roles, access-keys-rotated · CloudHSM custom key store, XKS · Managed AD / AD Connector / Simple AD"]
     ]},
     { h: "Keywords: identity, org, data", table: [
       ["The question says", "Answer"],
@@ -5068,6 +5111,20 @@ window.CHEATSHEETS.push({
       ["AWS SOC report / BAA", "Artifact"],
       ["TA events never fire", "us-east-1"]
     ]},
+    { h: "Keywords: extras", table: [
+      ["The question says", "Answer"],
+      ["Imported cert expired", "Expiry event / DaysToExpiry"],
+      ["Renewal email clicks", "DNS validation"],
+      ["CloudFront can't see cert", "us-east-1"],
+      ["Private certs many accounts", "Private CA via RAM"],
+      ["App users upload own prefix", "User pool + identity pool"],
+      ["Login at ALB, no code", "authenticate-oidc / cognito"],
+      ["Containers fail after IMDSv2", "Hop limit 2"],
+      ["IMDSv2 org-wide", "SCP ec2:MetadataHttpTokens"],
+      ["CI/CD stored keys", "OIDC federation"],
+      ["Dedicated HSM + KMS", "CloudHSM custom key store"],
+      ["Keys never in AWS", "XKS"]
+    ]},
     { h: "Numbers to remember", items: [
       "Domain **17%** · KMS direct **4 KB** · delete **7–30 d** · rotation **90–2560 d** (default 365)",
       "Secrets **64 KB** · rotation ≥ **4 h** · Parameter Store **4 KB / 8 KB** · SCP **5,120** chars, **5** per target",
@@ -5077,7 +5134,8 @@ window.CHEATSHEETS.push({
       "SCP grants ✗ · SCP limits management account ✗ · boundary grants ✗ · IAM alone for cross-account KMS ✗ · share AWS managed key ✗",
       "Parameter Store rotation ✗ · task role for ECS secrets ✗ · Inspector for threats ✗ · Macie for EC2 ✗ · Detective remediates ✗ · terminate first ✗",
       "WAF on NLB ✗ · CloudFront ACL outside us-east-1 ✗ · SG deny ✗ · gateway endpoint from on-prem ✗ · SourceIp via endpoint ✗ · endpoint policy grants ✗ · PrivateLink on ALB ✗",
-      "Aggregator remediates ✗ · Audit Manager = compliant ✗ · Artifact collects evidence ✗ · Config blocks API calls ✗"
+      "Aggregator remediates ✗ · Audit Manager = compliant ✗ · Artifact collects evidence ✗ · Config blocks API calls ✗",
+      "Imported cert auto-renews ✗ · identity pool for login ✗ · CloudFront cert in app Region ✗ · rotating keys beats roles ✗ · CloudHSM for keys outside AWS ✗"
     ]}
   ]
   };
