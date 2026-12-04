@@ -76,5 +76,6 @@ window.MATERIALS = [
   { domain: "d6", topics: ["SCPs, RCPs and Controls"], title: "Week 7 notes - SCPs, RCPs, declarative policies, preventive vs detective controls (traps, lab, check yourself)", file: "pdfs/Week7_SCPs_RCPs_Controls.pdf" },
   { domain: "d6", topics: ["KMS and Encryption"], title: "Week 7 notes - AWS KMS and encryption at rest / in transit (traps, lab, check yourself)", file: "pdfs/Week7_KMS.pdf" },
   { domain: "d6", topics: ["Secrets Manager vs Parameter Store"], title: "Week 7 notes - Secrets Manager rotation vs Parameter Store SecureString (traps, lab, check yourself)", file: "pdfs/Week7_Secrets_vs_Parameters.pdf" },
-  { domain: "d6", topics: ["Security Services"], title: "Week 7 notes - GuardDuty, Inspector, Macie, Security Hub, Detective (traps, lab, check yourself)", file: "pdfs/Week7_Security_Services.pdf" }
+  { domain: "d6", topics: ["Security Services"], title: "Week 7 notes - GuardDuty, Inspector, Macie, Security Hub, Detective (traps, lab, check yourself)", file: "pdfs/Week7_Security_Services.pdf" },
+  { domain: "d6", topics: ["WAF, Shield and Firewalls"], title: "Week 7 notes - AWS WAF, Shield, Firewall Manager, Network Firewall (traps, lab, check yourself)", file: "pdfs/Week7_WAF_Shield_Firewalls.pdf" }
 ];

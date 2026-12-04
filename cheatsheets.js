@@ -4292,6 +4292,64 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d6", topic: "WAF, Shield and Firewalls",
+  sections: [
+    { h: "Which one", table: [
+      ["Need", "Answer"],
+      ["SQLi / XSS / bots / rate / geo at HTTP", "**AWS WAF**"],
+      ["Basic L3/L4 DDoS, free", "**Shield Standard**"],
+      ["SRT, cost protection, auto L7 DDoS", "**Shield Advanced**"],
+      ["Enforce protections org-wide incl. new", "**Firewall Manager**"],
+      ["VPC inspection, domain egress, IDS/IPS", "**Network Firewall**"],
+      ["Block malicious DNS lookups", "**DNS Firewall**"],
+      ["Deny an IP at subnet / allow at instance", "**NACL** / **security group**"]
+    ]},
+    { h: "AWS WAF", items: [
+      "Attach to **CloudFront (us-east-1), ALB, API Gateway REST, AppSync, Cognito, App Runner, Verified Access** - **not NLB / EC2**",
+      "Managed: **Core**, **SQLi**, **Known bad inputs**, **IP reputation**, Anonymous IP, paid **Bot Control, ATP, ACFP** · custom: IP sets, **geo match**, regex, size, SQLi / XSS, labels",
+      "**Rate-based** (1/2/5/10 min, aggregate by IP or **forwarded IP**) · actions **Allow / Block / Count / CAPTCHA / Challenge** · priority + default action · WCUs",
+      "Logs → CloudWatch / S3 / Firehose named **`aws-waf-logs-*`** · sampled requests · **Count first, then Block** · CloudFront geo restriction = whole distribution"
+    ]},
+    { h: "Shield and Firewall Manager", items: [
+      "**Standard** free L3/L4 · **Advanced** $3k/month/org: EIP, ELB, CloudFront, Route 53, Global Accelerator, **SRT 24/7**, **cost protection**, **auto L7 mitigation**, protection groups, **health checks**, WAF included",
+      "Resilience: Route 53 + CloudFront + WAF + Shield + ALB + ASG · origin SG = CloudFront origin-facing prefix list",
+      "**Firewall Manager**: WAF, Shield Advanced, **security groups** (audit / common), Network Firewall, DNS Firewall, third-party, NACL policies",
+      "Needs **Organizations all features + admin account + AWS Config** · scope OUs / tags · **auto-remediation** for new accounts / resources · per Region"
+    ]},
+    { h: "Network Firewall", items: [
+      "Stateless 5-tuple · **stateful**: 5-tuple, **domain lists (SNI / Host)**, **Suricata IPS** · managed threat rules · **TLS inspection** · alert / flow logs",
+      "**Firewall subnets per AZ + route table changes** · ingress via **IGW edge association**",
+      "**Inspection VPC + Transit Gateway** → **appliance mode** for symmetric routing · distributed per-VPC option",
+      "Layers: DNS Firewall → CloudFront / WAF / Shield → ALB / WAF → Network Firewall → NACL → SG"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["SQLi + abusive clients on ALB", "WAF managed + rate rule"],
+      ["WAF on NLB", "Not supported"],
+      ["CloudFront web ACL", "us-east-1"],
+      ["Rate limit behind CDN", "Forwarded IP aggregation"],
+      ["Safe rule rollout", "Count first"],
+      ["WAF log bucket", "aws-waf-logs- prefix"],
+      ["Credential stuffing / bots", "ATP + Bot Control + CAPTCHA"],
+      ["Geo-block one path", "WAF geo match + path"],
+      ["SRT + cost credits", "Shield Advanced"],
+      ["Shield proactive engagement", "Route 53 health checks"],
+      ["DDoS resilient design", "Route 53 + CloudFront + WAF + Shield + ASG"],
+      ["Baseline WAF in 120 accounts", "Firewall Manager + auto-remediation"],
+      ["Firewall Manager prerequisites", "Organizations + admin + Config"],
+      ["Non-compliant but not fixed", "Auto-remediation off"],
+      ["Permissive SGs org-wide", "Firewall Manager SG policies"],
+      ["Egress only to approved domains", "Network Firewall domain list"],
+      ["Firewall not inspecting", "Route tables"],
+      ["TGW inspection drops", "Appliance mode"],
+      ["Suricata IPS", "Network Firewall"],
+      ["Malware domain lookups", "DNS Firewall"],
+      ["Deny one CIDR", "NACL"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [

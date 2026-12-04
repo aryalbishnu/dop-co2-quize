@@ -14,7 +14,7 @@ window.DOMAINS = [
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
   { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting","DevOps Guru","Domain 5 Extras"] },
-  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls","KMS and Encryption","Secrets Manager vs Parameter Store","Security Services"] }
+  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls","KMS and Encryption","Secrets Manager vs Parameter Store","Security Services","WAF, Shield and Firewalls"] }
 ];
 
 window.QUESTIONS = [
@@ -23314,8 +23314,371 @@ window.QUESTIONS = [
     ],
     answer: [0, 1],
     tip: "CVEs = Inspector · aggregation + scores = Security Hub."
+  },
+  // ───────────────────────────── Domain 6: WAF, Shield and Firewalls ─────────────────────────────
+  {
+    id: "waf-01", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "A public web application behind an Application Load Balancer is targeted by SQL injection attempts and abusive clients sending thousands of requests per minute. What is the MOST appropriate protection?",
+    options: [
+      { t: "An AWS WAF web ACL on the ALB with AWS managed rule groups (Core rule set, SQL database) and a rate-based rule.",
+        why: "Correct. WAF filters HTTP requests at layer 7." },
+      { t: "A security group denying the attackers.",
+        why: "Security groups can't deny and don't inspect HTTP." },
+      { t: "Shield Standard only.",
+        why: "L3 / L4 DDoS, no SQLi filtering." },
+      { t: "Amazon Inspector.",
+        why: "Vulnerability scanning." }
+    ],
+    answer: [0],
+    tip: "SQLi + rate limiting on ALB = WAF managed rules + rate-based rule."
+  },
+  {
+    id: "waf-02", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "A team wants to attach AWS WAF to a Network Load Balancer that fronts a TCP service. What should they know?",
+    options: [
+      { t: "AWS WAF can't be associated with an NLB; WAF supports CloudFront, ALB, API Gateway, AppSync, Cognito, App Runner and Verified Access. Protect the TCP service with Shield, Network Firewall and security groups.",
+        why: "Correct." },
+      { t: "WAF supports NLBs in TCP mode.",
+        why: "Not supported." },
+      { t: "Attach the web ACL to the EC2 instances behind the NLB.",
+        why: "WAF doesn't attach to EC2." },
+      { t: "Use a CloudFront web ACL in us-east-1 on the NLB.",
+        why: "Still not an NLB association." }
+    ],
+    answer: [0],
+    tip: "WAF not on NLB / EC2."
+  },
+  {
+    id: "waf-03", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "An engineer creates a web ACL in eu-west-1 to protect a CloudFront distribution, but the distribution can't be selected. Why?",
+    options: [
+      { t: "Web ACLs for CloudFront are global and must be created in us-east-1 (CloudFront scope).",
+        why: "Correct." },
+      { t: "CloudFront doesn't support WAF.",
+        why: "It does." },
+      { t: "The distribution must be in eu-west-1.",
+        why: "CloudFront is global." },
+      { t: "Shield Advanced is required first.",
+        why: "Not required." }
+    ],
+    answer: [0],
+    tip: "CloudFront web ACL = us-east-1."
+  },
+  {
+    id: "waf-04", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "Requests reach an ALB through a third-party CDN, so all requests appear to come from the CDN's IP addresses. The team needs a rate limit of 2,000 requests per 5 minutes per real client. How should the rate-based rule be configured?",
+    options: [
+      { t: "Aggregate on the forwarded IP (X-Forwarded-For header) instead of the source IP, with a limit of 2,000 over a 5-minute window.",
+        why: "Correct." },
+      { t: "Aggregate on the source IP.",
+        why: "Would rate-limit the CDN, not clients." },
+      { t: "Use a geo match rule.",
+        why: "Unrelated to per-client rates." },
+      { t: "Use a security group.",
+        why: "Can't rate limit." }
+    ],
+    answer: [0],
+    tip: "Clients behind proxy = forwarded IP aggregation."
+  },
+  {
+    id: "waf-05", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "A security team wants to add a new managed rule group to a production web ACL without risking blocking legitimate traffic. What is the safest approach?",
+    options: [
+      { t: "Add the rule group with its action overridden to Count, review WAF logs, sampled requests and metrics, then switch to Block (excluding rules that cause false positives).",
+        why: "Correct." },
+      { t: "Add it in Block mode immediately.",
+        why: "Risk of false positives." },
+      { t: "Test it only in another Region.",
+        why: "Traffic differs." },
+      { t: "Disable logging during the change.",
+        why: "Removes visibility." }
+    ],
+    answer: [0],
+    tip: "New WAF rules = Count first."
+  },
+  {
+    id: "waf-06", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "An engineer configures AWS WAF logging to an S3 bucket named company-waf-logs, but the bucket can't be selected. What is the fix?",
+    options: [
+      { t: "Use a destination whose name starts with aws-waf-logs- (for example aws-waf-logs-company).",
+        why: "Correct. WAF log destinations require this prefix." },
+      { t: "Enable S3 Versioning.",
+        why: "Not the requirement." },
+      { t: "Use SSE-C on the bucket.",
+        why: "Unrelated." },
+      { t: "WAF can't log to S3.",
+        why: "S3, CloudWatch Logs and Firehose are supported." }
+    ],
+    answer: [0],
+    tip: "WAF log destination prefix = aws-waf-logs-."
+  },
+  {
+    id: "waf-07", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "A login page suffers credential-stuffing attacks and automated scraping by bots. Which AWS WAF capabilities help? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "The Account Takeover Prevention (ATP) managed rule group for the login endpoint.",
+        why: "Correct." },
+      { t: "Bot Control managed rule group with CAPTCHA or Challenge actions (plus rate-based rules).",
+        why: "Correct." },
+      { t: "Shield Standard.",
+        why: "L3 / L4 only." },
+      { t: "Network ACL allow rules.",
+        why: "No HTTP awareness." },
+      { t: "Amazon Macie.",
+        why: "S3 data discovery." }
+    ],
+    answer: [0, 1],
+    tip: "Credential stuffing / bots = WAF ATP + Bot Control + CAPTCHA / Challenge."
+  },
+  {
+    id: "waf-08", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "Only one API path (/admin) must be blocked for requests outside two countries, while the rest of the site stays global. What should be used?",
+    options: [
+      { t: "A WAF rule combining a geo match statement (NOT in the allowed countries) with a URI path match for /admin, action Block.",
+        why: "Correct. WAF geo match can be combined with other conditions." },
+      { t: "CloudFront geo restriction.",
+        why: "Applies to the whole distribution." },
+      { t: "Route 53 geolocation routing.",
+        why: "Routing, not blocking specific paths." },
+      { t: "Security group rules by country.",
+        why: "SGs don't support geo." }
+    ],
+    answer: [0],
+    tip: "Granular geo blocking = WAF geo match + conditions."
+  },
+  {
+    id: "waf-09", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "A company with a high-profile public site wants 24/7 access to AWS DDoS experts during attacks, credits for scaling charges caused by DDoS attacks, and automatic mitigation of application-layer floods. What should they subscribe to?",
+    options: [
+      { t: "AWS Shield Advanced (with Business or Enterprise Support for Shield Response Team access).",
+        why: "Correct." },
+      { t: "AWS Shield Standard.",
+        why: "No SRT, cost protection or automatic L7 mitigation." },
+      { t: "AWS WAF only.",
+        why: "No SRT or cost protection." },
+      { t: "Amazon GuardDuty.",
+        why: "Threat detection." }
+    ],
+    answer: [0],
+    tip: "SRT + cost protection + auto L7 = Shield Advanced."
+  },
+  {
+    id: "waf-10", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "Which statements about AWS Shield are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Shield Standard is enabled automatically for all AWS customers at no extra cost and protects against common L3 / L4 attacks.",
+        why: "Correct." },
+      { t: "Shield Advanced includes AWS WAF at no additional cost for protected resources and can create WAF rate-based rules automatically for application-layer DDoS mitigation.",
+        why: "Correct." },
+      { t: "Shield Standard includes the Shield Response Team.",
+        why: "Advanced only." },
+      { t: "Shield Advanced can only protect CloudFront.",
+        why: "Also EIPs, ELB, Route 53, Global Accelerator." },
+      { t: "Shield Advanced is billed per protected resource only with no monthly fee.",
+        why: "Monthly subscription per org." }
+    ],
+    answer: [0, 1],
+    tip: "Standard free L3/L4 · Advanced includes WAF + auto L7."
+  },
+  {
+    id: "waf-11", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "Shield Advanced is enabled. The team wants the Shield Response Team to be notified proactively and detection to use the application's real health. What should be configured?",
+    options: [
+      { t: "Associate Route 53 health checks with the protected resources (health-based detection) and enable proactive engagement with emergency contacts.",
+        why: "Correct." },
+      { t: "Enable CloudTrail Insights.",
+        why: "Unrelated." },
+      { t: "Create a security group for SRT.",
+        why: "Not how engagement works." },
+      { t: "Use AWS Config rules.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Shield proactive engagement = Route 53 health checks + contacts."
+  },
+  {
+    id: "waf-12", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "Which architecture BEST improves resilience of a web application against large DDoS attacks?",
+    options: [
+      { t: "Route 53 and CloudFront in front of an ALB with Auto Scaling, AWS WAF on CloudFront, Shield Advanced, and origin security groups allowing only the CloudFront origin-facing prefix list.",
+        why: "Correct. Edge absorption, filtering, scaling and minimal attack surface." },
+      { t: "Public EC2 instances with Elastic IPs and large instance types.",
+        why: "Large attack surface." },
+      { t: "A single NLB without CloudFront.",
+        why: "Less edge protection." },
+      { t: "Disable logging to save capacity.",
+        why: "Removes visibility." }
+    ],
+    answer: [0],
+    tip: "DDoS resilience = Route 53 + CloudFront + WAF + Shield + ALB + ASG."
+  },
+  {
+    id: "waf-13", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "A company with 120 accounts must ensure every ALB and CloudFront distribution - including those in accounts created in the future - has the corporate baseline WAF rules. What should be used?",
+    options: [
+      { t: "AWS Firewall Manager WAF policies scoped to the organization / OUs with auto-remediation enabled.",
+        why: "Correct." },
+      { t: "Ask each team to create web ACLs.",
+        why: "Not enforced." },
+      { t: "StackSets deploying web ACLs only once.",
+        why: "Doesn't attach to new resources automatically." },
+      { t: "Security Hub custom actions.",
+        why: "Not policy enforcement." }
+    ],
+    answer: [0],
+    tip: "Org-wide WAF baseline incl. new resources = Firewall Manager + auto-remediation."
+  },
+  {
+    id: "waf-14", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "An administrator can't create AWS Firewall Manager policies. Which prerequisites must be in place? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "AWS Organizations with all features enabled and a Firewall Manager administrator account designated.",
+        why: "Correct." },
+      { t: "AWS Config enabled in the member accounts and Regions in scope.",
+        why: "Correct." },
+      { t: "GuardDuty enabled in all accounts.",
+        why: "Not required." },
+      { t: "Shield Advanced subscription for every policy type.",
+        why: "Only for Shield Advanced policies." },
+      { t: "Macie enabled.",
+        why: "Unrelated." }
+    ],
+    answer: [0, 1],
+    tip: "Firewall Manager = Organizations + admin account + AWS Config."
+  },
+  {
+    id: "waf-15", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "A Firewall Manager WAF policy shows several ALBs as non-compliant, but no web ACLs are being attached to them. What is the MOST likely reason?",
+    options: [
+      { t: "The policy was created without automatic remediation, so it only reports non-compliance.",
+        why: "Correct." },
+      { t: "Firewall Manager can't attach web ACLs to ALBs.",
+        why: "It can." },
+      { t: "The ALBs are in the management account.",
+        why: "Not the general cause." },
+      { t: "Shield Standard blocks it.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Firewall Manager not fixing = auto-remediation off."
+  },
+  {
+    id: "waf-16", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "Security wants to find and fix overly permissive security groups (for example 0.0.0.0/0 on SSH) across all accounts, and ensure a common security group is applied to new EC2 instances. Which service fits BEST?",
+    options: [
+      { t: "AWS Firewall Manager security group policies (audit / remediate and common security group policies).",
+        why: "Correct." },
+      { t: "AWS WAF.",
+        why: "HTTP layer only." },
+      { t: "Amazon Inspector.",
+        why: "Network reachability findings but no central SG policy enforcement." },
+      { t: "Route 53 Resolver DNS Firewall.",
+        why: "DNS filtering." }
+    ],
+    answer: [0],
+    tip: "Central SG audit / baseline = Firewall Manager SG policies."
+  },
+  {
+    id: "waf-17", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "Instances in private subnets must be allowed to make outbound HTTPS connections only to approved domains such as *.amazonaws.com and github.com; everything else must be blocked and logged. What should be implemented?",
+    options: [
+      { t: "AWS Network Firewall with a stateful domain list rule group (allow list) and routing of private subnet egress through the firewall endpoints.",
+        why: "Correct." },
+      { t: "Security groups with domain names.",
+        why: "SGs don't support domains." },
+      { t: "AWS WAF on a NAT gateway.",
+        why: "WAF doesn't attach to NAT." },
+      { t: "Shield Advanced.",
+        why: "DDoS protection." }
+    ],
+    answer: [0],
+    tip: "Egress domain allow list = Network Firewall stateful domain list."
+  },
+  {
+    id: "waf-18", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "An AWS Network Firewall was created with correct rules, but traffic between the internet and the application subnets isn't being inspected. What is the MOST likely cause?",
+    options: [
+      { t: "The route tables (subnet routes and the internet gateway edge association) don't send traffic through the firewall endpoints.",
+        why: "Correct. Network Firewall requires routing changes." },
+      { t: "Network Firewall inspects only IPv6.",
+        why: "No." },
+      { t: "The firewall needs Shield Advanced.",
+        why: "Not required." },
+      { t: "Stateful rules must be disabled.",
+        why: "No." }
+    ],
+    answer: [0],
+    tip: "Network Firewall not inspecting = route tables."
+  },
+  {
+    id: "waf-19", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "A centralized inspection VPC with Network Firewall is attached to a Transit Gateway. Traffic between spoke VPCs in different Availability Zones is intermittently dropped. What should be enabled?",
+    options: [
+      { t: "Appliance mode on the inspection VPC's Transit Gateway attachment to keep flows symmetric through the same firewall endpoint.",
+        why: "Correct." },
+      { t: "Cross-zone load balancing.",
+        why: "ELB setting, not TGW." },
+      { t: "VPC peering between spokes.",
+        why: "Bypasses inspection." },
+      { t: "Larger firewall endpoints.",
+        why: "Scaling is managed; asymmetry is the issue." }
+    ],
+    answer: [0],
+    tip: "TGW centralized inspection drops = appliance mode."
+  },
+  {
+    id: "waf-20", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "A company needs intrusion prevention using Suricata-compatible rules for traffic entering and leaving its VPCs, with alert logs sent to S3. Which service should be used?",
+    options: [
+      { t: "AWS Network Firewall with stateful Suricata rule groups (and managed threat signature groups), alert logging to S3.",
+        why: "Correct." },
+      { t: "AWS WAF.",
+        why: "HTTP-only for specific resources." },
+      { t: "Network ACLs.",
+        why: "Stateless, no IPS." },
+      { t: "Amazon Inspector.",
+        why: "Vulnerability scanning." }
+    ],
+    answer: [0],
+    tip: "VPC IDS / IPS = Network Firewall."
+  },
+  {
+    id: "waf-21", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "Security needs to stop all instances in the organization's VPCs from resolving domains known to host malware, and to centrally deploy this control. What should be used?",
+    options: [
+      { t: "Route 53 Resolver DNS Firewall with managed domain lists, deployed across accounts with Firewall Manager.",
+        why: "Correct." },
+      { t: "AWS WAF on CloudFront.",
+        why: "Doesn't filter VPC DNS." },
+      { t: "Security groups.",
+        why: "No DNS filtering." },
+      { t: "Shield Standard.",
+        why: "DDoS." }
+    ],
+    answer: [0],
+    tip: "Block malicious DNS lookups = DNS Firewall (+ Firewall Manager)."
+  },
+  {
+    id: "waf-22", domain: "d6", topic: "WAF, Shield and Firewalls",
+    q: "Traffic from one malicious IP range must be blocked from reaching instances in a subnet. Security groups are already in place. What should be used?",
+    options: [
+      { t: "A network ACL deny rule for that CIDR on the subnet (security groups can only allow).",
+        why: "Correct." },
+      { t: "A security group deny rule.",
+        why: "SGs don't support deny." },
+      { t: "AWS WAF on the EC2 instances.",
+        why: "WAF doesn't attach to EC2." },
+      { t: "Shield Advanced protection groups.",
+        why: "DDoS, not targeted CIDR blocking." }
+    ],
+    answer: [0],
+    tip: "Deny an IP range at subnet = NACL."
   }
 ];
+
 
 
 
