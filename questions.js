@@ -14,7 +14,7 @@ window.DOMAINS = [
   { id: "d3", name: "Domain 3: Resilient Cloud Solutions", weight: 15, topics: ["DR Strategies","Auto Scaling","ELB","Route 53","Multi-Region Data","AWS Backup","DRS","Decoupling","Caching","FIS and Resilience Hub","Domain 3 Extras"] },
   { id: "d4", name: "Domain 4: Monitoring & Logging", weight: 15, topics: ["CloudWatch Metrics","CloudWatch Alarms","CloudWatch Agent","CloudWatch Logs","Synthetics, RUM and Insights","X-Ray and ADOT","CloudTrail","Centralized Logging","Flow Logs and Access Logs","Domain 4 Extras"] },
   { id: "d5", name: "Domain 5: Incident & Event Response", weight: 14, topics: ["EventBridge","AWS Health","OpsCenter, Incident Manager and Automation","Automated Remediation","Troubleshooting","DevOps Guru","Domain 5 Extras"] },
-  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls","KMS and Encryption","Secrets Manager vs Parameter Store"] }
+  { id: "d6", name: "Domain 6: Security & Compliance", weight: 17, topics: ["IAM","SCPs, RCPs and Controls","KMS and Encryption","Secrets Manager vs Parameter Store","Security Services"] }
 ];
 
 window.QUESTIONS = [
@@ -22949,8 +22949,374 @@ window.QUESTIONS = [
     ],
     answer: [0, 1],
     tip: "SM resource policies · PS advanced sharing via RAM."
+  },
+  // ───────────────────────────── Domain 6: Security Services ─────────────────────────────
+  {
+    id: "sec-01", domain: "d6", topic: "Security Services",
+    q: "A company wants to be alerted when an EC2 instance communicates with known cryptocurrency mining pools or command-and-control servers, or when IAM credentials are used from unusual locations. What should be enabled?",
+    options: [
+      { t: "Amazon GuardDuty.",
+        why: "Correct. Threat detection using CloudTrail, VPC Flow Logs, DNS logs and threat intelligence." },
+      { t: "Amazon Inspector.",
+        why: "Finds software vulnerabilities, not active threats." },
+      { t: "Amazon Macie.",
+        why: "Sensitive data in S3." },
+      { t: "AWS Config.",
+        why: "Configuration compliance." }
+    ],
+    answer: [0],
+    tip: "Active threats = GuardDuty."
+  },
+  {
+    id: "sec-02", domain: "d6", topic: "Security Services",
+    q: "Before enabling GuardDuty, an engineer plans to enable VPC Flow Logs and Route 53 Resolver query logging in every account so GuardDuty can analyze them. Is this necessary?",
+    options: [
+      { t: "No - GuardDuty consumes CloudTrail management events, VPC Flow Logs and DNS logs through independent internal feeds without customers enabling or paying for those logs.",
+        why: "Correct." },
+      { t: "Yes - GuardDuty only analyzes logs delivered to your S3 buckets.",
+        why: "It uses independent feeds." },
+      { t: "Yes - but only Flow Logs are needed.",
+        why: "Neither is required." },
+      { t: "No - GuardDuty doesn't analyze network traffic.",
+        why: "It does." }
+    ],
+    answer: [0],
+    tip: "GuardDuty foundational sources = independent feeds."
+  },
+  {
+    id: "sec-03", domain: "d6", topic: "Security Services",
+    q: "An approved third-party vulnerability scanner generates many GuardDuty port-scanning findings every week. How can the team stop this noise without disabling GuardDuty? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Add the scanner's IP addresses to a GuardDuty trusted IP list.",
+        why: "Correct." },
+      { t: "Create a GuardDuty suppression rule that auto-archives matching findings.",
+        why: "Correct." },
+      { t: "Disable GuardDuty during scans.",
+        why: "Leaves a detection gap." },
+      { t: "Delete each finding manually.",
+        why: "Manual, repetitive." },
+      { t: "Move the scanner to another Region.",
+        why: "Doesn't address findings." }
+    ],
+    answer: [0, 1],
+    tip: "Expected GuardDuty noise = trusted IP list / suppression rule."
+  },
+  {
+    id: "sec-04", domain: "d6", topic: "Security Services",
+    q: "Security wants an EC2 instance isolated automatically (snapshot for forensics, quarantine security group) whenever GuardDuty reports a high-severity finding for it. What is the BEST design?",
+    options: [
+      { t: "An EventBridge rule on 'GuardDuty Finding' events with severity >= 7 that starts a Step Functions workflow (or SSM Automation) to snapshot and isolate the instance and notify the team.",
+        why: "Correct. GuardDuty detects; automation responds." },
+      { t: "Configure GuardDuty to block the traffic itself.",
+        why: "GuardDuty doesn't block." },
+      { t: "A CloudWatch alarm on CPUUtilization.",
+        why: "Unrelated." },
+      { t: "Terminate the instance immediately.",
+        why: "Destroys evidence." }
+    ],
+    answer: [0],
+    tip: "GuardDuty response = EventBridge -> Step Functions / SSM."
+  },
+  {
+    id: "sec-05", domain: "d6", topic: "Security Services",
+    q: "A company wants every file uploaded to a specific S3 bucket scanned for malware automatically, with results available for automation. Which feature fits?",
+    options: [
+      { t: "GuardDuty Malware Protection for S3.",
+        why: "Correct. Scans newly uploaded objects." },
+      { t: "Amazon Macie.",
+        why: "Finds sensitive data, not malware." },
+      { t: "Amazon Inspector.",
+        why: "Software vulnerabilities in workloads." },
+      { t: "S3 Object Lock.",
+        why: "Immutability." }
+    ],
+    answer: [0],
+    tip: "Malware in S3 uploads = GuardDuty Malware Protection for S3."
+  },
+  {
+    id: "sec-06", domain: "d6", topic: "Security Services",
+    q: "The security team needs visibility into suspicious process and file activity inside containers running on EKS and ECS Fargate, not just API and network logs. What should be enabled?",
+    options: [
+      { t: "GuardDuty Runtime Monitoring (with its security agent for EKS, ECS / Fargate and EC2).",
+        why: "Correct." },
+      { t: "Amazon Inspector Lambda scanning.",
+        why: "Unrelated." },
+      { t: "Macie automated discovery.",
+        why: "S3 data." },
+      { t: "Security Hub CIS standard.",
+        why: "Posture checks." }
+    ],
+    answer: [0],
+    tip: "Runtime threats in containers / EC2 = GuardDuty Runtime Monitoring."
+  },
+  {
+    id: "sec-07", domain: "d6", topic: "Security Services",
+    q: "A company needs continuous detection of software vulnerabilities (CVEs) in EC2 instances, container images in Amazon ECR and Lambda functions, including newly published CVEs affecting images already pushed. What should be used?",
+    options: [
+      { t: "Amazon Inspector with EC2, ECR enhanced (continuous) scanning and Lambda scanning enabled.",
+        why: "Correct." },
+      { t: "ECR basic scanning only.",
+        why: "On push only, OS packages, no continuous rescans." },
+      { t: "GuardDuty.",
+        why: "Threats, not vulnerabilities." },
+      { t: "AWS Trusted Advisor.",
+        why: "Not CVE scanning." }
+    ],
+    answer: [0],
+    tip: "CVEs in EC2 / ECR / Lambda = Inspector (ECR enhanced)."
+  },
+  {
+    id: "sec-08", domain: "d6", topic: "Security Services",
+    q: "Amazon Inspector reports findings for most EC2 instances, but some instances never show results. What is the MOST likely cause?",
+    options: [
+      { t: "Those instances aren't Systems Manager managed instances (SSM Agent not running or missing instance profile permissions); fix SSM or use agentless scanning.",
+        why: "Correct. Agent-based scanning relies on SSM." },
+      { t: "Inspector only scans Windows instances.",
+        why: "Linux and Windows are supported." },
+      { t: "GuardDuty must be disabled.",
+        why: "Unrelated." },
+      { t: "The instances need a public IP.",
+        why: "Not required." }
+    ],
+    answer: [0],
+    tip: "Inspector no EC2 results = SSM managed instance issue."
+  },
+  {
+    id: "sec-09", domain: "d6", topic: "Security Services",
+    q: "A CI/CD pipeline builds container images. Security requires that images with critical vulnerabilities never reach Amazon ECR. What should be added to the pipeline?",
+    options: [
+      { t: "An Inspector CI/CD integration (for example the Inspector SBOM Generator / scan plugin) in the build stage that fails the build on critical findings before pushing.",
+        why: "Correct." },
+      { t: "Rely on ECR scanning after push only.",
+        why: "Image already in ECR." },
+      { t: "Macie scans of the build artifacts.",
+        why: "Macie targets sensitive data in S3." },
+      { t: "GuardDuty EKS Protection.",
+        why: "Runtime threats, not build-time CVEs." }
+    ],
+    answer: [0],
+    tip: "Block vulnerable images before push = Inspector CI/CD scanning."
+  },
+  {
+    id: "sec-10", domain: "d6", topic: "Security Services",
+    q: "An auditor asks for a software bill of materials (SBOM) for all container images and EC2 instances scanned by Amazon Inspector. What should the team do?",
+    options: [
+      { t: "Use Inspector's SBOM export to generate CycloneDX or SPDX SBOMs to an S3 bucket.",
+        why: "Correct." },
+      { t: "Export GuardDuty findings.",
+        why: "Not an SBOM." },
+      { t: "Run Macie discovery jobs.",
+        why: "Unrelated." },
+      { t: "Download CloudTrail logs.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "SBOM = Inspector SBOM export."
+  },
+  {
+    id: "sec-11", domain: "d6", topic: "Security Services",
+    q: "A company must find S3 buckets that contain personally identifiable information and credit card numbers across hundreds of buckets, and identify buckets that are public or unencrypted. Which service fits?",
+    options: [
+      { t: "Amazon Macie.",
+        why: "Correct. Sensitive data discovery and S3 bucket posture." },
+      { t: "Amazon Inspector.",
+        why: "Software vulnerabilities." },
+      { t: "Amazon Detective.",
+        why: "Investigation." },
+      { t: "Amazon GuardDuty S3 Protection.",
+        why: "Threats against S3, not content classification." }
+    ],
+    answer: [0],
+    tip: "PII in S3 = Macie."
+  },
+  {
+    id: "sec-12", domain: "d6", topic: "Security Services",
+    q: "Which statements about Amazon Macie are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Automated sensitive data discovery continuously samples objects across buckets, while sensitive data discovery jobs run one-time or scheduled full scans.",
+        why: "Correct." },
+      { t: "Custom data identifiers (regex plus keywords) and allow lists tailor what Macie detects.",
+        why: "Correct." },
+      { t: "Macie scans Amazon RDS databases for PII.",
+        why: "Macie analyzes S3 only." },
+      { t: "Macie blocks public access to buckets automatically.",
+        why: "It reports; automation can act." },
+      { t: "Macie stores discovery results without encryption.",
+        why: "Results bucket requires a KMS key." }
+    ],
+    answer: [0, 1],
+    tip: "Macie = S3 only; automated discovery vs jobs; custom identifiers."
+  },
+  {
+    id: "sec-13", domain: "d6", topic: "Security Services",
+    q: "When Macie finds sensitive data in a bucket that is publicly accessible, the company wants public access blocked automatically and a ticket opened. What should be built?",
+    options: [
+      { t: "An EventBridge rule on Macie findings that invokes a Lambda function to enable S3 Block Public Access for the bucket and create a ticket.",
+        why: "Correct." },
+      { t: "Wait for the weekly Macie report.",
+        why: "Not automated." },
+      { t: "Disable Macie.",
+        why: "Loses detection." },
+      { t: "Use Inspector suppression rules.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Macie finding -> EventBridge -> remediate."
+  },
+  {
+    id: "sec-14", domain: "d6", topic: "Security Services",
+    q: "Security leadership wants one dashboard showing compliance with the CIS AWS Foundations Benchmark and AWS Foundational Security Best Practices, plus aggregated findings from GuardDuty, Inspector and Macie, across all accounts and Regions. What should be implemented?",
+    options: [
+      { t: "AWS Security Hub with a delegated administrator in Organizations, central configuration of standards, and a cross-Region aggregation Region.",
+        why: "Correct." },
+      { t: "Amazon Detective.",
+        why: "Investigation, not posture dashboards." },
+      { t: "CloudWatch dashboards per account.",
+        why: "No standards or aggregated findings." },
+      { t: "GuardDuty only.",
+        why: "Threats only." }
+    ],
+    answer: [0],
+    tip: "Single pane of glass + standards = Security Hub."
+  },
+  {
+    id: "sec-15", domain: "d6", topic: "Security Services",
+    q: "After enabling Security Hub with the CIS standard in a new account, most controls show 'No data' or can't be evaluated. What is the MOST likely cause?",
+    options: [
+      { t: "AWS Config isn't enabled or isn't recording the required resource types; Security Hub controls rely on Config rules.",
+        why: "Correct." },
+      { t: "GuardDuty isn't enabled.",
+        why: "Not required for CIS control evaluation." },
+      { t: "Macie must be enabled first.",
+        why: "Unrelated." },
+      { t: "Security Hub only works in us-east-1.",
+        why: "It's Regional, available broadly." }
+    ],
+    answer: [0],
+    tip: "Security Hub no data = AWS Config not recording."
+  },
+  {
+    id: "sec-16", domain: "d6", topic: "Security Services",
+    q: "Security Hub produces many low-severity findings for resources in sandbox accounts tagged environment=sandbox. The team wants these automatically suppressed while keeping production findings. What should be used?",
+    options: [
+      { t: "Security Hub automation rules matching the criteria to set the workflow status to SUPPRESSED (or adjust severity).",
+        why: "Correct." },
+      { t: "Disable Security Hub in sandbox accounts.",
+        why: "Loses visibility." },
+      { t: "Delete findings with a script daily.",
+        why: "Manual and fragile." },
+      { t: "Use Macie allow lists.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "Auto-triage findings = Security Hub automation rules."
+  },
+  {
+    id: "sec-17", domain: "d6", topic: "Security Services",
+    q: "Analysts want to choose specific Security Hub findings in the console and send them to a remediation workflow on demand. What should be configured?",
+    options: [
+      { t: "A Security Hub custom action that sends the selected findings to EventBridge, with a rule targeting the remediation workflow.",
+        why: "Correct." },
+      { t: "An automation rule.",
+        why: "Automatic, not analyst-selected." },
+      { t: "A Config conformance pack.",
+        why: "Unrelated." },
+      { t: "Detective finding groups.",
+        why: "Investigation only." }
+    ],
+    answer: [0],
+    tip: "Analyst-chosen action = Security Hub custom action."
+  },
+  {
+    id: "sec-18", domain: "d6", topic: "Security Services",
+    q: "After a GuardDuty finding about unusual API activity from an IAM role, analysts need to quickly see related activity over the past months, which IPs and resources were involved, and the likely root cause, without building their own log analytics. Which service should they use?",
+    options: [
+      { t: "Amazon Detective (behavior graph and finding groups), opened directly from the GuardDuty finding.",
+        why: "Correct." },
+      { t: "Amazon Inspector.",
+        why: "Vulnerabilities." },
+      { t: "Amazon Macie.",
+        why: "Sensitive data." },
+      { t: "AWS Config.",
+        why: "Configuration history only." }
+    ],
+    answer: [0],
+    tip: "Investigate root cause = Detective."
+  },
+  {
+    id: "sec-19", domain: "d6", topic: "Security Services",
+    q: "An engineer tries to enable Amazon Detective in an account but is told a prerequisite is missing. What is it?",
+    options: [
+      { t: "Amazon GuardDuty must be enabled in the account (for at least 48 hours).",
+        why: "Correct." },
+      { t: "Amazon Macie must be enabled.",
+        why: "Not required." },
+      { t: "AWS Config conformance packs must exist.",
+        why: "Not required." },
+      { t: "Inspector must have scanned EC2.",
+        why: "Not required." }
+    ],
+    answer: [0],
+    tip: "Detective prerequisite = GuardDuty."
+  },
+  {
+    id: "sec-20", domain: "d6", topic: "Security Services",
+    q: "A company with 200 accounts wants GuardDuty, Inspector, Macie and Security Hub enabled in every account and Region, including accounts created in the future, and managed from a security account. What should be done? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Register the security account as the delegated administrator for each service and enable auto-enable for new organization accounts (Security Hub central configuration for standards and Regions).",
+        why: "Correct." },
+      { t: "Apply SCPs that deny disabling these services (for example guardduty:DeleteDetector, securityhub:DisableSecurityHub) in member accounts.",
+        why: "Correct. Prevents members from turning them off." },
+      { t: "Enable the services only in the primary Region.",
+        why: "Regional services must be enabled everywhere." },
+      { t: "Ask each account owner to enable services manually.",
+        why: "Not scalable." },
+      { t: "Use the management account as the operational security console.",
+        why: "Delegate to a security account." }
+    ],
+    answer: [0, 1],
+    tip: "Org-wide security services = delegated admin + auto-enable + protective SCPs."
+  },
+  {
+    id: "sec-21", domain: "d6", topic: "Security Services",
+    q: "GuardDuty is enabled only in us-east-1, where all workloads run. An attacker with stolen credentials launches instances in an unused Region. What should have been done?",
+    options: [
+      { t: "Enable GuardDuty in all Regions (it's Regional), including unused ones, and optionally block unused Regions with an SCP.",
+        why: "Correct." },
+      { t: "Nothing - GuardDuty in us-east-1 covers all Regions.",
+        why: "It's Regional." },
+      { t: "Enable Macie in all Regions.",
+        why: "Wrong service." },
+      { t: "Enable Inspector in us-east-1.",
+        why: "Unrelated." }
+    ],
+    answer: [0],
+    tip: "GuardDuty everywhere (Regional)."
+  },
+  {
+    id: "sec-22", domain: "d6", topic: "Security Services",
+    q: "Which pairings of requirement and service are correct? (Choose TWO.)",
+    multi: true,
+    options: [
+      { t: "Detect EC2 instances with packages affected by a newly published CVE - Amazon Inspector.",
+        why: "Correct." },
+      { t: "Aggregate findings from several security services in a standard format (ASFF) with compliance scores - AWS Security Hub.",
+        why: "Correct." },
+      { t: "Classify sensitive data in DynamoDB tables - Amazon Macie.",
+        why: "Macie is S3 only." },
+      { t: "Block malicious IPs automatically at the network layer - Amazon GuardDuty alone.",
+        why: "GuardDuty detects; blocking needs WAF / Network Firewall / automation." },
+      { t: "Investigate the root cause of a finding - AWS Config.",
+        why: "Detective." }
+    ],
+    answer: [0, 1],
+    tip: "CVEs = Inspector · aggregation + scores = Security Hub."
   }
 ];
+
 
 
 

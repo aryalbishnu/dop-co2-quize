@@ -4237,6 +4237,61 @@ window.CHEATSHEETS.push({
   ]
 });
 
+window.CHEATSHEETS.push({
+  domain: "d6", topic: "Security Services",
+  sections: [
+    { h: "Which service", table: [
+      ["Need", "Service"],
+      ["Threats (crypto mining, C2, credential misuse, recon)", "**GuardDuty**"],
+      ["CVEs in EC2 / ECR / Lambda, reachability", "**Inspector**"],
+      ["Sensitive data in S3, bucket posture", "**Macie**"],
+      ["Standards + all findings in one place", "**Security Hub**"],
+      ["Investigate root cause", "**Detective**"],
+      ["Config compliance / external access / central firewall", "Config / Access Analyzer / Firewall Manager"]
+    ]},
+    { h: "GuardDuty", items: [
+      "CloudTrail, **VPC Flow Logs, DNS** via **independent feeds** - **nothing to enable** · **detects, doesn't block**",
+      "Plans: **S3**, **EKS audit**, **Runtime Monitoring** (EC2, ECS / Fargate, EKS agent), **Malware EC2** (EBS snapshot), **Malware S3** (uploads), RDS, Lambda · Extended Threat Detection",
+      "**Trusted IP lists**, threat lists, **suppression rules** · sample findings · **Regional - all Regions**",
+      "EventBridge `GuardDuty Finding` → Step Functions / SSM isolate (snapshot + quarantine SG) · delegated admin + auto-enable"
+    ]},
+    { h: "Inspector and Macie", items: [
+      "**Inspector**: EC2 (**SSM Agent** or agentless, CIS), **ECR enhanced** (push + continuous, replaces basic), **Lambda** (packages + code) · risk score · **SBOM export** (CycloneDX / SPDX)",
+      "**CI/CD SBOM generator / plugins** block vulnerable images before push · remediate with Patch Manager / Image Builder",
+      "**Macie**: **S3 only** · managed + **custom identifiers**, allow lists · **automated discovery** (sampled) vs **jobs** (full) · public / unencrypted / shared bucket findings · results bucket + **KMS**"
+    ]},
+    { h: "Security Hub and Detective", items: [
+      "**Security Hub**: **FSBP, CIS, PCI DSS, NIST** standards + score · **needs AWS Config recording** · **ASFF** aggregation of GuardDuty, Inspector, Macie, Access Analyzer, Firewall Manager…",
+      "**Aggregation Region** · delegated admin + **central configuration** · **automation rules** (suppress / update) · **custom actions** → EventBridge · `Security Hub Findings - Imported`",
+      "**Detective**: investigation, **behavior graph** (Flow Logs, CloudTrail, GuardDuty, EKS) up to 1 yr · finding groups · **requires GuardDuty**",
+      "Org: security / Audit account **delegated admin**, **auto-enable**, all Regions, **SCPs deny disabling**"
+    ]},
+    { h: "Pick the answer", table: [
+      ["The question says", "Answer"],
+      ["Crypto mining / C2 / unusual credential use", "GuardDuty"],
+      ["Enable Flow Logs for GuardDuty?", "No - independent feeds"],
+      ["Scanner noise", "Trusted IP list / suppression rule"],
+      ["Auto-isolate on high finding", "EventBridge → Step Functions / SSM"],
+      ["Malware in S3 uploads", "GuardDuty Malware Protection for S3"],
+      ["Container runtime threats", "GuardDuty Runtime Monitoring"],
+      ["CVEs incl. new ones for pushed images", "Inspector ECR enhanced"],
+      ["Inspector no EC2 results", "SSM managed instance"],
+      ["Block vulnerable images pre-push", "Inspector CI/CD scan"],
+      ["SBOM", "Inspector SBOM export"],
+      ["PII across S3", "Macie"],
+      ["Macie finding → fix", "EventBridge → Lambda BPA"],
+      ["Single dashboard, CIS, all accounts", "Security Hub + aggregation"],
+      ["Security Hub no data", "Config not recording"],
+      ["Auto-suppress sandbox findings", "Automation rules"],
+      ["Analyst-chosen remediation", "Custom action"],
+      ["Root cause investigation", "Detective"],
+      ["Detective prerequisite", "GuardDuty"],
+      ["200 accounts incl. new", "Delegated admin + auto-enable + SCPs"],
+      ["Attack in unused Region", "GuardDuty all Regions"]
+    ]}
+  ]
+});
+
 // Extra exam scenarios added after the question gap review.
 [
   ["CodeCommit", [
