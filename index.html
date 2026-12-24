@@ -84,6 +84,13 @@
   details.rev { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
   details.rev summary { cursor: pointer; font-size: 14px; }
   code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
+  .qgrid { display: flex; flex-wrap: wrap; gap: 5px; }
+  .qgrid button { width: 36px; height: 32px; font: inherit; font-size: 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); cursor: pointer; }
+  .qgrid .ans { background: var(--surface-2); font-weight: 700; }
+  .qgrid .flag { border-color: var(--bad); color: var(--bad); }
+  .qgrid .cur { outline: 2px solid var(--accent); }
+  .timer { font-size: 16px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .timer.low { color: var(--bad); }
   .kbd { font-size: 12px; color: var(--muted); margin-top: 10px; }
   header.top .in { flex-wrap: wrap; }
   nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -118,6 +125,7 @@
   <h1>AWS DevOps Pro (DOP-C02) · Study Hub</h1>
   <nav class="tabs">
     <button data-nav="quiz">Quiz</button>
+    <button data-nav="mock">Mock exams</button>
     <button data-nav="study">Study PDFs</button>
     <button data-nav="cheat">Cheat sheets</button>
   </nav>
@@ -125,9 +133,10 @@
 </div></header>
 <main id="app"></main>
 
-<script src="questions.js?v=2026-12-24a"></script>
-<script src="cheatsheets.js?v=2026-12-24a"></script>
-<script src="materials.js?v=2026-12-24a"></script>
+<script src="questions.js?v=2026-12-24b"></script>
+<script src="cheatsheets.js?v=2026-12-24b"></script>
+<script src="materials.js?v=2026-12-24b"></script>
+<script src="mocks.js?v=2026-12-24b"></script>
 <script>
 (() => {
   const app = document.getElementById("app");
@@ -223,10 +232,10 @@
   }
 
   // ───────── Quiz ─────────
-  function start(pool) {
+  function start(pool, all) {
     const p = saved.prefs;
     let qs = p.shuffleQ ? shuffle(pool) : pool.slice();
-    if (p.count !== "all") qs = qs.slice(0, Number(p.count));
+    if (!all && p.count !== "all") qs = qs.slice(0, Number(p.count));
     state = {
       items: qs.map(q => ({ q, order: p.shuffleO ? shuffle(q.options.map((_, i) => i)) : q.options.map((_, i) => i), picked: [], done: false, correct: false })),
       i: 0
@@ -368,7 +377,7 @@
   }
   document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
     if (state && state.view === "quiz" && state.items.some(x => x.done) && !confirm("Leave the current quiz?")) return;
-    ({ quiz: home, study: () => study(), cheat: () => cheats() })[b.dataset.nav]();
+    ({ quiz: home, mock: mocks, study: () => study(), cheat: () => cheats() })[b.dataset.nav]();
     window.scrollTo(0, 0);
   });
 
@@ -531,8 +540,140 @@
     document.getElementById("csPrint").onclick = () => window.print();
   }
 
+  // >>> mock exams (generated from tools/exam_mode.js)
+  // One saved sitting per mock: { order, picked, flag, i, left, used, result }. The clock runs only while the exam is on screen.
+  const MOCKS = window.MOCKS || [];
+  const hms = s => { s = Math.max(0, Math.ceil(s)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(x => String(x).padStart(2, "0")).join(":"); };
+  const sits = () => (saved.mocks = saved.mocks || {});
+  const isRight = (q, p) => p.length === q.answer.length && p.every(x => q.answer.includes(x));
+
+  function mocks() {
+    if (state && state.view === "exam") store.save(saved);
+    state = null; setNav("mock");
+    app.innerHTML = `
+      <div class="card">
+        <h2>Mock exams</h2>
+        <p class="muted small" style="margin:0">75 new questions each, mixed across all six domains with the real exam weights, 180 minutes. No answers are shown until you submit.
+        You can pause at any time: the clock stops and your place is saved in this browser. So you can do 25 questions a day in 60-minute blocks.</p>
+      </div>` + MOCKS.map(m => {
+        const s = sits()[m.id], n = m.questions.length;
+        const done = s ? s.picked.filter(p => p.length).length : 0;
+        const st = !s ? "Not started" : s.result ? `Finished: ${s.result.right}/${n} (${Math.round(s.result.right / n * 100)}%)` : `Paused at question ${s.i + 1}: ${done}/${n} answered, ${hms(s.left)} left`;
+        return `<div class="card"><h2>${esc(m.name)}</h2><p class="muted small" style="margin-top:-4px">${esc(m.desc)}</p><div class="small"><b>${st}</b></div>
+          <div class="actions">${!s ? `<button class="btn primary" data-a="new" data-m="${m.id}">Start exam</button>`
+            : `<button class="btn primary" data-a="open" data-m="${m.id}">${s.result ? "See results and answers" : "Resume exam"}</button>
+               <button class="btn" data-a="new" data-m="${m.id}">Start again</button>`}</div></div>`;
+      }).join("");
+    app.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+      const m = MOCKS.find(x => x.id === b.dataset.m), s = sits()[m.id];
+      if (b.dataset.a === "open") return s.result ? examResult(m) : openExam(m);
+      if (s && !confirm("Start again? This clears your saved answers for " + m.name + ".")) return;
+      sits()[m.id] = { order: m.questions.map(q => shuffle(q.options.map((_, i) => i))), picked: m.questions.map(() => []), flag: m.questions.map(() => false), i: 0, left: m.minutes * 60, used: 0, result: null };
+      store.save(saved); openExam(m);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function openExam(m) { state = { view: "exam", m, s: sits()[m.id], last: Date.now(), ticks: 0 }; renderExam(); window.scrollTo(0, 0); }
+
+  setInterval(() => {
+    if (!state || state.view !== "exam") return;
+    const now = Date.now(), d = Math.min((now - state.last) / 1000, 90);   // a sleeping laptop costs at most 90 s
+    state.last = now; state.s.left -= d; state.s.used += d;
+    if (++state.ticks % 5 === 0) store.save(saved);
+    const el = document.getElementById("timer");
+    if (el) { el.textContent = hms(state.s.left); el.classList.toggle("low", state.s.left < 600); }
+    if (state.s.left <= 0) finishExam(true);
+  }, 1000);
+
+  function renderExam() {
+    const { m, s } = state, i = s.i, q = m.questions[i], n = m.questions.length, need = q.answer.length;
+    const done = s.picked.filter(p => p.length).length;
+    app.innerHTML = `
+      <div class="card">
+        <div class="qmeta"><span>${esc(m.name)}</span><span>·</span><span>Question ${i + 1} of ${n}</span><span>·</span><span>${done} answered</span><span style="flex:1"></span>
+          ${need > 1 ? `<span class="chip multi">Choose ${need}</span>` : ""}<span class="timer ${s.left < 600 ? "low" : ""}" id="timer">${hms(s.left)}</span></div>
+        <div class="progress"><div style="width:${done / n * 100}%"></div></div>
+        <div class="qtext">${fmt(q.q)}</div>
+        ${s.order[i].map((oi, pos) => `<button class="choice ${s.picked[i].includes(oi) ? "sel" : ""}" data-oi="${oi}"><span class="k">${LETTERS[pos]}</span><span class="body">${fmt(q.options[oi].t)}</span></button>`).join("")}
+        <div class="actions">
+          <button class="btn" id="exPrev" ${i ? "" : "disabled"}>← Back</button>
+          <button class="btn primary" id="exNext" ${i + 1 < n ? "" : "disabled"}>Next →</button>
+          <button class="btn" id="exFlag">${s.flag[i] ? "Remove flag" : "Flag for review"}</button>
+          <span style="flex:1"></span>
+          <button class="btn" id="exPause">Pause</button>
+          <button class="btn" id="exEnd">Submit exam</button>
+        </div>
+        <div class="kbd">Keys: A–${LETTERS[q.options.length - 1]} to select · ← → to move · F to flag</div>
+      </div>
+      <div class="card"><h2>All questions</h2><p class="muted small" style="margin-top:-4px">Grey = answered, red = flagged</p>
+        <div class="qgrid">${m.questions.map((_, k) => `<button data-go="${k}" aria-label="Question ${k + 1}${s.picked[k].length ? ", answered" : ""}${s.flag[k] ? ", flagged" : ""}" class="${s.picked[k].length ? "ans" : ""} ${s.flag[k] ? "flag" : ""} ${k === i ? "cur" : ""}">${k + 1}</button>`).join("")}</div></div>`;
+    app.querySelectorAll(".choice").forEach(b => b.onclick = () => examPick(Number(b.dataset.oi)));
+    app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => examGo(Number(b.dataset.go)));
+    document.getElementById("exPrev").onclick = () => examGo(i - 1);
+    document.getElementById("exNext").onclick = () => examGo(i + 1);
+    document.getElementById("exFlag").onclick = examFlag;
+    document.getElementById("exPause").onclick = mocks;
+    document.getElementById("exEnd").onclick = () => finishExam(false);
+  }
+  function examGo(k) { if (k < 0 || k >= state.m.questions.length) return; state.s.i = k; store.save(saved); renderExam(); window.scrollTo(0, 0); }
+  function examFlag() { const s = state.s; s.flag[s.i] = !s.flag[s.i]; store.save(saved); renderExam(); }
+  function examPick(oi) {
+    const s = state.s, need = state.m.questions[s.i].answer.length, p = s.picked[s.i];
+    if (p.includes(oi)) s.picked[s.i] = p.filter(x => x !== oi);
+    else if (need === 1) s.picked[s.i] = [oi];
+    else if (p.length < need) p.push(oi);
+    store.save(saved); renderExam();
+  }
+  function examKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const s = state.s, k = e.key.toUpperCase();
+    if (k === "ARROWRIGHT") return examGo(s.i + 1);
+    if (k === "ARROWLEFT") return examGo(s.i - 1);
+    if (k === "F") return examFlag();
+    const pos = k.length === 1 ? LETTERS.indexOf(k) : -1;
+    if (pos >= 0 && pos < s.order[s.i].length) examPick(s.order[s.i][pos]);
+  }
+
+  function finishExam(timeUp) {
+    const { m, s } = state;
+    const open = m.questions.filter((q, k) => s.picked[k].length !== q.answer.length).length;
+    if (!timeUp && !confirm(open ? `${open} question${open > 1 ? "s are" : " is"} not fully answered and will count as wrong. Submit anyway?` : "Submit the exam and see your score?")) return;
+    s.result = { right: m.questions.filter((q, k) => isRight(q, s.picked[k])).length, timeUp };
+    store.save(saved); examResult(m);
+  }
+
+  function examResult(m) {
+    state = null; setNav("mock");
+    const s = sits()[m.id], n = m.questions.length, pct = Math.round(s.result.right / n * 100), col = pct >= 75 ? "var(--ok)" : "var(--bad)";
+    const rows = m.questions.map((q, k) => ({ q, k, ok: isRight(q, s.picked[k]) }));
+    const bars = DOMAINS.map(d => {
+      const r = rows.filter(x => x.q.domain === d.id), g = r.filter(x => x.ok).length, p = Math.round(g / r.length * 100);
+      return `<div class="bar"><span>${esc(d.name)}</span><div class="track"><div style="width:${p}%;background:${p >= 75 ? "var(--ok)" : "var(--bad)"}"></div></div><span>${g}/${r.length}</span></div>`;
+    }).join("");
+    const rev = x => `<details class="rev"><summary>${s.flag[x.k] ? "⚑ " : ""}<b>${x.k + 1}.</b> <span class="chip">${esc(x.q.topic)}</span> ${fmt(x.q.q.slice(0, 110))}…</summary><p>${fmt(x.q.q)}</p>${s.order[x.k].map(oi => {
+      const o = x.q.options[oi], a = x.q.answer.includes(oi), p = s.picked[x.k].includes(oi);
+      return `<div style="margin:6px 0"><b style="color:${a ? "var(--ok)" : p ? "var(--bad)" : "var(--muted)"}">${a ? "✓" : p ? "✗" : "•"}</b> ${fmt(o.t)}${p ? " <b>(your answer)</b>" : ""}<div class="why">${fmt(o.why)}</div></div>`;
+    }).join("")}<div class="tip"><b>Exam tip:</b> ${fmt(x.q.tip)}</div></details>`;
+    const wrong = rows.filter(x => !x.ok), right = rows.filter(x => x.ok);
+    app.innerHTML = `
+      <div class="card"><div class="muted small">${esc(m.name)}</div>
+        <p class="score" style="color:${col}">${pct}%</p>
+        <div>${s.result.right} of ${n} correct · time used ${hms(s.used)}${s.result.timeUp ? " · time ran out" : ""}</div>
+        <p class="muted small">The real exam uses a scaled score (pass mark 750 of 1000), so this percentage is only a guide. Aim for 80% or more.</p>
+        <h2 style="margin-top:18px">By domain</h2>${bars}
+        <div class="actions">${wrong.length ? `<button class="btn primary" id="exRetry">Practise the ${wrong.length} wrong question${wrong.length > 1 ? "s" : ""}</button>` : ""}<button class="btn" id="exBack">Back to mock exams</button></div></div>
+      ${wrong.length ? `<div class="card"><h2>Wrong or unanswered (${wrong.length})</h2>${wrong.map(rev).join("")}</div>` : ""}
+      ${right.length ? `<div class="card"><h2>Correct (${right.length})</h2><p class="muted small" style="margin-top:-4px">⚑ marks questions you flagged. Read those too.</p>${right.map(rev).join("")}</div>` : ""}`;
+    const r = document.getElementById("exRetry"); if (r) r.onclick = () => start(wrong.map(x => x.q), true);
+    document.getElementById("exBack").onclick = mocks;
+    window.scrollTo(0, 0);
+  }
+
+  // <<< mock exams
   // keyboard
   document.addEventListener("keydown", e => {
+    if (state && state.view === "exam") { examKey(e); return; }
     if (!state || state.view !== "quiz" || e.target.tagName === "SELECT") return;
     const it = state.items[state.i];
     if (e.key === "Enter") { e.preventDefault(); it.done ? next() : submit(); return; }
