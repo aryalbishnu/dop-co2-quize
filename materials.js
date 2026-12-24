@@ -3,6 +3,7 @@
 // PDFs you upload in the app are stored in your browser (IndexedDB), not in this list.
 
 window.MATERIALS = [
+  { domain: null, topics: [], title: "Final cheat sheet - the day before the exam (all 6 domains)", file: "pdfs/Final_Exam_Cheat_Sheet.pdf" },
   { domain: null, topics: [], title: "DOP-C02 study timeline (Oct 13 - Dec 17)", file: "pdfs/DOP-C02_Study_Timeline.pdf" },
   { domain: "d1", topics: ["CodeCommit"], title: "Week 1 notes - AWS CodeCommit", file: "pdfs/Week1_CodeCommit.pdf" },
   { domain: "d1", topics: ["CodeBuild"], title: "Week 1 notes - AWS CodeBuild", file: "pdfs/Week1_CodeBuild.pdf" },

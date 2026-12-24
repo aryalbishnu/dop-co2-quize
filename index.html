@@ -125,9 +125,9 @@
 </div></header>
 <main id="app"></main>
 
-<script src="questions.js?v=2026-12-04f"></script>
-<script src="cheatsheets.js?v=2026-12-04f"></script>
-<script src="materials.js?v=2026-12-04f"></script>
+<script src="questions.js?v=2026-12-24a"></script>
+<script src="cheatsheets.js?v=2026-12-24a"></script>
+<script src="materials.js?v=2026-12-24a"></script>
 <script>
 (() => {
   const app = document.getElementById("app");
@@ -480,7 +480,7 @@
     const dom = DOMAINS.find(d => d.id === cur.domain);
     const md = s => fmt(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 
-    const picker = DOMAINS.map(d => {
+    const picker = [{ id: null, name: "Final review" }, ...DOMAINS].map(d => {
       const cs = list.filter(c => c.domain === d.id);
       return cs.length ? `<div class="small muted" style="margin:8px 0 6px">${esc(d.name)}</div>
         <div class="row" style="gap:8px">${cs.map(c => `<button class="btn sm ${key(c.domain, c.topic) === ck ? "primary" : ""}" data-cs="${esc(key(c.domain, c.topic))}">${esc(c.topic)}</button>`).join("")}</div>` : "";
