@@ -4335,5 +4335,2161 @@ window.MOCKS = [
     "tip": "Connection created by IaC = PENDING until the console handshake."
    }
   ]
+ },
+ {
+  "id": "mock3",
+  "name": "Mock Exam 3",
+  "desc": "Confusing pattern: scenarios where every option looks right and one detail decides",
+  "minutes": 180,
+  "questions": [
+   {
+    "id": "mock3-08",
+    "domain": "d1",
+    "topic": "CodeDeploy",
+    "q": "CodeDeploy deploys to 40 instances behind an ALB, one instance at a time. Each instance spends five minutes in BlockTraffic, and a release takes almost four hours. Requests to the application finish in less than two seconds. Only one instance may be out of service at a time. What should be changed?",
+    "options": [
+     {
+      "t": "The health check interval of the target group, to a value of a few seconds",
+      "why": "It shortens AllowTraffic, not BlockTraffic."
+     },
+     {
+      "t": "The deregistration delay of the target group, to a value of a few seconds",
+      "why": "BlockTraffic waits for deregistration, which takes 300 seconds by default."
+     },
+     {
+      "t": "The timeout of the ApplicationStop script in the AppSpec file, to a few seconds",
+      "why": "This event isn't the slow one."
+     },
+     {
+      "t": "The deployment configuration, to one that updates half of the instances at a time",
+      "why": "More than one instance would be out of service."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Slow BlockTraffic = deregistration delay."
+   },
+   {
+    "id": "mock3-27",
+    "domain": "d2",
+    "topic": "AppConfig",
+    "q": "A Lambda function calls the AppConfig API on every invocation to read its feature flags. Response times and costs have risen with traffic. Flag changes must still take effect within about one minute, without a new deployment of the function. What should the team do?",
+    "options": [
+     {
+      "t": "Add the AWS AppConfig Agent Lambda extension, and read the flags from its local endpoint",
+      "why": "The extension caches the configuration and polls for updates in the background."
+     },
+     {
+      "t": "Add an Amazon API Gateway cache with a TTL of one minute in front of the function",
+      "why": "It caches responses to users, not the flags."
+     },
+     {
+      "t": "Add provisioned concurrency to the function, and read the flags in the initialization code",
+      "why": "Environments that live for hours would keep old flags."
+     },
+     {
+      "t": "Add the flags to the environment variables of the function, and update them with a pipeline",
+      "why": "Changing them updates the function configuration, which is a deployment."
+     }
+    ],
+    "answer": [
+     0
+    ],
+    "tip": "AppConfig in Lambda = agent extension."
+   },
+   {
+    "id": "mock3-46",
+    "domain": "d4",
+    "topic": "CloudWatch Logs",
+    "q": "A log group in account A should stream to a Kinesis data stream in account B. Creating the subscription filter in account A with the ARN of the stream fails. The stream works, and both accounts are in the same Region. What should be set up in account B?",
+    "options": [
+     {
+      "t": "A resource policy on the stream that allows the log group of account A as a principal",
+      "why": "A log group isn't a principal, and the filter can't point directly to this stream."
+     },
+     {
+      "t": "An IAM role with permission to write to the stream, which users in account A can assume",
+      "why": "A role alone isn't enough. The filter needs a destination ARN."
+     },
+     {
+      "t": "A CloudWatch Logs destination for the stream, with an access policy that allows account A",
+      "why": "For cross-account delivery, the filter must point to a logical destination."
+     },
+     {
+      "t": "A CloudWatch observability sink, with a policy that allows links from account A",
+      "why": "It shares data for viewing and doesn't deliver to a stream."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Cross-account subscription = destination + access policy."
+   },
+   {
+    "id": "mock3-06",
+    "domain": "d1",
+    "topic": "CodeBuild",
+    "q": "A public GitHub repository uses a CodeBuild webhook for pull requests. The project role can deploy to a test account. A person outside the company opened a pull request from a fork that changed buildspec.yml and printed the role credentials. Which TWO changes reduce this risk? (Choose TWO.)",
+    "options": [
+     {
+      "t": "Add a webhook filter on the actor account ID, so that only listed users start builds",
+      "why": "Pull requests from unknown people no longer start a build."
+     },
+     {
+      "t": "Move the credentials to Secrets Manager, and let the project role read them during the build",
+      "why": "The same role would still be exposed."
+     },
+     {
+      "t": "Add a check at the top of buildspec.yml that stops the build when the author isn't an employee",
+      "why": "The pull request can change this file."
+     },
+     {
+      "t": "Use a separate project for pull requests, with a role that has no deployment permissions",
+      "why": "Untrusted code then runs with very few rights."
+     },
+     {
+      "t": "Add a webhook filter on the head reference, so that only branches named feature start builds",
+      "why": "The person who opens the pull request chooses the branch name."
+     }
+    ],
+    "answer": [
+     0,
+     3
+    ],
+    "tip": "Fork pull requests = untrusted code. Limit who starts it and what it can do.",
+    "multi": true
+   },
+   {
+    "id": "mock3-03",
+    "domain": "d1",
+    "topic": "CodePipeline",
+    "q": "A repository is in CodeCommit in account A. The pipeline is in account B and assumes a role in account A for the source action. Starting the pipeline manually works, but a push doesn't start it. An EventBridge rule for repository changes exists in account B. What is needed?",
+    "options": [
+     {
+      "t": "A change of the EventBridge rule in account B so that its event pattern contains the account ID of account A",
+      "why": "The events never reach the bus in account B."
+     },
+     {
+      "t": "A CodeCommit approval rule template in account A that is associated with the pipeline in account B",
+      "why": "Approval rules concern pull requests."
+     },
+     {
+      "t": "A trust policy on the role in account A that allows events.amazonaws.com from account B to assume it",
+      "why": "Trust for that role doesn't deliver events to account B."
+     },
+     {
+      "t": "A rule in account A that forwards the event to the bus in account B, and a bus policy there that accepts it",
+      "why": "CodeCommit events are published only in the account that owns the repository."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Events stay in the source account until they're forwarded."
+   },
+   {
+    "id": "mock3-11",
+    "domain": "d1",
+    "topic": "Lambda Versions and Aliases",
+    "q": "A Node.js Lambda function is called through the alias \"live\". Provisioned concurrency was set on version 12. After each release, the pipeline publishes a new version and moves the alias, and users then see slow first requests again. What is the best correction?",
+    "options": [
+     {
+      "t": "Configure reserved concurrency on the function with the same value",
+      "why": "It limits and guarantees capacity but doesn't keep environments warm."
+     },
+     {
+      "t": "Configure SnapStart on the function and publish a version again",
+      "why": "SnapStart doesn't support the Node.js runtime."
+     },
+     {
+      "t": "Configure provisioned concurrency on $LATEST instead of the version",
+      "why": "Provisioned concurrency can't be set on $LATEST."
+     },
+     {
+      "t": "Configure provisioned concurrency on the alias instead of the version",
+      "why": "The setting then follows the alias to each new version."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Provisioned concurrency belongs on the alias."
+   },
+   {
+    "id": "mock3-48",
+    "domain": "d4",
+    "topic": "Synthetics, RUM and Insights",
+    "q": "A CloudWatch Synthetics canary tests an internal application. It was placed in private subnets without internet access. The application's access log shows successful requests from the canary, but each run fails and no screenshots or metrics appear. What should be added?",
+    "options": [
+     {
+      "t": "A public IP address for the canary and a route to the internet gateway of the VPC",
+      "why": "A canary in a VPC doesn't get a public address."
+     },
+     {
+      "t": "A gateway endpoint for Amazon S3 and an interface endpoint for CloudWatch monitoring",
+      "why": "The canary must store its artifacts in S3 and publish metrics."
+     },
+     {
+      "t": "An interface endpoint for CloudWatch Synthetics and an inbound rule for the canary",
+      "why": "It allows calls to the Synthetics API, which the canary run doesn't need."
+     },
+     {
+      "t": "A longer timeout for the canary and a larger memory setting for its function",
+      "why": "The requests succeed. The upload of results has no path."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Canary in a VPC = path to S3 and CloudWatch."
+   },
+   {
+    "id": "mock3-09",
+    "domain": "d1",
+    "topic": "CodeDeploy",
+    "q": "An ECS service uses CodeDeploy blue/green with a canary configuration and an alarm that starts a rollback. Last week, the alarm fired 10 minutes after all traffic had moved, and the return to the old version took 15 minutes because new tasks had to start. How can the next rollback be nearly immediate?",
+    "options": [
+     {
+      "t": "Increase the interval between the first and the second step of the canary",
+      "why": "The alarm fired after the shift, so the old tasks would still be gone."
+     },
+     {
+      "t": "Increase the wait time before the original task set is terminated",
+      "why": "While the old tasks still run, a rollback only moves the listener back."
+     },
+     {
+      "t": "Increase the desired count of the service before each deployment starts",
+      "why": "More tasks of the new version don't help a rollback."
+     },
+     {
+      "t": "Increase the health check grace period of the service to more than 15 minutes",
+      "why": "It would make ECS ignore failed checks for longer."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Fast rollback after full shift = keep blue running longer."
+   },
+   {
+    "id": "mock3-37",
+    "domain": "d3",
+    "topic": "ELB",
+    "q": "A Network Load Balancer has one target in Availability Zone A and four targets in Availability Zone B. The target in zone A is overloaded, while those in zone B are almost idle. The number of targets in each zone can't be changed. What should the engineer do?",
+    "options": [
+     {
+      "t": "Turn on stickiness by source IP for the target group of the load balancer",
+      "why": "It can make the distribution more uneven."
+     },
+     {
+      "t": "Turn on least outstanding requests for the target group of the load balancer",
+      "why": "This algorithm exists only for ALBs."
+     },
+     {
+      "t": "Turn on client IP preservation for the target group of the load balancer",
+      "why": "It changes the source address that targets see."
+     },
+     {
+      "t": "Turn on cross-zone load balancing for the Network Load Balancer",
+      "why": "It's off by default for NLBs. With it, each target gets a similar share."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Uneven zones behind an NLB = cross-zone is off by default."
+   },
+   {
+    "id": "mock3-61",
+    "domain": "d5",
+    "topic": "Troubleshooting",
+    "q": "S3 event notifications invoke a Lambda function. When processing fails, the event is lost after two retries. The team needs the original event together with the error message and stack trace of the function, stored for later analysis, without changing the code. What should be configured?",
+    "options": [
+     {
+      "t": "A dead-letter queue for asynchronous invocations",
+      "why": "It holds the event and basic error attributes, but not the full response with the stack trace."
+     },
+     {
+      "t": "An on-failure destination in an event source mapping",
+      "why": "S3 invokes the function directly, without an event source mapping."
+     },
+     {
+      "t": "A dead-letter queue in the S3 event notification",
+      "why": "S3 notifications have no such setting."
+     },
+     {
+      "t": "An on-failure destination for asynchronous invocations",
+      "why": "The record contains the request and the function's error response."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Event + error details = destination. Event only = DLQ."
+   },
+   {
+    "id": "mock3-43",
+    "domain": "d4",
+    "topic": "CloudWatch Alarms",
+    "q": "An alarm watches the p99 latency of a service that is rarely used at night. It often fires when only two or three requests arrive in a period, because one slow request sets the value. The alarm must stay as sensitive as it is now during the day. What should be changed?",
+    "options": [
+     {
+      "t": "Set the alarm to ignore percentiles that are based on low sample counts",
+      "why": "The alarm keeps its state when there are too few samples to be meaningful."
+     },
+     {
+      "t": "Set the alarm to a period of one day for the metric",
+      "why": "It would react much later during the day."
+     },
+     {
+      "t": "Set the alarm to treat missing data as not breaching in all periods",
+      "why": "Samples exist, so data isn't missing."
+     },
+     {
+      "t": "Set the alarm to use the average of the latency metric",
+      "why": "It would be less sensitive to slow requests during the day."
+     }
+    ],
+    "answer": [
+     0
+    ],
+    "tip": "Percentile alarm at low traffic = low-sample setting."
+   },
+   {
+    "id": "mock3-23",
+    "domain": "d2",
+    "topic": "StackSets",
+    "q": "A StackSet operation deploys to 100 accounts in each of two Regions. It must work on 20 accounts at a time and continue as long as no more than five accounts fail in a Region. With a failure tolerance of 5 and a maximum concurrency of 20, only six accounts are processed at once. What should be changed?",
+    "options": [
+     {
+      "t": "Set the failure tolerance to 19 accounts",
+      "why": "The operation would continue with far more failures than allowed."
+     },
+     {
+      "t": "Set the concurrency mode to soft failure tolerance",
+      "why": "In strict mode, concurrency is limited to the failure tolerance plus one."
+     },
+     {
+      "t": "Set the managed execution to active",
+      "why": "It lets non-conflicting operations run together and doesn't change this limit."
+     },
+     {
+      "t": "Set the region concurrency type to parallel for both Regions",
+      "why": "It runs Regions at the same time but doesn't raise the number of accounts in each Region."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Concurrency capped at tolerance + 1 = strict mode."
+   },
+   {
+    "id": "mock3-30",
+    "domain": "d2",
+    "topic": "AWS Config",
+    "q": "A CI account creates and deletes thousands of EC2 instances and network interfaces every day. The AWS Config bill has grown strongly because of these two resource types. Auditors accept one configuration record per day for them, but want continuous recording for all other types. What should be changed?",
+    "options": [
+     {
+      "t": "Set the delivery frequency of the configuration snapshot to 24 hours",
+      "why": "It changes how often snapshots are delivered, not what is recorded."
+     },
+     {
+      "t": "Set a daily recording frequency override for the two types in the configuration recorder",
+      "why": "The two types are recorded once a day, and all others stay continuous."
+     },
+     {
+      "t": "Set all Config rules that use the two types to a periodic trigger with a period of 24 hours",
+      "why": "Evaluation changes, but every configuration change is still recorded."
+     },
+     {
+      "t": "Set the two types as excluded from recording in the configuration recorder",
+      "why": "There would be no daily record for the auditors."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Config cost from short-lived resources = daily recording override."
+   },
+   {
+    "id": "mock3-02",
+    "domain": "d1",
+    "topic": "CodePipeline",
+    "q": "A V2 pipeline deploys to production. After the deploy stage reports success, errors sometimes appear within 10 minutes. The company wants the pipeline to watch an existing CloudWatch alarm for 15 minutes after the stage and to return the stage to its last successful version if the alarm fires. No new compute should be added. What should be configured?",
+    "options": [
+     {
+      "t": "A before-entry condition on the deploy stage with a CloudWatch alarm rule and a fail result",
+      "why": "It's checked before the deployment starts."
+     },
+     {
+      "t": "A new stage with a Lambda action that waits 15 minutes and then reads the state of the alarm",
+      "why": "It's custom compute, and a Lambda function can't run beyond 15 minutes."
+     },
+     {
+      "t": "An on-success condition on the deploy stage with a CloudWatch alarm rule and a rollback result",
+      "why": "The condition is checked after the stage succeeds and can roll the stage back."
+     },
+     {
+      "t": "An on-failure setting on the deploy stage with automatic retry of the actions that failed",
+      "why": "The stage succeeds, so this setting never applies."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Problem appears AFTER a successful stage = on-success condition with rollback."
+   },
+   {
+    "id": "mock3-44",
+    "domain": "d4",
+    "topic": "CloudWatch Alarms",
+    "q": "A composite alarm pages the on-call engineer. During a weekly maintenance job, a separate alarm named maintenance-active is in the ALARM state. No pages should be sent in this time or in the five minutes after it, but the states of all alarms must stay correct. What is the simplest solution?",
+    "options": [
+     {
+      "t": "Set a filter policy on the SNS topic that rejects messages while the maintenance-active alarm is in the ALARM state",
+      "why": "Filter policies can't read the state of an alarm."
+     },
+     {
+      "t": "Set the rule of the composite alarm to exclude maintenance-active with NOT, and add a delay of five minutes to it",
+      "why": "The state would show OK during a real problem, and rules have no delay."
+     },
+     {
+      "t": "Set maintenance-active as the actions suppressor of the composite alarm, with an extension period of five minutes",
+      "why": "Actions are held back, while the alarm still changes its state."
+     },
+     {
+      "t": "Set a scheduled function that disables the actions of all child alarms and enables them again after five minutes",
+      "why": "It needs code, and a failed run could leave the actions turned off."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Mute the actions but keep the state = actions suppressor."
+   },
+   {
+    "id": "mock3-10",
+    "domain": "d1",
+    "topic": "Lambda Versions and Aliases",
+    "q": "A SAM template defines a DeploymentPreference with a PreTraffic hook function. In the logs, the hook finishes its tests without errors, but every deployment stays in progress for an hour and then fails. Traffic never moves. What is wrong?",
+    "options": [
+     {
+      "t": "The hook doesn't return a JSON object with the status \"Succeeded\" to CodeDeploy",
+      "why": "CodeDeploy doesn't read the return value."
+     },
+     {
+      "t": "The hook has no permission to call lambda:UpdateAlias on the function under test",
+      "why": "CodeDeploy moves the traffic, not the hook."
+     },
+     {
+      "t": "The hook runs against the new version, which has no traffic before the canary starts",
+      "why": "A hook can invoke the new version directly by its number."
+     },
+     {
+      "t": "The hook doesn't call PutLifecycleEventHookExecutionStatus with the result",
+      "why": "CodeDeploy waits for this call and fails the event if it never arrives."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "CodeDeploy Lambda hooks must report back with an API call."
+   },
+   {
+    "id": "mock3-05",
+    "domain": "d1",
+    "topic": "CodeBuild",
+    "q": "Builds in 30 CodeBuild projects pull base images from Docker Hub and often fail with a \"toomanyrequests\" error. Security also wants the base images to be scanned. The company wants one solution with little change in each project. What should it do?",
+    "options": [
+     {
+      "t": "Turn on ECR replication for the registry, and set Docker Hub as the source of the base images",
+      "why": "Replication works only between ECR registries."
+     },
+     {
+      "t": "Turn on local Docker layer caching in all projects, and add Docker Hub credentials to the build role",
+      "why": "The local cache is best effort, and images aren't scanned."
+     },
+     {
+      "t": "Store Docker Hub credentials in Secrets Manager, and log in at the start of every buildspec file",
+      "why": "It raises the limit, but doesn't scan base images and still depends on Docker Hub."
+     },
+     {
+      "t": "Create an ECR pull through cache rule with Docker Hub credentials, and pull through the ECR address",
+      "why": "Images are cached in ECR, where they can also be scanned."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Docker Hub limits + scanning = ECR pull through cache."
+   },
+   {
+    "id": "mock3-34",
+    "domain": "d3",
+    "topic": "Auto Scaling",
+    "q": "A stateless service runs on Spot Instances in an Auto Scaling group with a single instance type. During the last month, many instances were interrupted at the same time and capacity dropped. The company wants to stay on Spot and reduce the effect of interruptions. Which TWO changes should be made? (Choose TWO.)",
+    "options": [
+     {
+      "t": "Turn on termination protection in the launch template, so that interrupted instances are stopped instead",
+      "why": "It doesn't apply to Spot interruptions."
+     },
+     {
+      "t": "Use several Availability Zones for the same instance type, with the lowest-price allocation strategy",
+      "why": "The cheapest pools are often the ones with the highest interruption risk."
+     },
+     {
+      "t": "Turn on scale-in protection for the group, so that Amazon EC2 can't interrupt instances that serve traffic",
+      "why": "It doesn't prevent Spot interruptions."
+     },
+     {
+      "t": "Use several instance types and Availability Zones, with the price-capacity-optimized allocation strategy",
+      "why": "Instances come from the pools with the most spare capacity."
+     },
+     {
+      "t": "Turn on Capacity Rebalancing, so that a replacement starts when an instance has a higher risk of interruption",
+      "why": "The group acts before the two-minute notice arrives."
+     }
+    ],
+    "answer": [
+     3,
+     4
+    ],
+    "tip": "Spot = more pools + capacity-aware strategy + rebalancing.",
+    "multi": true
+   },
+   {
+    "id": "mock3-71",
+    "domain": "d6",
+    "topic": "Security Services",
+    "q": "An approved vulnerability scanner on one EC2 instance causes the same GuardDuty finding type every day. Analysts no longer want to see these findings in Security Hub. The findings must still be available in GuardDuty for an audit, and the same finding type must still be reported for all other instances. What should be done?",
+    "options": [
+     {
+      "t": "Create a suppression rule for this finding type and the ID of the scanner instance",
+      "why": "Matching findings are archived automatically and aren't sent on, but remain in GuardDuty."
+     },
+     {
+      "t": "Create an exclusion tag for the scanner instance, and turn off the finding type in the detector",
+      "why": "Single finding types can't be turned off for a detector."
+     },
+     {
+      "t": "Create an EventBridge rule for this finding type that deletes the findings from Security Hub",
+      "why": "Findings can't simply be deleted there, and it needs more work."
+     },
+     {
+      "t": "Create a trusted IP list with the address of the scanner instance for the detector",
+      "why": "GuardDuty wouldn't generate findings for these addresses, so there's nothing for the audit."
+     }
+    ],
+    "answer": [
+     0
+    ],
+    "tip": "Keep but hide = suppression rule. Never generate = trusted IP list."
+   },
+   {
+    "id": "mock3-24",
+    "domain": "d2",
+    "topic": "AWS CDK",
+    "q": "A CDK application uses Vpc.fromLookup. The synth step runs in a CodeBuild project of a tools account that isn't allowed to access the target account. It fails, although cdk synth works on the developers' laptops. Results must also be the same on each run. What should the team do?",
+    "options": [
+     {
+      "t": "Commit the cdk.out folder of a developer to the repository",
+      "why": "Generated output becomes outdated with each code change."
+     },
+     {
+      "t": "Add the --hotswap option and bootstrap the tools account again",
+      "why": "Hotswap concerns deployments in development."
+     },
+     {
+      "t": "Commit cdk.context.json with the lookup results to the repository",
+      "why": "Synth then uses the stored values and needs no access to the target account."
+     },
+     {
+      "t": "Add the --no-lookups option and remove cdk.context.json from the repository",
+      "why": "Without the stored values, synth can't resolve the lookup."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Deterministic synth = commit cdk.context.json."
+   },
+   {
+    "id": "mock3-57",
+    "domain": "d5",
+    "topic": "OpsCenter, Incident Manager and Automation",
+    "q": "A remediation runbook resizes a database. In development accounts it should run at once. In production, one of three database administrators must agree first, and the runbook must continue by itself after that. The company wants one Automation runbook for both cases. Which solution fits?",
+    "options": [
+     {
+      "t": "Use an aws:invokeLambdaFunction step that sends an email and polls a mailbox for up to three hours",
+      "why": "A Lambda function can't run for so long, and it needs custom code."
+     },
+     {
+      "t": "Use an aws:assertAwsResourceProperty step that checks a tag which administrators set on the database",
+      "why": "The step fails if the tag isn't there and doesn't wait for a person."
+     },
+     {
+      "t": "Use an aws:branch step on the environment and an aws:approve step in the production path",
+      "why": "The runbook pauses for the approval and then continues in the same execution."
+     },
+     {
+      "t": "Use an aws:sleep step in the production path and let administrators cancel the execution if needed",
+      "why": "Without an answer, the change would run with no approval."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "One runbook, sometimes approval = branch + approve."
+   },
+   {
+    "id": "mock3-59",
+    "domain": "d5",
+    "topic": "Troubleshooting",
+    "q": "A checkout Lambda function returns throttling errors each night while a reporting function runs with hundreds of parallel executions. Both functions use the default settings, and the account has a concurrency quota of 1,000. Checkout must always have capacity, and reporting may take longer. Which TWO settings help? (Choose TWO.)",
+    "options": [
+     {
+      "t": "Provisioned concurrency with a high value for the reporting function",
+      "why": "It would take even more capacity from the pool."
+     },
+     {
+      "t": "A longer timeout for the checkout function",
+      "why": "Throttled calls never start, so the timeout doesn't matter."
+     },
+     {
+      "t": "Reserved concurrency with a low value for the reporting function",
+      "why": "It limits how much of the quota the reports can use."
+     },
+     {
+      "t": "Reserved concurrency for the checkout function",
+      "why": "Other functions can't use this part of the quota."
+     },
+     {
+      "t": "A higher memory setting for the checkout function",
+      "why": "Memory doesn't influence the concurrency quota."
+     }
+    ],
+    "answer": [
+     2,
+     3
+    ],
+    "tip": "Noisy neighbour in Lambda = reserved concurrency.",
+    "multi": true
+   },
+   {
+    "id": "mock3-33",
+    "domain": "d3",
+    "topic": "Multi-Region Data",
+    "q": "A contract requires that 99.9% of new objects in an S3 bucket are copied to a second Region within 15 minutes, and that operators are alerted when an object takes longer. Cross-Region Replication is already on. What should be added?",
+    "options": [
+     {
+      "t": "S3 Batch Replication, with a job that runs every 15 minutes on the bucket",
+      "why": "Batch jobs are for existing objects and give no such guarantee."
+     },
+     {
+      "t": "S3 Replication Time Control, with an alert on its events for missed thresholds",
+      "why": "It has a service level agreement for 15 minutes and sends events for late objects."
+     },
+     {
+      "t": "S3 Transfer Acceleration, with an alarm on the latency metrics of the bucket",
+      "why": "It speeds up client transfers, not replication."
+     },
+     {
+      "t": "S3 Multi-Region Access Points, with failover controls for the two buckets",
+      "why": "It routes requests to buckets and doesn't control replication time."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "15 minutes guaranteed = Replication Time Control."
+   },
+   {
+    "id": "mock3-50",
+    "domain": "d4",
+    "topic": "CloudTrail",
+    "q": "A company needs a record of each deletion of objects under the prefix legal/ in one S3 bucket. The bucket gets millions of reads and writes each day, and turning on all data events was too expensive. What should be configured on the trail?",
+    "options": [
+     {
+      "t": "Basic event selectors for write-only data events on the bucket and its prefix",
+      "why": "All uploads under the prefix would be recorded as well."
+     },
+     {
+      "t": "Management events for write-only operations with the bucket as a resource filter",
+      "why": "Object deletions are data events."
+     },
+     {
+      "t": "Insights events for the rate of delete calls with the bucket as a resource filter",
+      "why": "Insights reports unusual rates, not each deletion."
+     },
+     {
+      "t": "Advanced event selectors for DeleteObject events and the ARN prefix of legal/",
+      "why": "Only the matching events are recorded and charged."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Only certain data events = advanced event selectors."
+   },
+   {
+    "id": "mock3-35",
+    "domain": "d3",
+    "topic": "Auto Scaling",
+    "q": "Workers in an Auto Scaling group process video jobs of 10 to 90 minutes from an SQS queue. When the queue gets shorter, the group scales in and terminates workers in the middle of a job, although other workers are idle. Idle workers should be removed first. What should be done?",
+    "options": [
+     {
+      "t": "Let each worker turn on its own scale-in protection while it processes a job",
+      "why": "Auto Scaling then selects only workers without protection, which are the idle ones."
+     },
+     {
+      "t": "Let each worker extend the visibility timeout of the message while it processes a job",
+      "why": "This prevents duplicates but not the termination of the worker."
+     },
+     {
+      "t": "Set the termination policy of the group to OldestInstance with a cooldown of 90 minutes",
+      "why": "The oldest worker may be busy."
+     },
+     {
+      "t": "Set a default instance warmup of 90 minutes in the target tracking policy of the group",
+      "why": "The warmup concerns new instances and their metrics."
+     }
+    ],
+    "answer": [
+     0
+    ],
+    "tip": "Don't terminate busy workers = scale-in protection per instance."
+   },
+   {
+    "id": "mock3-39",
+    "domain": "d3",
+    "topic": "Decoupling",
+    "q": "An SQS FIFO queue receives orders of 5,000 customers. The producer uses the same message group ID for all messages. When one order can't be processed, all other orders wait. The order of messages must be kept for each customer only. Which TWO changes should be made? (Choose TWO.)",
+    "options": [
+     {
+      "t": "Use the order ID as the message deduplication ID",
+      "why": "It prevents duplicates within five minutes but doesn't unblock other orders."
+     },
+     {
+      "t": "Use high throughput mode with the existing message group ID",
+      "why": "One group is still processed strictly in order."
+     },
+     {
+      "t": "Use the customer ID as the message group ID",
+      "why": "Groups are processed in parallel, and the order is kept inside each group."
+     },
+     {
+      "t": "Add a standard dead-letter queue with a maximum receive count",
+      "why": "The dead-letter queue of a FIFO queue must also be FIFO."
+     },
+     {
+      "t": "Add a FIFO dead-letter queue with a maximum receive count",
+      "why": "A bad message is moved away and no longer blocks its group."
+     }
+    ],
+    "answer": [
+     2,
+     4
+    ],
+    "tip": "FIFO blocked = one group ID for everything.",
+    "multi": true
+   },
+   {
+    "id": "mock3-40",
+    "domain": "d3",
+    "topic": "Caching",
+    "q": "An application uses ElastiCache for Redis with cluster mode disabled, one primary and two replicas, and Multi-AZ with automatic failover. During a failover test, a replica became primary within a minute, but the application had write errors until it was reconfigured. What is the cause?",
+    "options": [
+     {
+      "t": "The application connects to the primary endpoint instead of the reader endpoint of the group",
+      "why": "The primary endpoint would be correct for writes."
+     },
+     {
+      "t": "The application connects to the node endpoint of the old primary instead of the primary endpoint",
+      "why": "The primary endpoint always points to the current primary node."
+     },
+     {
+      "t": "The replication group has fewer than three replicas, so the failover needs a manual confirmation",
+      "why": "The failover worked automatically."
+     },
+     {
+      "t": "The replication group has no global datastore, so replicas can't accept writes after a failover",
+      "why": "A global datastore is for several Regions."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Writes = primary endpoint, never a node endpoint."
+   },
+   {
+    "id": "mock3-68",
+    "domain": "d6",
+    "topic": "KMS and Encryption",
+    "q": "An analytics job reads millions of small objects from an S3 bucket that uses SSE-KMS with a customer managed key. The KMS costs are high, and the job sometimes gets KMS throttling errors. The key and its access control must be kept. What should be done?",
+    "options": [
+     {
+      "t": "Turn on S3 Bucket Keys, which then take effect at once for the existing objects in the bucket",
+      "why": "Existing objects keep their present encryption setting until they're rewritten."
+     },
+     {
+      "t": "Turn on S3 Bucket Keys, and copy the existing objects so that they use it too",
+      "why": "S3 then sends far fewer requests to KMS. The setting applies only to newly written objects."
+     },
+     {
+      "t": "Turn on automatic key rotation, so that the requests are spread over several key versions",
+      "why": "Rotation doesn't reduce the number of requests."
+     },
+     {
+      "t": "Turn on SSE-S3 as the default encryption, and copy the existing objects so that they use it too",
+      "why": "The customer managed key and its access control would be lost."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "KMS cost and throttling with S3 = Bucket Keys + rewrite old objects."
+   },
+   {
+    "id": "mock3-25",
+    "domain": "d2",
+    "topic": "Systems Manager",
+    "q": "Engineers must connect to instances only with a custom Session Manager document that logs sessions. Their policy allows ssm:StartSession on the instances. Some engineers leave out the document name and get a session without logging. What should the security team change?",
+    "options": [
+     {
+      "t": "Deny ssm:SendCommand for the AWS-RunShellScript document, and keep the permission for StartSession on the instances",
+      "why": "Run Command isn't how these sessions are started."
+     },
+     {
+      "t": "Deny ssm:TerminateSession for engineers, and turn on session logging in the instance profile of all of the instances",
+      "why": "Ending sessions isn't the problem, and an instance profile has no such setting."
+     },
+     {
+      "t": "Allow StartSession on the instances only while the ssm:resourceTag condition for logging is set to true on them",
+      "why": "It restricts the instances, not the document that is used."
+     },
+     {
+      "t": "Allow StartSession on the instances and the document, with the ssm:SessionDocumentAccessCheck condition set to true",
+      "why": "Systems Manager then checks access to the document, including the default one."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Force a session document = SessionDocumentAccessCheck."
+   },
+   {
+    "id": "mock3-19",
+    "domain": "d2",
+    "topic": "CloudFormation Change Control",
+    "q": "An engineer turned off versioning on an S3 bucket in the console. The bucket belongs to a CloudFormation stack, and drift detection shows IN_SYNC. The stack has never been updated since it was created, and versioning had been turned on by hand a year ago. Why isn't the change reported?",
+    "options": [
+     {
+      "t": "Versioning isn't defined in the template, and drift detection compares only properties that are set there",
+      "why": "CloudFormation has no expected value for a property that the template doesn't set."
+     },
+     {
+      "t": "Drift detection needs AWS Config to record the bucket, and it reports IN_SYNC when no data is available",
+      "why": "It doesn't depend on AWS Config."
+     },
+     {
+      "t": "Drift detection runs only after a stack update, and the stack hasn't been updated since it was created",
+      "why": "It can be started at any time."
+     },
+     {
+      "t": "Versioning is a data plane setting, and drift detection compares only control plane settings of a bucket",
+      "why": "Versioning is a bucket configuration that can be checked when it's in the template."
+     }
+    ],
+    "answer": [
+     0
+    ],
+    "tip": "Drift sees only what the template defines."
+   },
+   {
+    "id": "mock3-64",
+    "domain": "d6",
+    "topic": "IAM",
+    "q": "Developers may start EC2 instances and need iam:PassRole for this. A developer started an instance with an administrator role and used its credentials to gain full access. Developers must still be able to use two approved application roles. Which TWO changes to the developer policy prevent this? (Choose TWO.)",
+    "options": [
+     {
+      "t": "Add the iam:PassedToService condition for ec2.amazonaws.com",
+      "why": "The roles can't be passed to other services either."
+     },
+     {
+      "t": "Limit sts:AssumeRole to the ARNs of the two approved roles",
+      "why": "The instance gets its role through PassRole, not through a call by the developer."
+     },
+     {
+      "t": "Limit ec2:RunInstances to instance types with small sizes",
+      "why": "The size of an instance has no effect on its role."
+     },
+     {
+      "t": "Limit iam:PassRole to the ARNs of the two approved roles",
+      "why": "Developers can no longer pass the administrator role."
+     },
+     {
+      "t": "Add the aws:SourceVpc condition to the ec2:RunInstances action",
+      "why": "It limits where the call comes from, not which role is passed."
+     }
+    ],
+    "answer": [
+     0,
+     3
+    ],
+    "tip": "Privilege escalation through EC2 = restrict PassRole.",
+    "multi": true
+   },
+   {
+    "id": "mock3-28",
+    "domain": "d2",
+    "topic": "AWS Organizations",
+    "q": "A company uses SCPs as an allow list. The SCP on the root allows all services. The SCP on the Data OU allows Amazon S3 and AWS Glue. The SCP on an account in this OU allows Amazon S3, AWS Glue and Amazon DynamoDB. An administrator in the account can't use DynamoDB. What should be changed?",
+    "options": [
+     {
+      "t": "Add DynamoDB to the SCP on the root",
+      "why": "The root already allows all services."
+     },
+     {
+      "t": "Add an explicit allow for the account ID to its own SCP",
+      "why": "The account's SCP already allows the service."
+     },
+     {
+      "t": "Add DynamoDB to the SCP on the Data OU",
+      "why": "An action must be allowed at every level from the root to the account."
+     },
+     {
+      "t": "Add a DynamoDB permission to the administrator's IAM policy",
+      "why": "IAM can't add what the SCPs don't allow."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Allow list = every level must allow."
+   },
+   {
+    "id": "mock3-38",
+    "domain": "d3",
+    "topic": "AWS Backup",
+    "q": "A regulator wants proof every month that backups of Amazon RDS and Amazon EBS can really be restored, including a check of the restored data, and that test resources are removed afterwards. The company wants to write as little code as possible. What should it use?",
+    "options": [
+     {
+      "t": "AWS Backup Audit Manager, with a framework and a monthly report on backup activity",
+      "why": "It reports on jobs and settings and doesn't restore anything."
+     },
+     {
+      "t": "AWS Backup restore testing plans, with a validation function started through EventBridge",
+      "why": "AWS Backup runs the restores and cleans up. The function only checks the data and reports the result."
+     },
+     {
+      "t": "AWS Step Functions, with a monthly workflow that restores, checks and deletes resources",
+      "why": "It works, but you'd have to build everything yourself."
+     },
+     {
+      "t": "AWS Resilience Hub, with a monthly assessment of the application against its policy",
+      "why": "It estimates recovery times without restoring backups."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Prove that restores work = Backup restore testing."
+   },
+   {
+    "id": "mock3-73",
+    "domain": "d6",
+    "topic": "WAF, Shield and Firewalls",
+    "q": "A web ACL uses the AWS core rule set. The rule for body size blocks legitimate uploads to /upload. All other paths must keep this protection, and the other rules of the group must still apply to /upload. What should be configured?",
+    "options": [
+     {
+      "t": "Override the body size rule to Count, and add a rate-based rule with a low limit for all paths other than /upload",
+      "why": "A rate limit doesn't replace the check of the body size."
+     },
+     {
+      "t": "Override the body size rule to Count, and add a later rule that blocks requests with its label unless the path is /upload",
+      "why": "The label shows that the rule matched, and the custom rule makes the exception for one path."
+     },
+     {
+      "t": "Add a scope-down statement to the rule group that excludes the path /upload, and keep the body size rule on Block",
+      "why": "None of the group's rules would apply to /upload."
+     },
+     {
+      "t": "Add a rule before the group that allows all requests to the path /upload, and keep the body size rule on Block",
+      "why": "Allow ends the evaluation, so the other rules wouldn't check /upload."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Exception for one rule on one path = Count + label match rule."
+   },
+   {
+    "id": "mock3-07",
+    "domain": "d1",
+    "topic": "CodeDeploy",
+    "q": "CodeDeploy updates an Auto Scaling group with an in-place deployment. While a deployment was running, the group scaled out by three instances. The deployment succeeded, but the three new instances still run the previous revision. What should be configured so this is corrected without manual work?",
+    "options": [
+     {
+      "t": "A rollback of the deployment when the number of instances in the group changes",
+      "why": "No such trigger exists, and it would restore the old revision."
+     },
+     {
+      "t": "Automatic updates to outdated instances in the settings of the deployment group",
+      "why": "CodeDeploy then starts a follow-on deployment for instances with an old revision."
+     },
+     {
+      "t": "A longer heartbeat timeout on the lifecycle hook that CodeDeploy added to the group",
+      "why": "The instances did launch and got the last successful revision."
+     },
+     {
+      "t": "A higher value for minimum healthy hosts in the configuration of the deployment",
+      "why": "It sets how many instances stay in service during a deployment."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Scale-out during a deployment = outdated instances setting."
+   },
+   {
+    "id": "mock3-31",
+    "domain": "d3",
+    "topic": "Multi-Region Data",
+    "q": "A company uses an Aurora Global Database in two Regions. After a planned switchover, application servers still sent writes to the endpoint of the old primary cluster until operators changed the configuration. Future role changes should need no configuration change. What should the application use?",
+    "options": [
+     {
+      "t": "The reader endpoint of the secondary cluster with write forwarding for all connections",
+      "why": "The reader endpoint doesn't follow a role change of the primary for writes."
+     },
+     {
+      "t": "A Route 53 latency record that contains the cluster endpoints of both Regions",
+      "why": "Latency routing doesn't know which cluster is the writer."
+     },
+     {
+      "t": "An RDS Proxy endpoint in the first Region for all write connections",
+      "why": "The proxy belongs to one Region and its cluster."
+     },
+     {
+      "t": "The writer endpoint of the global database for all write connections",
+      "why": "It always points to the writer of the current primary cluster."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Follow the primary automatically = global writer endpoint."
+   },
+   {
+    "id": "mock3-45",
+    "domain": "d4",
+    "topic": "CloudWatch Agent",
+    "q": "A worker process on EC2 instances sometimes ends without a message. The instances stay healthy, with normal CPU and memory. The team wants an alarm when the process isn't running on an instance and wants to avoid scripts of its own. What should be used?",
+    "options": [
+     {
+      "t": "The procstat plugin of the CloudWatch agent, with an alarm on the number of processes found",
+      "why": "It reports how many processes match a name or pattern."
+     },
+     {
+      "t": "The StatusCheckFailed_Instance metric, with an alarm that starts a reboot of the instance",
+      "why": "The instance stays healthy when only a process ends."
+     },
+     {
+      "t": "The collectd plugin of the CloudWatch agent, with an alarm on the CPU use of the instance",
+      "why": "CPU use of the instance doesn't show a missing process."
+     },
+     {
+      "t": "The Inventory capability of Systems Manager, with an alarm on the list of applications",
+      "why": "Inventory lists installed software and runs on a schedule."
+     }
+    ],
+    "answer": [
+     0
+    ],
+    "tip": "Is the process alive? = procstat."
+   },
+   {
+    "id": "mock3-65",
+    "domain": "d6",
+    "topic": "IAM",
+    "q": "A build job assumes role A and uses its temporary credentials to assume role B in another account. Role B has a maximum session duration of 12 hours. Jobs that run longer than one hour fail with expired credentials, and a request for a longer session is rejected. What explains this, and what should be done?",
+    "options": [
+     {
+      "t": "An SCP limits sessions in the other account to one hour, so an exception for role B must be added to it",
+      "why": "SCPs don't set the duration of sessions."
+     },
+     {
+      "t": "Role A has a default session duration of one hour, so its maximum must be raised to 12 hours for the job",
+      "why": "The session for role B stays limited to one hour because of chaining."
+     },
+     {
+      "t": "Role chaining limits a session to one hour, so the job must assume role B again before the hour ends",
+      "why": "The limit applies whatever maximum duration is set on role B."
+     },
+     {
+      "t": "Role B has a permissions boundary that limits sessions to one hour, so the boundary must be removed",
+      "why": "Permissions boundaries don't control session duration."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Role chaining = one hour at most."
+   },
+   {
+    "id": "mock3-60",
+    "domain": "d5",
+    "topic": "Troubleshooting",
+    "q": "A Node.js application behind an ALB returns a few HTTP 502 errors each hour, also at low load. Targets are healthy, and the application log shows no errors. The ALB idle timeout is 60 seconds, and the application closes idle keep-alive connections after 5 seconds. What should be changed?",
+    "options": [
+     {
+      "t": "Set the keep-alive timeout of the application to more than 60 seconds",
+      "why": "The ALB otherwise sends a request on a connection that the target is just closing."
+     },
+     {
+      "t": "Set the deregistration delay of the target group to more than 60 seconds",
+      "why": "Targets aren't being removed."
+     },
+     {
+      "t": "Set the health check timeout of the target group to more than 5 seconds",
+      "why": "The targets are healthy all the time."
+     },
+     {
+      "t": "Set the idle timeout of the ALB to more than 60 seconds",
+      "why": "The gap between the two timeouts would become larger."
+     }
+    ],
+    "answer": [
+     0
+    ],
+    "tip": "Random 502 = target keep-alive shorter than ALB idle timeout."
+   },
+   {
+    "id": "mock3-17",
+    "domain": "d1",
+    "topic": "EC2 Image Builder",
+    "q": "An EC2 Image Builder pipeline runs every night and creates a new AMI each time, even when nothing has changed. This fills the account with identical AMIs. A new AMI should be created only if the parent image or a component has a new version. What should the engineer configure?",
+    "options": [
+     {
+      "t": "The start condition of the schedule, so that it also requires dependency updates, with wildcard versions in the recipe",
+      "why": "The pipeline then checks at the scheduled time and runs only when a newer version exists."
+     },
+     {
+      "t": "The distribution settings of the pipeline, so that the AMI is copied only when its ID differs from the SSM parameter",
+      "why": "Every new AMI has a different ID."
+     },
+     {
+      "t": "The test phase of the pipeline, so that a component fails if the package list is the same as in the previous image",
+      "why": "The build still runs, and the failures would hide real problems."
+     },
+     {
+      "t": "The lifecycle policy of the pipeline, so that it deletes all AMIs except the newest one, with exact versions in the recipe",
+      "why": "Identical images are still built every night."
+     }
+    ],
+    "answer": [
+     0
+    ],
+    "tip": "Build only when something changed = dependency update condition."
+   },
+   {
+    "id": "mock3-56",
+    "domain": "d5",
+    "topic": "OpsCenter, Incident Manager and Automation",
+    "q": "An EventBridge rule creates an OpsItem for each failed backup job. One broken configuration caused 400 failures in a night, and the team had to close 400 OpsItems. The team wants one open OpsItem for the same problem, but new ones for different resources. What should be configured?",
+    "options": [
+     {
+      "t": "A deduplication string in the OpsItem that contains the event ID and the timestamp",
+      "why": "The string would be different for each event."
+     },
+     {
+      "t": "A deduplication string in the OpsItem that contains the problem and the resource ID",
+      "why": "OpsCenter doesn't create a second open OpsItem with the same string."
+     },
+     {
+      "t": "A FIFO queue between the rule and OpsCenter that uses content-based deduplication",
+      "why": "Events differ in their content, and the queue removes duplicates for five minutes only."
+     },
+     {
+      "t": "A retry policy for the rule's target that has a maximum event age of 24 hours",
+      "why": "It concerns failed deliveries."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "400 OpsItems for one problem = deduplication string."
+   },
+   {
+    "id": "mock3-15",
+    "domain": "d1",
+    "topic": "CodeArtifact",
+    "q": "Developers' builds must use only package versions that the security team has reviewed. The security team needs access to every new public release for its review. Builds must fail if a version hasn't been approved. Which design meets the requirements?",
+    "options": [
+     {
+      "t": "A build repository with the external connection, and an EventBridge rule that informs the security team of new versions",
+      "why": "Builds could use a version before its review."
+     },
+     {
+      "t": "A review repository with the external connection, and a build repository that uses the review repository as its upstream",
+      "why": "Unreviewed versions would reach builds through the upstream."
+     },
+     {
+      "t": "A review repository with the external connection, and a build repository without upstreams that gets approved versions by copy",
+      "why": "Only copied versions exist in the build repository."
+     },
+     {
+      "t": "A build repository with the external connection, and package origin controls that block direct publishing of versions",
+      "why": "Origin controls would still allow all public versions."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Approval gate = no upstream, promote with copy."
+   },
+   {
+    "id": "mock3-41",
+    "domain": "d3",
+    "topic": "Domain 3 Extras",
+    "q": "A company runs Amazon RDS for PostgreSQL as a Multi-AZ DB instance. Failovers take up to two minutes, and the standby can't serve reads. The company wants failovers of typically less than 35 seconds and two readable standbys in the same Region, and doesn't want to change to another database product. What should it choose?",
+    "options": [
+     {
+      "t": "An RDS Single-AZ DB instance with two read replicas",
+      "why": "Promotion of a replica is a manual step and can lose data."
+     },
+     {
+      "t": "An RDS Multi-AZ DB instance with two read replicas",
+      "why": "Reads would work, but the failover to the standby takes as long as before."
+     },
+     {
+      "t": "An RDS Multi-AZ DB cluster deployment",
+      "why": "It has one writer and two readable standbys in three zones, with faster failover."
+     },
+     {
+      "t": "An Aurora PostgreSQL cluster with two replicas",
+      "why": "It's a different database product."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Multi-AZ instance = standby not readable. Multi-AZ cluster = two readable standbys."
+   },
+   {
+    "id": "mock3-70",
+    "domain": "d6",
+    "topic": "Secrets Manager vs Parameter Store",
+    "q": "A secret for a MySQL user is rotated every 30 days with the single user strategy. At each rotation, some application connections fail for a short time because they still use the old password. The company wants to avoid these errors. Which TWO steps are needed? (Choose TWO.)",
+    "options": [
+     {
+      "t": "Change the rotation to the alternating users strategy",
+      "why": "The previous user and password stay valid until the next rotation."
+     },
+     {
+      "t": "Provide a replica of the secret in a second Region for the application",
+      "why": "The replica gets the same new password."
+     },
+     {
+      "t": "Provide a separate secret with superuser credentials for the rotation function",
+      "why": "The function needs these rights to create and change the second user."
+     },
+     {
+      "t": "Change the rotation schedule to a period of 365 days",
+      "why": "The errors would be rarer but still occur."
+     },
+     {
+      "t": "Change the staging label AWSPENDING to AWSCURRENT before the password is set",
+      "why": "The application would read a password that doesn't work yet."
+     }
+    ],
+    "answer": [
+     0,
+     2
+    ],
+    "tip": "No errors during rotation = alternating users.",
+    "multi": true
+   },
+   {
+    "id": "mock3-52",
+    "domain": "d4",
+    "topic": "Flow Logs and Access Logs",
+    "q": "Security sees traffic from a NAT gateway to a suspicious IP address in the VPC Flow Logs. The logs use the default format and show only the private IP address of the NAT gateway as the source. The team must find out which instance is responsible in future cases. What should be done?",
+    "options": [
+     {
+      "t": "Turn on Route 53 Resolver query logging for the VPC, and search the logs for the suspicious IP address",
+      "why": "Connections made directly to an IP address don't appear in DNS logs."
+     },
+     {
+      "t": "Create a flow log with the default format on the NAT gateway's interface with a one-minute aggregation interval",
+      "why": "The source and destination fields still show the interface address."
+     },
+     {
+      "t": "Turn on access logs for the NAT gateway, and send them to the same S3 bucket as the present flow logs",
+      "why": "NAT gateways have no access logs."
+     },
+     {
+      "t": "Create a flow log with a custom format that includes the packet-level source and destination addresses",
+      "why": "The fields pkt-srcaddr and pkt-dstaddr show the original addresses at the NAT gateway's interface."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Who is behind the NAT? = pkt-srcaddr / pkt-dstaddr."
+   },
+   {
+    "id": "mock3-49",
+    "domain": "d4",
+    "topic": "X-Ray and ADOT",
+    "q": "A service on ECS Fargate was instrumented with the X-Ray SDK, but no traces arrive. The application log shows that the SDK sends segments to 127.0.0.1:2000. The execution role has AWSXRayDaemonWriteAccess. Which TWO changes are needed? (Choose TWO.)",
+    "options": [
+     {
+      "t": "Add an inbound rule for UDP port 2000 to the security group",
+      "why": "Traffic inside the task doesn't pass the security group."
+     },
+     {
+      "t": "Add a sampling rule with a rate of 100% for the service",
+      "why": "Sampling doesn't matter while no daemon receives data."
+     },
+     {
+      "t": "Add active tracing to the settings of the ECS service",
+      "why": "This setting exists for services such as Lambda, not for ECS."
+     },
+     {
+      "t": "Add the X-Ray write permissions to the task role",
+      "why": "The daemon runs in the task and uses the task role."
+     },
+     {
+      "t": "Add the X-Ray daemon as a sidecar container in the task definition",
+      "why": "The SDK sends segments to a local daemon, which must run in the same task."
+     }
+    ],
+    "answer": [
+     3,
+     4
+    ],
+    "tip": "X-Ray on Fargate = daemon sidecar + task role.",
+    "multi": true
+   },
+   {
+    "id": "mock3-66",
+    "domain": "d6",
+    "topic": "SCPs, RCPs and Controls",
+    "q": "An SCP on an OU denies ec2:TerminateInstances for all principals except one administrator role. During the night, instances of an Auto Scaling group in this OU were terminated by a scale-in. The security team believes that the SCP is broken. What is the explanation?",
+    "options": [
+     {
+      "t": "Auto Scaling uses the instance profile, and SCPs don't restrict instance profiles",
+      "why": "SCPs do apply to roles in instance profiles, and Auto Scaling doesn't use them for this."
+     },
+     {
+      "t": "Auto Scaling uses the management account, and SCPs don't restrict that account",
+      "why": "Auto Scaling acts in the account that owns the group."
+     },
+     {
+      "t": "Auto Scaling uses a service-linked role, and SCPs don't restrict service-linked roles",
+      "why": "The SCP works as designed. It applies to users and other roles in the member accounts."
+     },
+     {
+      "t": "Auto Scaling uses the administrator role, which is exempt from the deny in the SCP",
+      "why": "Auto Scaling doesn't use a role of the company unless one is set."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "SCPs don't apply to service-linked roles."
+   },
+   {
+    "id": "mock3-18",
+    "domain": "d2",
+    "topic": "CloudFormation Change Control",
+    "q": "A stack policy denies all updates to a production database. The next release must change the database once. Afterwards, the original protection must apply again, even if the engineer forgets a cleanup step. What should the engineer do?",
+    "options": [
+     {
+      "t": "Run the update with a temporary stack policy that overrides the current one during this update",
+      "why": "The override applies only to this operation, and the original policy stays in place."
+     },
+     {
+      "t": "Run the update through a change set, because an executed change set isn't checked against the stack policy",
+      "why": "Stack policies also apply to change sets."
+     },
+     {
+      "t": "Run the update with a service role that has an explicit allow for changes to the database",
+      "why": "IAM permissions don't override a stack policy."
+     },
+     {
+      "t": "Run set-stack-policy with an allow statement for the database, and then run the update of the stack",
+      "why": "The protection stays open until someone sets it again."
+     }
+    ],
+    "answer": [
+     0
+    ],
+    "tip": "One-time exception = stack policy during update."
+   },
+   {
+    "id": "mock3-54",
+    "domain": "d5",
+    "topic": "EventBridge",
+    "q": "A rule for \"EC2 Instance State-change Notification\" should start a notification only for instances with the tag Environment=prod. The engineer added detail.tags.Environment to the event pattern, and since then the rule never matches. What is the correct solution?",
+    "options": [
+     {
+      "t": "Activate Environment as a cost allocation tag, so that Amazon EC2 adds the tag to its events in the account",
+      "why": "Cost allocation tags affect billing data only."
+     },
+     {
+      "t": "Use an input transformer that adds the tag to the event before the pattern of the rule is evaluated",
+      "why": "Transformers run after an event has matched."
+     },
+     {
+      "t": "Move the tag from detail to resources in the pattern, because EventBridge adds the tags to the resource ARN",
+      "why": "The resources field holds ARNs without tags."
+     },
+     {
+      "t": "Remove the tag from the pattern, and let a Lambda target look up the tags before it sends the notification",
+      "why": "The event contains only the instance ID and state, so the tags must be read separately."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "State-change events carry no tags."
+   },
+   {
+    "id": "mock3-47",
+    "domain": "d4",
+    "topic": "CloudWatch Logs",
+    "q": "To save costs, a team wants to move its log groups to the Infrequent Access log class (now called Essentials). Several groups have metric filters with alarms, and one group streams to Amazon OpenSearch Service through a subscription filter. The remaining groups are read only during investigations. What should the engineer recommend?",
+    "options": [
+     {
+      "t": "Create new groups in Infrequent Access for all logs, and export them to Amazon S3 for the alarms",
+      "why": "Exporting logs doesn't provide alarms."
+     },
+     {
+      "t": "Create new groups in Infrequent Access for logs that are only queried, and keep the others in Standard",
+      "why": "Infrequent Access has no metric or subscription filters, and the class of an existing group can't be changed."
+     },
+     {
+      "t": "Change all existing groups to Infrequent Access, and recreate the filters after the change is complete",
+      "why": "The class can't be changed after creation, and the filters aren't supported there."
+     },
+     {
+      "t": "Change the groups with filters to Infrequent Access, and use live tail in place of the alarms",
+      "why": "Live tail is an interactive tool and not a replacement for alarms."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Infrequent Access = no metric filters, no subscriptions, fixed at creation."
+   },
+   {
+    "id": "mock3-14",
+    "domain": "d1",
+    "topic": "ECR",
+    "q": "Amazon EKS nodes in account B must pull images from an ECR repository in account A. The repository is encrypted with a customer managed KMS key in account A. The node role has AmazonEC2ContainerRegistryReadOnly, and the pull fails with an authorization error. What must be added?",
+    "options": [
+     {
+      "t": "A registry policy in account A that allows the replication actions for account B",
+      "why": "The registry policy covers replication and pull through cache, not pulling."
+     },
+     {
+      "t": "A resource share in AWS RAM in account A that gives account B access to the repository",
+      "why": "ECR repositories aren't shared through RAM."
+     },
+     {
+      "t": "A key policy statement in account A that allows kms:Decrypt for the node role in account B",
+      "why": "ECR uses the key itself through a grant, so callers don't need the key."
+     },
+     {
+      "t": "A repository policy in account A that allows the pull actions for account B",
+      "why": "Cross-account pulls need the resource policy as well as the IAM policy of the node role."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Cross-account ECR pull = repository policy."
+   },
+   {
+    "id": "mock3-55",
+    "domain": "d5",
+    "topic": "AWS Health",
+    "q": "A company with Basic Support wants to create a ticket when AWS plans maintenance for one of its resources. A script that calls the AWS Health API fails with SubscriptionRequiredException. The company doesn't want to change its support plan. What should it do?",
+    "options": [
+     {
+      "t": "Create a CloudWatch alarm on the AWS Health metrics that starts the ticket creation",
+      "why": "AWS Health has no such metrics for planned maintenance."
+     },
+     {
+      "t": "Call the AWS Health API from the management account with the organizational view on",
+      "why": "The API needs a higher support plan there as well."
+     },
+     {
+      "t": "Create an EventBridge rule for AWS Health events that starts the ticket creation",
+      "why": "Health events reach EventBridge for all accounts, whatever the support plan."
+     },
+     {
+      "t": "Call the AWS Trusted Advisor API each day and filter the results for maintenance",
+      "why": "It doesn't list maintenance and also needs a higher support plan for full API access."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Health API = paid support plan. Health events in EventBridge = everyone."
+   },
+   {
+    "id": "mock3-36",
+    "domain": "d3",
+    "topic": "Route 53",
+    "q": "Failover records point to an ALB in each of two Regions, and Evaluate Target Health is on for the primary. When the database in the primary Region failed, users got errors but Route 53 didn't switch. The target group checks the path /ping, which returns 200 as long as the web server runs. Instances must not be replaced when only the database fails. What should be done?",
+    "options": [
+     {
+      "t": "Associate the secondary record with a Route 53 health check for the path /ping in its Region",
+      "why": "A check on the secondary doesn't show that the primary has failed."
+     },
+     {
+      "t": "Turn off Evaluate Target Health on the primary record, and reduce its TTL to 10 seconds",
+      "why": "Route 53 would know even less, and the TTL of an alias record can't be set."
+     },
+     {
+      "t": "Change the path of the target group health check to a page that also tests the database",
+      "why": "All targets would become unhealthy, and Auto Scaling could replace the instances."
+     },
+     {
+      "t": "Associate the primary record with a Route 53 health check for a path that also tests the database",
+      "why": "DNS fails over, while the ALB and Auto Scaling still use the simple check."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Deep check for DNS failover, shallow check for the instances."
+   },
+   {
+    "id": "mock3-16",
+    "domain": "d1",
+    "topic": "Deployment Patterns",
+    "q": "A company uses blue/green deployments, and both environments share one Amazon RDS for MySQL database. A release must rename a column that both versions use. A rollback must be possible for one day without losing orders written in that time. Which approach is correct?",
+    "options": [
+     {
+      "t": "Create an RDS blue/green deployment, rename the column in green, and switch back in case of a rollback",
+      "why": "A rename can break replication to green, and there's no built-in switch back with new writes."
+     },
+     {
+      "t": "Rename the column in the AfterAllowTraffic hook, and rename it back in a hook of the rollback deployment",
+      "why": "The old version fails as soon as the column is renamed."
+     },
+     {
+      "t": "Take a snapshot, rename the column during the switch, and restore the snapshot in case of a rollback",
+      "why": "Orders written after the snapshot would be lost."
+     },
+     {
+      "t": "Add the new column, write to both, copy old data, and remove the old column in a later release",
+      "why": "Both versions work with the schema during the rollback period."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Shared database + rollback = expand and contract."
+   },
+   {
+    "id": "mock3-13",
+    "domain": "d1",
+    "topic": "ECR",
+    "q": "An ECR repository holds images from development and production builds. A lifecycle rule keeps the newest 30 images. A production rollback failed because its image had been removed after many development pushes. The newest 50 production images must be kept, and development images should still expire. What should be done?",
+    "options": [
+     {
+      "t": "Turn on tag immutability for the repository and raise the general rule from 30 to 80 images",
+      "why": "Immutability stops overwriting only, and development pushes could still push production images out."
+     },
+     {
+      "t": "Turn on replication to a second repository in the same Region and apply the same lifecycle rule there",
+      "why": "The same rule would remove the same images there."
+     },
+     {
+      "t": "Tag production images with a prefix and add a rule for the prefix that has a higher priority than the general rule",
+      "why": "Images selected by the rule evaluated first can't be expired by a later rule."
+     },
+     {
+      "t": "Tag production images with a prefix and add a rule for the prefix that has a lower priority than the general rule",
+      "why": "The general rule would be evaluated first and could expire production images."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "ECR lifecycle: the rule with the lowest number wins."
+   },
+   {
+    "id": "mock3-58",
+    "domain": "d5",
+    "topic": "Automated Remediation",
+    "q": "An AWS Config rule with automatic remediation blocks public access on all S3 buckets. Security has approved one public bucket for a campaign that lasts 30 days. Remediation must stay active for all other buckets and must cover this bucket again after the campaign, without a reminder. What should be done?",
+    "options": [
+     {
+      "t": "Change the rule's scope so that it uses a tag that the bucket doesn't have",
+      "why": "Someone would have to change it back later."
+     },
+     {
+      "t": "Add a suppression in Security Hub for the bucket that ends in 30 days",
+      "why": "It changes the workflow status of a finding. Config would still remediate."
+     },
+     {
+      "t": "Add a remediation exception for the bucket with an expiration date in 30 days",
+      "why": "Automatic remediation skips the bucket until the exception ends."
+     },
+     {
+      "t": "Change the rule's remediation to manual for the period of the 30 days",
+      "why": "No other bucket would be corrected automatically."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Temporary exemption = Config remediation exception with expiry."
+   },
+   {
+    "id": "mock3-63",
+    "domain": "d6",
+    "topic": "IAM",
+    "q": "A policy denies all sensitive actions when Bool aws:MultiFactorAuthPresent is false. In a test, calls made with long-term access keys and without MFA were still allowed. Console users without MFA were denied. What should be changed in the deny statement?",
+    "options": [
+     {
+      "t": "Use ForAnyValue:Bool in place of Bool for the condition",
+      "why": "ForAnyValue doesn't match when the key is missing."
+     },
+     {
+      "t": "Use Null with the value false in place of Bool for the condition",
+      "why": "It would match only when the key is present, which denies the users who sign in."
+     },
+     {
+      "t": "Use StringEquals with the value false in place of Bool for the condition",
+      "why": "The condition still doesn't match when the key is missing."
+     },
+     {
+      "t": "Use BoolIfExists in place of Bool for the condition",
+      "why": "The key is missing in calls with long-term keys. IfExists makes the condition match when it's missing."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Deny without MFA = BoolIfExists."
+   },
+   {
+    "id": "mock3-01",
+    "domain": "d1",
+    "topic": "CodePipeline",
+    "q": "A company has 14 pipelines in one account. Release managers share a role that lets them approve the production step of the payments pipeline. An audit shows that the same role also approved a production step of the billing pipeline. Release managers must still be able to view every pipeline. What should a DevOps engineer change?",
+    "options": [
+     {
+      "t": "Limit codepipeline:StartPipelineExecution in the role to the ARN of the payments pipeline",
+      "why": "It controls starting a pipeline, not approving."
+     },
+     {
+      "t": "Limit codepipeline:PutApprovalResult in the role to the ARN of the payments approval action",
+      "why": "This permission supports the pipeline/stage/action ARN, so viewing isn't affected."
+     },
+     {
+      "t": "Limit subscriptions of the approval SNS topic to the release managers of the payments pipeline",
+      "why": "Notifications don't control who can approve."
+     },
+     {
+      "t": "Limit codepipeline:GetPipelineState in the role to the ARN of the payments pipeline",
+      "why": "It would hide other pipelines and still allow approvals elsewhere."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Approve = PutApprovalResult, scoped to the action ARN."
+   },
+   {
+    "id": "mock3-53",
+    "domain": "d5",
+    "topic": "EventBridge",
+    "q": "An EventBridge rule matches the expected events, but its target, an SQS queue, stays empty. The FailedInvocations metric of the rule rises. The queue policy allows events.amazonaws.com to send messages. The queue is encrypted with the AWS managed key for SQS. What should the engineer do?",
+    "options": [
+     {
+      "t": "Encrypt the queue with the same key and add a dead-letter queue to the rule's target",
+      "why": "Failed events would be kept, but delivery would still fail."
+     },
+     {
+      "t": "Add an input transformer to the rule's target that shortens the event for the queue",
+      "why": "The size of the event isn't the cause."
+     },
+     {
+      "t": "Add an IAM role to the rule's target that allows sqs:SendMessage for the queue",
+      "why": "The queue policy already allows it. The key is the problem."
+     },
+     {
+      "t": "Encrypt the queue with a customer managed key whose policy allows EventBridge to use it",
+      "why": "The policy of the AWS managed key can't be changed to allow EventBridge."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "AWS service writes to an encrypted queue = customer managed key."
+   },
+   {
+    "id": "mock3-67",
+    "domain": "d6",
+    "topic": "SCPs, RCPs and Controls",
+    "q": "A company wants to make sure that AMIs and EBS snapshots can't be shared publicly in any account of its organization. The setting must also hold if AWS adds new APIs, and users who are blocked should see a message from the company. Which option meets this with the least maintenance?",
+    "options": [
+     {
+      "t": "A declarative policy for EC2 that is attached to the root of the organization",
+      "why": "It enforces the wanted state in the service itself and supports custom error messages."
+     },
+     {
+      "t": "An organization conformance pack that finds and corrects public AMIs and snapshots",
+      "why": "It reacts after the resource has been shared."
+     },
+     {
+      "t": "A resource control policy that denies access to AMIs and snapshots for external principals",
+      "why": "RCPs support a limited list of services, and this doesn't set the EC2 block."
+     },
+     {
+      "t": "A service control policy that denies ModifyImageAttribute and ModifySnapshotAttribute",
+      "why": "It must be updated for new APIs, and it would also block private sharing."
+     }
+    ],
+    "answer": [
+     0
+    ],
+    "tip": "Lasting EC2 baseline, also for new APIs = declarative policy."
+   },
+   {
+    "id": "mock3-12",
+    "domain": "d1",
+    "topic": "Elastic Beanstalk",
+    "q": "A Beanstalk environment runs 10 instances, and all of them are needed to handle the load. The account's vCPU quota leaves room for only two more instances, and an increase takes a week. A release must go out today without reducing capacity. Which deployment policy should be used?",
+    "options": [
+     {
+      "t": "Traffic splitting, with 20 percent of clients sent to the new version",
+      "why": "It also launches a full set of new instances."
+     },
+     {
+      "t": "Rolling with additional batch, with a batch size of two instances",
+      "why": "It adds two instances first, so 10 instances always serve traffic."
+     },
+     {
+      "t": "Immutable, with the health check threshold set to a lower level",
+      "why": "It launches a complete second set of instances, which exceeds the quota."
+     },
+     {
+      "t": "Rolling, with a batch size of two instances and a longer pause time",
+      "why": "Only eight instances would serve traffic during the release."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Full capacity + small quota = rolling with additional batch."
+   },
+   {
+    "id": "mock3-62",
+    "domain": "d5",
+    "topic": "DevOps Guru",
+    "q": "An Aurora PostgreSQL database becomes slow several times a week. The team lacks database experience and wants an automatic detection of such problems, with the SQL statements involved and recommendations. No thresholds should be set by hand. What should the team turn on?",
+    "options": [
+     {
+      "t": "Amazon GuardDuty RDS Protection, together with audit logs of the database",
+      "why": "It detects suspicious logins."
+     },
+     {
+      "t": "Enhanced Monitoring on the database, together with anomaly detection on its CPU metrics",
+      "why": "It shows operating system metrics without SQL analysis or recommendations."
+     },
+     {
+      "t": "AWS Trusted Advisor, together with export of the slow query log to CloudWatch Logs",
+      "why": "The checks are general, and someone would have to analyse the log."
+     },
+     {
+      "t": "Amazon DevOps Guru for RDS, together with Performance Insights on the database",
+      "why": "It finds database anomalies and explains them with causes and recommendations."
+     }
+    ],
+    "answer": [
+     3
+    ],
+    "tip": "Automatic analysis of a slow Aurora database = DevOps Guru for RDS."
+   },
+   {
+    "id": "mock3-42",
+    "domain": "d4",
+    "topic": "CloudWatch Metrics",
+    "q": "An API should cause an alarm when more than 5% of its requests fail. At night there are only a few requests, and a single error leads to an alarm. The alarm should be active only when there are more than 100 requests in the period. The solution should use one alarm and no code. What should be configured?",
+    "options": [
+     {
+      "t": "An alarm on the average of the error metric that treats missing data as good during the night hours",
+      "why": "Data isn't missing at night. There are only a few requests."
+     },
+     {
+      "t": "An alarm on the error count with a threshold of five, which equals 5% of 100 requests per period",
+      "why": "With 10,000 requests, five errors are far below 5%."
+     },
+     {
+      "t": "A metric math alarm that uses IF to return the error rate only when there are more than 100 requests",
+      "why": "One expression handles both the rate and the minimum number of requests."
+     },
+     {
+      "t": "An anomaly detection alarm on the error count that is trained on the traffic of the last two weeks",
+      "why": "It doesn't express a rate of 5% or a minimum of 100 requests."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Rate with a minimum volume = metric math with IF."
+   },
+   {
+    "id": "mock3-29",
+    "domain": "d2",
+    "topic": "Control Tower",
+    "q": "A company bought another firm and invited its AWS account into the organization. The account is empty of AWS Config resources. Enrolling it in AWS Control Tower fails because Control Tower has no access to the account. What should an administrator do?",
+    "options": [
+     {
+      "t": "Create the AWSServiceRoleForOrganizations role in the account, with trust for the audit account",
+      "why": "This service-linked role is created by Organizations and isn't used for enrollment."
+     },
+     {
+      "t": "Create a delegated administrator for Control Tower in the account, with full AWS access",
+      "why": "It doesn't give Control Tower access to enroll the account."
+     },
+     {
+      "t": "Create the AWSControlTowerExecution role in the account, with trust for the management account",
+      "why": "Control Tower uses this role to enroll an existing account."
+     },
+     {
+      "t": "Create the AWSControlTowerAdmin role in the account, with trust for the log archive account",
+      "why": "That role belongs in the management account."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Existing account + Control Tower = AWSControlTowerExecution role."
+   },
+   {
+    "id": "mock3-20",
+    "domain": "d2",
+    "topic": "CloudFormation Core",
+    "q": "A template refers to an AMI ID with {{resolve:ssm:/golden/ami:3}}. The image team has stored a new AMI ID in the same parameter. The pipeline runs a stack update after each change of the parameter, and CloudFormation answers that there are no updates to perform. The template should not need an edit for each new AMI. What should be changed?",
+    "options": [
+     {
+      "t": "Use a mapping with the AMI ID for each Region, and let the image team open a pull request",
+      "why": "The template would need an edit for each AMI."
+     },
+     {
+      "t": "Use the same dynamic reference with ssm-secure in place of ssm, and keep the version number",
+      "why": "The version stays fixed, and ssm-secure is limited to certain properties."
+     },
+     {
+      "t": "Use a template parameter of the SSM parameter value type, and pass the name of the parameter",
+      "why": "CloudFormation reads the current value at each stack update."
+     },
+     {
+      "t": "Use the same dynamic reference, and run the update with the option to use the previous template",
+      "why": "The reference still points to version 3."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "\":3\" pins the version. SSM parameter types read the newest value."
+   },
+   {
+    "id": "mock3-74",
+    "domain": "d6",
+    "topic": "VPC Security",
+    "q": "Instances in a VPC without internet access use a gateway endpoint for Amazon S3. Security fears that malware could use its own AWS credentials to upload company data to a bucket in a foreign account through the endpoint. Access to buckets of the company's organization must keep working. What prevents such uploads?",
+    "options": [
+     {
+      "t": "A bucket policy on all company buckets that allows access only if aws:SourceVpce is the ID of the endpoint",
+      "why": "It protects the company's buckets but has no effect on a foreign bucket."
+     },
+     {
+      "t": "A security group rule that allows outbound HTTPS only to the prefix list of Amazon S3 in the Region",
+      "why": "The prefix list covers all buckets, including foreign ones."
+     },
+     {
+      "t": "An endpoint policy that allows access only if aws:ResourceOrgID and aws:PrincipalOrgID match the organization",
+      "why": "The endpoint rejects foreign buckets and foreign credentials."
+     },
+     {
+      "t": "An SCP that denies s3:PutObject if aws:ResourceOrgID isn't the ID of the company's own organization",
+      "why": "SCPs don't apply to foreign credentials."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Exfiltration with foreign credentials = endpoint policy."
+   },
+   {
+    "id": "mock3-51",
+    "domain": "d4",
+    "topic": "Centralized Logging",
+    "q": "Records of 300 tenants arrive in one Amazon Data Firehose stream. Each record is JSON with the field tenant_id. Analysts query one tenant at a time with Athena, and every query scans the data of all tenants. The company wants separate S3 prefixes for the tenants without running its own consumers. What should be done?",
+    "options": [
+     {
+      "t": "Put Kinesis Data Streams in front, with tenant_id as the partition key of the records",
+      "why": "The partition key selects a shard and has no effect on S3 prefixes."
+     },
+     {
+      "t": "Turn on dynamic partitioning with inline parsing of tenant_id for the S3 prefix",
+      "why": "Firehose reads the key from each record and writes to a prefix for each tenant."
+     },
+     {
+      "t": "Turn on record format conversion to Parquet with tenant_id as the first column",
+      "why": "It reduces scanned columns but doesn't create a prefix for each tenant."
+     },
+     {
+      "t": "Run an AWS Glue crawler each hour, with tenant_id set as a partition column of the table",
+      "why": "A crawler finds existing prefixes and doesn't move data."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Prefix by a field in the record = Firehose dynamic partitioning."
+   },
+   {
+    "id": "mock3-75",
+    "domain": "d6",
+    "topic": "VPC Security",
+    "q": "A company created an interface endpoint for execute-api with private DNS in a VPC, to reach a private API in Amazon API Gateway. Since then, applications in the VPC get 403 Forbidden from a partner's public API Gateway API that they used before. The private API works. What is the cause?",
+    "options": [
+     {
+      "t": "The NAT gateway of the VPC is no longer used, so the partner's API sees a private address and rejects the request",
+      "why": "The requests go to the endpoint and never reach the partner's API."
+     },
+     {
+      "t": "With private DNS, all execute-api names in the Region resolve to the endpoint, which can't reach public APIs this way",
+      "why": "The partner's API can be reached again through a custom domain name or with private DNS turned off."
+     },
+     {
+      "t": "The resource policy of the private API denies requests to all other APIs that come from the same VPC endpoint",
+      "why": "A resource policy applies only to its own API."
+     },
+     {
+      "t": "With private DNS, the security group of the endpoint applies to all APIs and blocks requests to the partner's account",
+      "why": "A blocked security group leads to a timeout, not to a 403 response."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "403 on public APIs after adding an execute-api endpoint = private DNS."
+   },
+   {
+    "id": "mock3-32",
+    "domain": "d3",
+    "topic": "Multi-Region Data",
+    "q": "A faulty release overwrote thousands of items in a DynamoDB global table with replicas in three Regions. The problem began at 14:20 and was noticed at 14:45. A backup job runs each night, and point-in-time recovery is on. How can the company recover with the least data loss?",
+    "options": [
+     {
+      "t": "Restore the table to 14:19 as a new table, repair the items from it, and then return to normal operation",
+      "why": "Point-in-time recovery restores to any second in its window, always into a new table."
+     },
+     {
+      "t": "Point the application to a replica in another Region, since it holds the items from before the release",
+      "why": "Global tables replicate the bad writes within seconds."
+     },
+     {
+      "t": "Restore the table to 14:19 in place, so that the correct items are replicated to the other two Regions",
+      "why": "A restore never writes into the existing table."
+     },
+     {
+      "t": "Restore the backup of last night as a new table, and point the application in all Regions to it",
+      "why": "All changes since last night would be lost."
+     }
+    ],
+    "answer": [
+     0
+    ],
+    "tip": "Replication copies mistakes. Recovery from bad data = PITR to a new table."
+   },
+   {
+    "id": "mock3-26",
+    "domain": "d2",
+    "topic": "Systems Manager",
+    "q": "Patch Manager runs each Sunday on production servers with the option NoReboot. The servers are reported as noncompliant, with patches in the state InstalledPendingReboot. Servers may restart only between 03:00 and 04:00 on the first Sunday of each month. What should be done to reach compliance?",
+    "options": [
+     {
+      "t": "Add a monthly maintenance window for that hour that patches with the option RebootIfNeeded",
+      "why": "The restart completes the installation at the permitted time."
+     },
+     {
+      "t": "Change the weekly task to the option RebootIfNeeded, and keep its schedule for each Sunday",
+      "why": "Servers would restart at times that aren't permitted."
+     },
+     {
+      "t": "Change the weekly task to the Scan operation, and keep the option NoReboot for the servers",
+      "why": "Scanning doesn't finish the installation."
+     },
+     {
+      "t": "Add a rule to the patch baseline that marks patches with a pending restart as compliant",
+      "why": "Baselines have no rule of this kind."
+     }
+    ],
+    "answer": [
+     0
+    ],
+    "tip": "InstalledPendingReboot = a restart is still needed."
+   },
+   {
+    "id": "mock3-72",
+    "domain": "d6",
+    "topic": "Security Services",
+    "q": "Amazon Inspector shows many EC2 instances as unmanaged and doesn't scan them. The owners of these instances don't allow an agent to be installed on them. The security team still needs a report on known software vulnerabilities for them. What should it do?",
+    "options": [
+     {
+      "t": "Set up Patch Manager with the Scan operation, which reports missing patches of the instances",
+      "why": "Patch Manager needs the SSM Agent."
+     },
+     {
+      "t": "Set the EC2 scan mode of Amazon Inspector to hybrid, which includes agentless scanning",
+      "why": "Instances without the SSM Agent are scanned through snapshots of their EBS volumes."
+     },
+     {
+      "t": "Set up the Inspector network reachability rules, which don't need an agent on the instances",
+      "why": "They report open network paths only."
+     },
+     {
+      "t": "Set up Amazon GuardDuty Malware Protection for EC2, which scans the EBS volumes of instances",
+      "why": "It looks for malware, not for software vulnerabilities."
+     }
+    ],
+    "answer": [
+     1
+    ],
+    "tip": "Inspector without an agent = hybrid scan mode."
+   },
+   {
+    "id": "mock3-21",
+    "domain": "d2",
+    "topic": "Nested and Cross-Stack",
+    "q": "A DynamoDB table with production data belongs to stack A. It must be managed by stack B in future. The table must not be recreated, and the application must stay online. Which TWO steps are part of the correct procedure? (Choose TWO.)",
+    "options": [
+     {
+      "t": "Add the table to the template of stack B, and create a change set of type IMPORT with the table name",
+      "why": "Import brings the existing table under the control of stack B."
+     },
+     {
+      "t": "Restore a backup of the table under a new name in stack B, and point the application to the new table",
+      "why": "This recreates the table, and new writes could be lost."
+     },
+     {
+      "t": "Export the table name from stack A, and use Fn::ImportValue in stack B to take over the table",
+      "why": "This shares a value. The table still belongs to stack A."
+     },
+     {
+      "t": "Add the table to the template of stack B with the same name, and run a normal update of the stack",
+      "why": "CloudFormation would try to create it and fail because the name exists."
+     },
+     {
+      "t": "Set the DeletionPolicy of the table to Retain in stack A, update the stack, and then remove the table from it",
+      "why": "The table leaves stack A but continues to exist."
+     }
+    ],
+    "answer": [
+     0,
+     4
+    ],
+    "tip": "Move between stacks = Retain, remove, import.",
+    "multi": true
+   },
+   {
+    "id": "mock3-69",
+    "domain": "d6",
+    "topic": "KMS and Encryption",
+    "q": "Analysts must be able to read encrypted objects through Amazon S3, but must not be able to call kms:Decrypt directly with ciphertext that they got elsewhere. The key is also used by other teams for Amazon EBS. What should be added to the analysts' permission for the key?",
+    "options": [
+     {
+      "t": "A kms:GrantIsForAWSResource condition with the value true for S3",
+      "why": "It concerns the creation of grants by AWS services."
+     },
+     {
+      "t": "An aws:SourceVpce condition with the ID of the S3 gateway endpoint",
+      "why": "It limits the network path of S3 requests, not direct use of the key through a service."
+     },
+     {
+      "t": "A kms:ViaService condition with the S3 service endpoint of the Region",
+      "why": "The key can be used only when the request comes through S3 on the analyst's behalf."
+     },
+     {
+      "t": "A kms:CallerAccount condition with the account ID of the analysts",
+      "why": "Direct calls from the same account would still work."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Key only through one service = kms:ViaService."
+   },
+   {
+    "id": "mock3-04",
+    "domain": "d1",
+    "topic": "CI/CD Concepts",
+    "q": "A pipeline uses an S3 object as its source, and polling is off. An EventBridge rule with the pattern \"Object Created\" for the bucket has the pipeline as its target, with a valid role. The bucket is versioned. New uploads don't start the pipeline, and the rule shows no matches. What should the engineer do?",
+    "options": [
+     {
+      "t": "Add codepipeline:PutJobSuccessResult to the role that is used by the rule's target",
+      "why": "The rule doesn't match, so its role isn't used yet."
+     },
+     {
+      "t": "Turn on CloudTrail data events for write operations on objects in the bucket",
+      "why": "This produces \"AWS API Call via CloudTrail\" events, which the pattern doesn't match."
+     },
+     {
+      "t": "Turn on the delivery of events to Amazon EventBridge in the bucket properties",
+      "why": "S3 sends Object Created events to EventBridge only when this is on."
+     },
+     {
+      "t": "Add an S3 event notification for PUT operations with an SNS topic as its destination",
+      "why": "These notifications go to SNS, not to EventBridge."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "\"Object Created\" events need EventBridge turned on for the bucket."
+   },
+   {
+    "id": "mock3-22",
+    "domain": "d2",
+    "topic": "Extending CloudFormation",
+    "q": "A stack has a versioned S3 bucket and a custom resource whose Lambda function empties the bucket when the stack is deleted. The function lists objects with ListObjectsV2, deletes them and reports success. The stack still ends in DELETE_FAILED because the bucket isn't empty. What should be corrected?",
+    "options": [
+     {
+      "t": "The function must send its response before it starts to delete objects",
+      "why": "The bucket would be deleted even earlier."
+     },
+     {
+      "t": "The bucket must have a DependsOn attribute that names the custom resource",
+      "why": "The custom resource would then be deleted after the bucket."
+     },
+     {
+      "t": "The function must delete all object versions and delete markers",
+      "why": "Deleting an object in a versioned bucket only adds a marker, so older versions remain."
+     },
+     {
+      "t": "The bucket must have a DeletionPolicy of Delete and no bucket policy",
+      "why": "Delete is already the default for a bucket and doesn't empty it."
+     }
+    ],
+    "answer": [
+     2
+    ],
+    "tip": "Versioned bucket is empty only without versions AND delete markers."
+   }
+  ]
  }
 ];
